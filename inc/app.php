@@ -177,8 +177,9 @@ function attempt(string $kind, string $key): void
 function send_mail(string $to, string $subject, string $body): bool
 {
     if (!defined('MAIL_FROM') || !MAIL_FROM) return false;
-    $headers = ['From: Groepskompas <' . MAIL_FROM . '>', 'Content-Type: text/plain; charset=UTF-8', 'X-Mailer: Groepskompas'];
-    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers));
+    $reply = defined('CONTACT_EMAIL') ? CONTACT_EMAIL : (defined('PRIVACY_CONTACT') ? PRIVACY_CONTACT : MAIL_FROM);
+    $headers = ['From: Groepskompas <' . MAIL_FROM . '>', 'Reply-To: ' . $reply, 'Content-Type: text/plain; charset=UTF-8', 'X-Mailer: Groepskompas'];
+    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers), '-f' . MAIL_FROM);
 }
 
 // ---------- paginaopbouw voor de losse pagina's (inloggen, uitnodiging, ...) ----------
