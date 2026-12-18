@@ -8,10 +8,27 @@ $u = current_user();
 if (!$u) redirect('login.php');
 if ($u['role'] !== 'super') redirect('');
 
+require __DIR__ . '/inc/schema.php';
+db()->exec(leads_sql(db_driver()));
+// aanvragen van de voorbeelden als CSV (opent in Excel)
+if (($_GET['export'] ?? '') === 'leads') {
+    audit(null, (int)$u['id'], 'aanvragen geëxporteerd');
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="groepskompas-aanvragen-' . date('Y-m-d') . '.csv"');
+    $o = fopen('php://output', 'w'); fwrite($o, "\xEF\xBB\xBF");
+    fputcsv($o, ['datum', 'e-mail', 'naam', 'school', 'rol', 'nieuwsbrief', 'downloads', 'laatste download'], ';');
+    foreach (q('SELECT created_at, email, name, school, role, marketing, downloads, last_download_at FROM leads ORDER BY id DESC')->fetchAll(PDO::FETCH_NUM) as $r) { $r[5] = $r[5] ? 'ja' : 'nee'; fputcsv($o, $r, ';'); }
+    exit;
+}
 $msg = ''; $err = ''; $link = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf($_POST['csrf'] ?? null);
     $act = $_POST['act'] ?? '';
+    if ($act === 'leaddel') {
+        q('DELETE FROM leads WHERE id = ?', [(int)($_POST['id'] ?? 0)]);
+        audit(null, (int)$u['id'], 'aanvraag verwijderd');
+        $msg = 'De aanvraag is verwijderd.';
+    }
     if ($act === 'create') {
         $name = trim((string)($_POST['school'] ?? ''));
         $email = norm_email((string)($_POST['email'] ?? ''));
@@ -135,7 +152,21 @@ foreach ($schools as $s0) {
         . '<td>' . ($rs ? h(substr($rs['j0'], 0, 4) . '–' . substr($rs['j1'], 5, 4)) . ' · ' . (int)$rs['vakken'] . ' vak(ken)' : '–') . '</td>'
         . '<td>' . h($lastAct[$id] ?? 'nog niets') . '</td><td>' . ($s0['dpa_accepted_at'] ? 'ja' : '<span class="warn">nee</span>') . '</td></tr>';
 }
-echo '</tbody></table></div><p class="small">Je ziet alleen tellingen: geen resultaten, normen of namen van leerlingen of medewerkers.</p></div>';
+echo '</tbody></table></div><p class="small">Je ziet alleen tellingen: geen resultaten, normen of namen van leerlingen of medewerkers.</p>';
+// aanvragen van de voorbeelden (leads)
+$leads = q('SELECT * FROM leads ORDER BY id DESC LIMIT 100')->fetchAll();
+$ln = (int)one('SELECT COUNT(*) AS n FROM leads')['n']; $l30 = (int)one('SELECT COUNT(*) AS n FROM leads WHERE created_at >= ?', [$since])['n'];
+$lm = (int)one('SELECT COUNT(*) AS n FROM leads WHERE marketing = 1')['n'];
+$rl = ['directie' => 'Directie', 'ib' => 'Intern begeleider', 'leerkracht' => 'Leerkracht', 'bestuur' => 'Bestuur', 'anders' => 'Anders'];
+echo '<h2>Aanvragen voorbeelden</h2><div class="tiles">' . $tile('Aanvragen', $ln, 'totaal') . $tile('Laatste 30 dagen', $l30) . $tile('Nieuwsbrief', $lm, 'mogen gemaild worden') . '</div>';
+echo '<p><a class="btn" href="beheer.php?export=leads">Download alle aanvragen (CSV voor Excel of je CRM)</a></p>';
+if ($leads) {
+    echo '<div class="scroll"><table class="t"><thead><tr><th>Datum</th><th>E-mail</th><th>Naam</th><th>School</th><th>Rol</th><th>Nieuwsbrief</th><th class="r">Downloads</th><th></th></tr></thead><tbody>';
+    foreach ($leads as $l) echo '<tr><td>' . h(substr($l['created_at'], 0, 16)) . '</td><td><a href="mailto:' . h($l['email']) . '">' . h($l['email']) . '</a></td><td>' . h($l['name']) . '</td><td>' . h($l['school']) . '</td><td>' . h($rl[$l['role']] ?? $l['role']) . '</td><td>' . ($l['marketing'] ? 'ja' : 'nee') . '</td><td class="r">' . (int)$l['downloads'] . '</td>'
+        . '<td><form method="post" class="inline"><input type="hidden" name="csrf" value="' . h(csrf()) . '"><input type="hidden" name="act" value="leaddel"><input type="hidden" name="id" value="' . (int)$l['id'] . '"><button class="btn sm">Verwijderen</button></form></td></tr>';
+    echo '</tbody></table></div><p class="small">Mail alleen mensen met "ja" bij nieuwsbrief over Groepskompas. Aanvragen worden na twee jaar automatisch verwijderd.</p>';
+} else echo '<p class="small">Nog geen aanvragen.</p>';
+echo '</div>';
 
 echo '<h2>Nieuwe school</h2><form method="post"><input type="hidden" name="csrf" value="' . h(csrf()) . '"><input type="hidden" name="act" value="create">'
     . '<label>Naam van de school<input name="school" required maxlength="120"></label>'

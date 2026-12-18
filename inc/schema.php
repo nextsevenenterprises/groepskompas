@@ -83,6 +83,8 @@ function schema_sql(string $driver): array
         created_at DATETIME NOT NULL,
         FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
     )$tail";
+    // aanvragen van de volledige voorbeelden via de website (voor contact en verkoop; NextSeven is hiervoor zelf verantwoordelijk)
+    $s[] = leads_sql($driver);
     $s[] = "CREATE TABLE IF NOT EXISTS audit (
         id $id,
         school_id $fk NULL,
@@ -101,4 +103,23 @@ function schema_sql(string $driver): array
     $s[] = 'CREATE INDEX ' . ($my ? '' : 'IF NOT EXISTS ') . 'idx_attempts ON attempts (kind, keyhash, created_at)';
     $s[] = 'CREATE INDEX ' . ($my ? '' : 'IF NOT EXISTS ') . 'idx_audit ON audit (school_id, created_at)';
     return $s;
+}
+
+function leads_sql(string $driver): string
+{
+    $my = $driver === 'mysql';
+    $id = $my ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    return "CREATE TABLE IF NOT EXISTS leads (
+        id $id,
+        email VARCHAR(190) NOT NULL,
+        name VARCHAR(120) NOT NULL DEFAULT '',
+        school VARCHAR(160) NOT NULL DEFAULT '',
+        role VARCHAR(40) NOT NULL DEFAULT '',
+        marketing TINYINT NOT NULL DEFAULT 0,
+        token_hash CHAR(64) NOT NULL,
+        downloads INT NOT NULL DEFAULT 0,
+        created_at DATETIME NOT NULL,
+        last_download_at DATETIME NULL
+    )$tail";
 }

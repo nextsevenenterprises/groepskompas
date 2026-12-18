@@ -161,6 +161,7 @@ function housekeeping(): void
     q('DELETE FROM resets WHERE expires_at < ? OR used_at IS NOT NULL', [$t]);
     q('DELETE FROM attempts WHERE created_at < ?', [date('Y-m-d H:i:s', time() - 86400)]);
     q('DELETE FROM audit WHERE created_at < ?', [date('Y-m-d H:i:s', strtotime('-' . AUDIT_MONTHS . ' months'))]);
+    try { q('DELETE FROM leads WHERE created_at < ?', [date('Y-m-d H:i:s', strtotime('-2 years'))]); } catch (Throwable $e) {}
 }
 // Te veel pogingen vanaf één adres of op één account? Dan even blokkeren.
 function too_many(string $kind, string $key, int $max, int $minutes): bool

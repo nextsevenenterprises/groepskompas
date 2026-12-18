@@ -58,13 +58,15 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 <img class="shot" src="assets/site/invoer.jpg" alt="Invoerpagina met per groep het aantal leerlingen, niveau I t/m V, de vaardigheidsscore en een controle" width="700" height="385"></div>
 <p class="small dark">Groep 8 maakt alleen de begintoets (B8); die vul je in bij de middenmeting. Je kunt resultaten invoeren vanaf schooljaar 2010-2011, dus ook eerdere jaren voor de trend.</p></section>
 
-<section class="band" id="voorbeeld"><div class="wrap"><h2>Download een voorbeeld</h2>
-<p class="intro">Zo ziet het eruit voor een fictieve school, OBS De Demo. Alle gegevens in deze voorbeelden zijn verzonnen.</p>
+<section class="band" id="voorbeeld"><div class="wrap"><h2>Bekijk een voorbeeld</h2>
+<p class="intro">Zo ziet het eruit voor een fictieve school, OBS De Demo. Bekijk van elk voorbeeld de eerste pagina, of vraag hieronder de volledige voorbeelden aan.</p>
 <div class="grid">
-<a class="dl" href="assets/site/voorbeeld-groepsanalyses.pdf" download><b>Groepsanalyses (PDF)</b><span>Per groep de cijfers en een invulblad voor de groepsbespreking. Om te printen voor de teamvergadering.</span><em>PDF · 12 pagina's</em></a>
-<a class="dl" href="assets/site/voorbeeld-teambespreking.pptx" download><b>Teambespreking (PowerPoint)</b><span>Van het schoolbeeld naar de verschillen tussen groepen, met bespreekvragen. Zelf aan te passen.</span><em>PowerPoint · 16 dia's</em></a>
-<a class="dl" href="assets/site/voorbeeld-rapport.pdf" download><b>Volledig rapport (PDF)</b><span>Alle analyses voor één vak op A4: school, groepen, cohorten en referentieniveaus.</span><em>PDF · A4</em></a>
-</div></div></section>
+<a class="dl" href="assets/site/proef-groepsanalyses.pdf" target="_blank" rel="noopener"><b>Groepsanalyses (PDF)</b><span>Per groep de cijfers en een invulblad voor de groepsbespreking. Om te printen voor de teamvergadering.</span><em>Eerste pagina bekijken</em></a>
+<a class="dl" href="assets/site/proef-teambespreking.pdf" target="_blank" rel="noopener"><b>Teambespreking (PowerPoint)</b><span>Van het schoolbeeld naar de verschillen tussen groepen, met bespreekvragen. Zelf aan te passen.</span><em>Eerste dia bekijken</em></a>
+<a class="dl" href="assets/site/proef-rapport.pdf" target="_blank" rel="noopener"><b>Volledig rapport (PDF)</b><span>Alle analyses voor één vak op A4: school, groepen, cohorten en referentieniveaus.</span><em>Eerste pagina bekijken</em></a>
+</div>
+<div class="leadbox"><h3>Ontvang de volledige voorbeelden</h3><p>Vul je gegevens in. Je ziet de voorbeelden meteen en krijgt de link ook per e-mail.</p>
+<?php include __DIR__ . '/leadform.php'; ?></div></div></section>
 
 <section class="wrap"><h2>Privacy voorop</h2>
 <div class="grid">
