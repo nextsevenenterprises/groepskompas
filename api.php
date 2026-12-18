@@ -279,6 +279,25 @@ try {
             audit($sid, $uid, 'schoolnaam gewijzigd');
             out(['ok' => true]);
 
+        case 'feedback':
+            require_once __DIR__ . '/inc/schema.php';
+            db()->exec(feedback_sql(db_driver()));
+            $kinds = ['idee' => 'Idee', 'probleem' => 'Iets werkt niet', 'vraag' => 'Vraag'];
+            $kind = (string)($in['kind'] ?? ''); $msg = trim((string)($in['message'] ?? ''));
+            if (!isset($kinds[$kind])) fail('Kies wat voor feedback het is.');
+            if (mb_strlen($msg) < 3) fail('Schrijf je feedback in het tekstvak.');
+            $msg = mb_substr($msg, 0, 2000);
+            if (too_many('feedback', (string)$uid, 20, 1440)) fail('Je hebt vandaag al veel feedback gestuurd. Dank je wel! Probeer het morgen opnieuw.');
+            attempt('feedback', (string)$uid);
+            $page = preg_replace('/[^a-z]/', '', (string)($in['page'] ?? ''));
+            $ok = !empty($in['contact']) ? 1 : 0;
+            q('INSERT INTO feedback (school_id, user_id, kind, message, page, contact_ok, created_at) VALUES (?,?,?,?,?,?,?)', [$sid, $uid, $kind, $msg, mb_substr($page, 0, 40), $ok, now()]);
+            $to = defined('CONTACT_EMAIL') ? CONTACT_EMAIL : PRIVACY_CONTACT;
+            send_mail($to, 'Feedback Groepskompas: ' . $kinds[$kind] . ' (' . $u['school_name'] . ')',
+                "School: {$u['school_name']}\nRol: " . (ROLES[$role] ?? $role) . "\nPagina: $page\nSoort: {$kinds[$kind]}\n"
+                . ($ok ? "Contact: {$u['name']} <{$u['email']}>\n" : "Contact: liever niet\n") . "\n$msg\n\n(Ook te zien in het beheerpaneel.)");
+            out(['ok' => true]);
+
         case 'event':
             // alleen tellen welk soort download er werd gemaakt; geen inhoud
             $t = (string)($in['t'] ?? '');

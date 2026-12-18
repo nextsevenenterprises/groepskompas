@@ -10,6 +10,7 @@ if ($u['role'] !== 'super') redirect('');
 
 require __DIR__ . '/inc/schema.php';
 db()->exec(leads_sql(db_driver()));
+db()->exec(feedback_sql(db_driver()));
 // aanvragen van de voorbeelden als CSV (opent in Excel)
 if (($_GET['export'] ?? '') === 'leads') {
     audit(null, (int)$u['id'], 'aanvragen geëxporteerd');
@@ -24,6 +25,10 @@ $msg = ''; $err = ''; $link = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf($_POST['csrf'] ?? null);
     $act = $_POST['act'] ?? '';
+    if ($act === 'fbdone') {
+        q('UPDATE feedback SET done = 1 - done WHERE id = ?', [(int)($_POST['id'] ?? 0)]);
+        $msg = 'Feedback bijgewerkt.';
+    }
     if ($act === 'leaddel') {
         q('DELETE FROM leads WHERE id = ?', [(int)($_POST['id'] ?? 0)]);
         audit(null, (int)$u['id'], 'aanvraag verwijderd');
@@ -153,6 +158,21 @@ foreach ($schools as $s0) {
         . '<td>' . h($lastAct[$id] ?? 'nog niets') . '</td><td>' . ($s0['dpa_accepted_at'] ? 'ja' : '<span class="warn">nee</span>') . '</td></tr>';
 }
 echo '</tbody></table></div><p class="small">Je ziet alleen tellingen: geen resultaten, normen of namen van leerlingen of medewerkers.</p>';
+// feedback van gebruikers
+$fb = q('SELECT f.*, s.name AS school, u.name AS uname, u.email AS uemail, u.role AS urole FROM feedback f LEFT JOIN schools s ON s.id = f.school_id LEFT JOIN users u ON u.id = f.user_id ORDER BY f.done, f.id DESC LIMIT 100')->fetchAll();
+$fbOpen = count(array_filter($fb, fn($x) => !$x['done']));
+$fk = ['idee' => 'Idee', 'probleem' => 'Iets werkt niet', 'vraag' => 'Vraag'];
+echo '<h2>Feedback' . ($fbOpen ? ' <span class="badge">' . $fbOpen . ' open</span>' : '') . '</h2>';
+if ($fb) {
+    echo '<div class="fblist">';
+    foreach ($fb as $f) {
+        echo '<div class="fbi' . ($f['done'] ? ' done' : '') . '"><div class="fbm"><b>' . h($fk[$f['kind']] ?? $f['kind']) . '</b> · ' . h($f['school'] ?? 'verwijderde school') . ' · ' . h(ROLES[$f['urole']] ?? 'gebruiker') . ' · pagina ' . h($f['page'] ?: '–') . ' · ' . h(substr($f['created_at'], 0, 16)) . '</div>'
+            . '<p>' . nl2br(h($f['message'])) . '</p><div class="fbm">'
+            . ($f['contact_ok'] && $f['uemail'] ? 'Contact: ' . h($f['uname']) . ' · <a href="mailto:' . h($f['uemail']) . '?subject=' . rawurlencode('Je feedback over Groepskompas') . '">' . h($f['uemail']) . '</a>' : 'Wil liever geen contact')
+            . ' <form method="post" class="inline"><input type="hidden" name="csrf" value="' . h(csrf()) . '"><input type="hidden" name="act" value="fbdone"><input type="hidden" name="id" value="' . (int)$f['id'] . '"><button class="btn sm">' . ($f['done'] ? 'Weer openzetten' : 'Afgehandeld') . '</button></form></div></div>';
+    }
+    echo '</div>';
+} else echo '<p class="small">Nog geen feedback. Gebruikers geven feedback met de knop rechtsboven in de app.</p>';
 // aanvragen van de voorbeelden (leads)
 $leads = q('SELECT * FROM leads ORDER BY id DESC LIMIT 100')->fetchAll();
 $ln = (int)one('SELECT COUNT(*) AS n FROM leads')['n']; $l30 = (int)one('SELECT COUNT(*) AS n FROM leads WHERE created_at >= ?', [$since])['n'];

@@ -24,6 +24,12 @@ input.copy{width:100%;max-width:640px}
 .hs{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.hs label{font-weight:600;font-size:14px;display:grid;gap:4px}.hs input[type=color]{width:72px;height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}.sw{display:flex;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.sw span{width:40px}
 .demo{background:#fff4e5;border:2px solid var(--or);border-radius:10px;padding:12px 16px;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:#3d2a12}.demo p{margin:0;max-width:760px}
 #versies td,#versies th{text-align:left}
+#fb-open{min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid #fff;background:#fff;color:var(--teal);font-weight:600}
+.fbwrap{position:fixed;inset:0;background:rgba(10,30,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.fbbox{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}.fbbox h2{margin-top:0}
+.fbkind{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 12px}.fbkind label{display:flex;gap:6px;align-items:center;font-weight:600}.fbkind input{width:20px;height:20px}
+.fbl{font-weight:600;display:block;margin-bottom:4px}#fb-msg{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fbbox .check{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.fbbox .check input{width:20px;height:20px;flex:none;margin-top:2px}.fbact{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 tr.fout td{color:var(--no);font-weight:600;font-size:14px;padding:0 8px 10px;text-align:left}
 '''
 (out / 'assets/app.css').write_text(css)
@@ -87,7 +93,7 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text())
 # ---------- naam en logo: Groepskompas ----------
 import re as _re
 js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z){const q=z/100,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
@@ -263,7 +269,7 @@ r('S.d=leeg();if(b.id=="reset"){', 'S.d=leeg();if(b.id=="wipe")delete S.i.demo;i
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
 body = re.sub(r'<style>.*?</style>', '', body, flags=re.S)
 body = body.replace('<div class="brand"><b>Jetamania</b><span>Cito-analyse</span></div></div>',
-  '<div class="brand"><b>Jetamania</b><span>{{SCHOOL}}</span></div><div class="user"><span><b>{{NAME}}</b>{{ROLE}}<br><i id="st"></i></span><form method="post" action="uitloggen.php"><input type="hidden" name="csrf" value="{{CSRF}}"><button>Uitloggen</button></form></div></div>')
+  '<div class="brand"><b>Jetamania</b><span>{{SCHOOL}}</span></div><div class="user"><span><b>{{NAME}}</b>{{ROLE}}<br><i id="st"></i></span><button type="button" id="fb-open" class="fbb">Feedback</button><form method="post" action="uitloggen.php"><input type="hidden" name="csrf" value="{{CSRF}}"><button>Uitloggen</button></form></div></div>')
 body = body.replace('Prototype met fictieve gegevens. Voer hier geen echte leerlinggegevens in.', 'Vul alleen groepsgegevens in: geen namen of andere gegevens van leerlingen.')
 assert '{{NAME}}' in body and 'groepsgegevens' in body
 html = ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Jetamania · {{SCHOOL}}</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'

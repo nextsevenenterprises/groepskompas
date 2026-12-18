@@ -85,6 +85,7 @@ function schema_sql(string $driver): array
     )$tail";
     // aanvragen van de volledige voorbeelden via de website (voor contact en verkoop; NextSeven is hiervoor zelf verantwoordelijk)
     $s[] = leads_sql($driver);
+    $s[] = feedback_sql($driver);
     $s[] = "CREATE TABLE IF NOT EXISTS audit (
         id $id,
         school_id $fk NULL,
@@ -121,5 +122,23 @@ function leads_sql(string $driver): string
         downloads INT NOT NULL DEFAULT 0,
         created_at DATETIME NOT NULL,
         last_download_at DATETIME NULL
+    )$tail";
+}
+
+function feedback_sql(string $driver): string
+{
+    $my = $driver === 'mysql';
+    $id = $my ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    return "CREATE TABLE IF NOT EXISTS feedback (
+        id $id,
+        school_id INT NULL,
+        user_id INT NULL,
+        kind VARCHAR(20) NOT NULL,
+        message TEXT NOT NULL,
+        page VARCHAR(40) NOT NULL DEFAULT '',
+        contact_ok TINYINT NOT NULL DEFAULT 0,
+        done TINYINT NOT NULL DEFAULT 0,
+        created_at DATETIME NOT NULL
     )$tail";
 }

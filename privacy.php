@@ -53,6 +53,9 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 <h2>Datalekken</h2>
 <p>Ontdekt <?= $co ?> een beveiligingsincident waarbij gegevens mogelijk in verkeerde handen zijn gekomen, dan informeren we de school zonder onnodige vertraging en uiterlijk binnen 24 uur. De school beslist over een melding bij de Autoriteit Persoonsgegevens en aan betrokkenen; wij helpen daarbij.</p>
 
+<h2>Feedback</h2>
+<p>Geef je in de app feedback, dan bewaren we je bericht met je school, je rol en de pagina waar je was. Vink je aan dat we contact mogen opnemen, dan zien we ook je naam en e-mailadres. We gebruiken feedback alleen om Groepskompas te verbeteren.</p>
+
 <h2 id="voorbeelden">Voorbeelden aanvragen via de website</h2>
 <p>Vraag je op de website de volledige voorbeelden aan, dan is <?= $co ?> zelf verantwoordelijk voor die gegevens (dit valt buiten de verwerkersovereenkomst met scholen). We bewaren je e-mailadres, en als je die invult je naam, school en rol, plus het moment van aanvragen en hoe vaak je de voorbeelden downloadde.</p>
 <ul><li><b>Waarvoor:</b> om je de voorbeelden te sturen en, als je daarvoor kiest, om je af en toe te informeren over Groepskompas.</li>
