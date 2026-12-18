@@ -1,0 +1,257 @@
+<?php
+// JSON-koppeling tussen de app en de database. Elke actie controleert inloggen, rol en school.
+declare(strict_types=1);
+require __DIR__ . '/inc/app.php';
+start_session();
+security_headers(false);
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+function out(array $d, int $code = 200): never { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
+function fail(string $msg, int $code = 400): never { out(['error' => $msg], $code); }
+
+$u = current_user();
+if (!$u) fail('Je bent niet (meer) ingelogd.', 401);
+if ($u['role'] === 'super' || !$u['school_id']) fail('Dit account heeft geen school.', 403);
+$sid = (int)$u['school_id'];
+$uid = (int)$u['id'];
+$role = $u['role'];
+$a = (string)($_GET['a'] ?? '');
+$post = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($post) {
+    check_csrf($_SERVER['HTTP_X_CSRF'] ?? null);
+    $raw = file_get_contents('php://input', false, null, 0, 600000);
+    $in = json_decode($raw ?: '{}', true);
+    if (!is_array($in)) fail('Ongeldig verzoek.');
+} else $in = [];
+
+function need(string ...$roles): void { global $role; if (!in_array($role, $roles, true)) fail('Je hebt hiervoor geen rechten.', 403); }
+function need_dpa(): void { global $u; if (!$u['dpa_accepted_at']) fail('De school heeft de verwerkersovereenkomst nog niet geaccepteerd.', 409); }
+function int_or_null($v, int $max): ?int
+{
+    if ($v === null || $v === '') return null;
+    if (!is_int($v) && !(is_float($v) && floor($v) == $v)) throw new InvalidArgumentException();
+    $v = (int)$v;
+    if ($v < 0 || $v > $max) throw new InvalidArgumentException();
+    return $v;
+}
+function num_or_null($v, float $max, int $dec = 1): ?float
+{
+    if ($v === null || $v === '') return null;
+    if (!is_int($v) && !is_float($v)) throw new InvalidArgumentException();
+    if ($v < 0 || $v > $max) throw new InvalidArgumentException();
+    return round((float)$v, $dec);
+}
+function valid_year(string $j): bool
+{
+    return (bool)preg_match('/^(20\d\d)-(20\d\d)$/', $j, $m) && (int)$m[2] === (int)$m[1] + 1;
+}
+// Instellingen (normen) alleen in de bekende vorm opslaan; al het andere wordt weggegooid.
+function clean_settings($s): array
+{
+    if (!is_array($s)) throw new InvalidArgumentException();
+    $o = ['school' => mb_substr(trim((string)($s['school'] ?? '')), 0, 120), 'nn' => [], 'vs' => [], 'sig' => []];
+    foreach (array_slice(is_array($s['nn'] ?? null) ? $s['nn'] : [], 0, 4) as $z) {
+        if (!is_array($z)) continue;
+        $na = int_or_null($z['a'] ?? null, 5); $nb = int_or_null($z['b'] ?? null, 5);
+        if (!$na || !$nb || $nb < $na) continue;
+        $p = [];
+        foreach (VAKKEN as $v) {
+            $row = is_array($z['p'][$v] ?? null) ? array_values($z['p'][$v]) : [];
+            $p[$v] = array_map(fn($i) => num_or_null($row[$i] ?? null, 1, 4), range(0, 6));
+        }
+        $o['nn'][] = ['a' => $na, 'b' => $nb, 'r' => ($z['r'] ?? '') === 'max' ? 'max' : 'min', 'p' => $p];
+    }
+    foreach (VAKKEN as $v) foreach (METINGEN as $m) {
+        $row = is_array($s['vs']["$v|$m"] ?? null) ? array_values($s['vs']["$v|$m"]) : [];
+        $o['vs']["$v|$m"] = array_map(fn($i) => num_or_null($row[$i] ?? null, 999, 1), range(0, 6));
+    }
+    foreach (array_slice(VAKKEN, 0, 3) as $v) foreach ([6, 7, 8] as $g) {
+        $row = is_array($s['sig'][$v][$g] ?? null) ? array_values($s['sig'][$v][$g]) : [];
+        $o['sig'][$v][(string)$g] = [num_or_null($row[0] ?? null, 1, 4), num_or_null($row[1] ?? null, 1, 4)];
+    }
+    return $o;
+}
+function school_row(int $sid): array { return one('SELECT id, name, settings, dpa_accepted_at, dpa_signatory, dpa_version FROM schools WHERE id = ?', [$sid]); }
+function users_of(int $sid): array
+{
+    return q('SELECT id, name, email, role, active, created_at, last_login_at FROM users WHERE school_id = ? ORDER BY name', [$sid])->fetchAll();
+}
+function link_mail(string $to, string $subject, string $text): bool { return send_mail($to, $subject, $text); }
+
+try {
+    switch ($a) {
+        case 'state':
+            $s = school_row($sid);
+            $rows = q('SELECT jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2 FROM results WHERE school_id = ?', [$sid])->fetchAll(PDO::FETCH_NUM);
+            foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
+            out(['rows' => $rows, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
+                'school' => ['name' => $s['name'], 'dpa' => (bool)$s['dpa_accepted_at'], 'dpa_at' => $s['dpa_accepted_at'], 'dpa_by' => $s['dpa_signatory'], 'dpa_version' => $s['dpa_version']],
+                'me' => ['id' => $uid, 'name' => $u['name'], 'email' => $u['email'], 'role' => $role, 'privacy_ok' => $u['privacy_ack'] === PRIVACY_VERSION]]);
+
+        case 'save':
+            need('beheerder', 'ib'); need_dpa();
+            $rows = is_array($in['rows'] ?? null) ? $in['rows'] : [];
+            if (count($rows) > 400) fail('Te veel regels in één keer.');
+            $clean = [];
+            foreach ($rows as $r) {
+                if (!is_array($r) || count($r) !== 14) throw new InvalidArgumentException();
+                [$j, $m, $v, $g] = $r;
+                if (!is_string($j) || !valid_year($j) || !in_array($m, METINGEN, true) || !in_array($v, VAKKEN, true) || !in_array($g, [3, 4, 5, 6, 7, 8], true)) throw new InvalidArgumentException();
+                $vals = [];
+                for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], 999.9) : int_or_null($r[$i], 999);
+                $clean[] = [$j, $m, $v, $g, $vals];
+            }
+            $settings = array_key_exists('settings', $in) ? clean_settings($in['settings']) : null;
+            db()->beginTransaction();
+            foreach ($clean as [$j, $m, $v, $g, $vals]) {
+                q('DELETE FROM results WHERE school_id = ? AND jaar = ? AND meting = ? AND vak = ? AND groep = ?', [$sid, $j, $m, $v, $g]);
+                if (array_filter($vals, fn($x) => $x !== null))
+                    q('INSERT INTO results (school_id, jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        array_merge([$sid, $j, $m, $v, $g], $vals, [now(), $uid]));
+            }
+            if ($settings) {
+                q('UPDATE schools SET settings = ? WHERE id = ?', [json_encode($settings, JSON_UNESCAPED_UNICODE), $sid]);
+            }
+            db()->commit();
+            if ($clean) audit($sid, $uid, 'resultaten opgeslagen', count($clean) . ' regel(s)');
+            if ($settings) audit($sid, $uid, 'normen opgeslagen');
+            out(['ok' => true]);
+
+        case 'clear':
+            need('beheerder', 'ib'); need_dpa();
+            q('DELETE FROM results WHERE school_id = ?', [$sid]);
+            audit($sid, $uid, 'alle resultaten gewist');
+            out(['ok' => true]);
+
+        case 'team':
+            need('beheerder');
+            $inv = q('SELECT id, email, role, created_at, expires_at FROM invites WHERE school_id = ? AND used_at IS NULL AND expires_at > ? ORDER BY created_at DESC', [$sid, now()])->fetchAll();
+            out(['users' => users_of($sid), 'invites' => $inv, 'roles' => ROLES]);
+
+        case 'invite':
+            need('beheerder'); need_dpa();
+            $email = norm_email((string)($in['email'] ?? ''));
+            $r = (string)($in['role'] ?? '');
+            if (!valid_email($email)) fail('Vul een geldig e-mailadres in.');
+            if (!isset(ROLES[$r])) fail('Kies een rol.');
+            if (one('SELECT id FROM users WHERE email = ?', [$email])) fail('Dit e-mailadres heeft al een account.');
+            if ((int)one('SELECT COUNT(*) AS n FROM invites WHERE school_id = ? AND created_at > ?', [$sid, date('Y-m-d H:i:s', time() - 86400)])['n'] >= 50) fail('Je hebt vandaag al veel uitnodigingen verstuurd. Probeer het morgen opnieuw.');
+            q('DELETE FROM invites WHERE school_id = ? AND email = ? AND used_at IS NULL', [$sid, $email]);
+            [$t, $th] = token();
+            q('INSERT INTO invites (school_id, email, role, token_hash, created_by, created_at, expires_at) VALUES (?,?,?,?,?,?,?)',
+                [$sid, $email, $r, $th, $uid, now(), date('Y-m-d H:i:s', time() + INVITE_DAYS * 86400)]);
+            $link = url('uitnodiging.php?token=' . $t);
+            $sent = link_mail($email, 'Uitnodiging voor Jetamania', "Hallo,\n\n{$u['name']} nodigt je uit voor Jetamania, de analyse van de Cito-resultaten van {$u['school_name']}.\n\nMaak je account aan via deze link (" . INVITE_DAYS . " dagen geldig):\n\n$link\n");
+            audit($sid, $uid, 'uitnodiging verstuurd', $email . ' (' . ROLES[$r] . ')');
+            out(['ok' => true, 'link' => $link, 'mailed' => $sent]);
+
+        case 'revoke':
+            need('beheerder');
+            q('DELETE FROM invites WHERE id = ? AND school_id = ?', [(int)($in['id'] ?? 0), $sid]);
+            audit($sid, $uid, 'uitnodiging ingetrokken');
+            out(['ok' => true]);
+
+        case 'user_update':
+        case 'user_delete':
+        case 'user_link':
+            need('beheerder');
+            $id = (int)($in['id'] ?? 0);
+            $t = one('SELECT * FROM users WHERE id = ? AND school_id = ?', [$id, $sid]);
+            if (!$t) fail('Onbekende gebruiker.', 404);
+            if ($id === $uid && $a !== 'user_link') fail('Je kunt je eigen account hier niet wijzigen. Vraag een andere beheerder.');
+            $admins = (int)one("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'beheerder' AND active = 1 AND id <> ?", [$sid, $id])['n'];
+            if ($a === 'user_update') {
+                $r = isset($in['role']) ? (string)$in['role'] : $t['role'];
+                $act = isset($in['active']) ? ($in['active'] ? 1 : 0) : (int)$t['active'];
+                if (!isset(ROLES[$r])) fail('Onbekende rol.');
+                if ($t['role'] === 'beheerder' && ($r !== 'beheerder' || !$act) && $admins === 0) fail('Er moet minstens één actieve beheerder blijven.');
+                q('UPDATE users SET role = ?, active = ?, session_gen = session_gen + ? WHERE id = ?', [$r, $act, ($r !== $t['role'] || $act !== (int)$t['active']) ? 1 : 0, $id]);
+                audit($sid, $uid, 'gebruiker gewijzigd', $t['email'] . ': ' . ROLES[$r] . ($act ? '' : ', geblokkeerd'));
+                out(['ok' => true]);
+            }
+            if ($a === 'user_delete') {
+                if ($t['role'] === 'beheerder' && $admins === 0) fail('Er moet minstens één actieve beheerder blijven.');
+                q('DELETE FROM users WHERE id = ?', [$id]);
+                audit($sid, $uid, 'gebruiker verwijderd', $t['email']);
+                out(['ok' => true]);
+            }
+            // nieuwe link om een wachtwoord in te stellen, voor als de mail niet aankomt
+            [$tk, $th] = token();
+            q('INSERT INTO resets (user_id, token_hash, created_at, expires_at) VALUES (?,?,?,?)', [$id, $th, now(), date('Y-m-d H:i:s', time() + 24 * 3600)]);
+            audit($sid, $uid, 'link voor nieuw wachtwoord gemaakt', $t['email']);
+            out(['ok' => true, 'link' => url('wachtwoord-herstel.php?token=' . $tk)]);
+
+        case 'password':
+            $old = (string)($in['old'] ?? ''); $new = (string)($in['new'] ?? '');
+            if (too_many('pw-change', (string)$uid, 10, 15)) fail('Te veel pogingen. Wacht een kwartier.', 429);
+            if (!password_verify($old, $u['password_hash'])) { attempt('pw-change', (string)$uid); fail('Je huidige wachtwoord klopt niet.'); }
+            if ($p = password_problem($new, $u['email'])) fail($p);
+            q('UPDATE users SET password_hash = ?, session_gen = session_gen + 1 WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $uid]);
+            $_SESSION['gen'] = (int)$u['session_gen'] + 1;      // deze sessie blijft geldig, andere apparaten worden uitgelogd
+            audit($sid, $uid, 'wachtwoord gewijzigd');
+            out(['ok' => true]);
+
+        case 'privacy_ack':
+            q('UPDATE users SET privacy_ack = ? WHERE id = ?', [PRIVACY_VERSION, $uid]);
+            audit($sid, $uid, 'privacyverklaring gelezen', PRIVACY_VERSION);
+            out(['ok' => true]);
+
+        case 'dpa':
+            need('beheerder');
+            $who = trim((string)($in['signatory'] ?? ''));
+            if (mb_strlen($who) < 3 || empty($in['authorized'])) fail('Vul naam en functie in en bevestig dat je bevoegd bent.');
+            q('UPDATE schools SET dpa_accepted_at = ?, dpa_accepted_by = ?, dpa_signatory = ?, dpa_version = ? WHERE id = ?', [now(), $uid, mb_substr($who, 0, 200), DPA_VERSION, $sid]);
+            audit($sid, $uid, 'verwerkersovereenkomst geaccepteerd', DPA_VERSION . ', ' . $who);
+            out(['ok' => true]);
+
+        case 'school_name':
+            need('beheerder');
+            $n = trim((string)($in['name'] ?? ''));
+            if ($n === '' || mb_strlen($n) > 120) fail('Vul een schoolnaam in van hoogstens 120 tekens.');
+            q('UPDATE schools SET name = ? WHERE id = ?', [$n, $sid]);
+            audit($sid, $uid, 'schoolnaam gewijzigd');
+            out(['ok' => true]);
+
+        case 'log':
+            need('beheerder');
+            $log = q('SELECT a.created_at, a.action, a.detail, u.name FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.school_id = ? ORDER BY a.id DESC LIMIT 200', [$sid])->fetchAll();
+            out(['log' => $log]);
+
+        case 'export':
+            need('beheerder');
+            $s = school_row($sid);
+            $data = [
+                'export' => ['gemaakt' => now(), 'door' => $u['email'], 'toelichting' => 'Alle gegevens die Jetamania over deze school bewaart.'],
+                'school' => ['naam' => $s['name'], 'verwerkersovereenkomst' => ['geaccepteerd' => $s['dpa_accepted_at'], 'door' => $s['dpa_signatory'], 'versie' => $s['dpa_version']]],
+                'normen' => $s['settings'] ? json_decode($s['settings'], true) : null,
+                'resultaten' => q('SELECT jaar, meting, vak, groep, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results WHERE school_id = ? ORDER BY jaar, vak, meting, groep', [$sid])->fetchAll(),
+                'gebruikers' => users_of($sid),
+                'logboek' => q('SELECT a.created_at, a.action, a.detail, u.email FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.school_id = ? ORDER BY a.id', [$sid])->fetchAll(),
+            ];
+            audit($sid, $uid, 'gegevens geëxporteerd');
+            header('Content-Disposition: attachment; filename="jetamania-export-' . date('Y-m-d') . '.json"');
+            echo json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            exit;
+
+        case 'delete_school':
+            need('beheerder');
+            if (trim((string)($in['confirm'] ?? '')) !== $u['school_name']) fail('Typ de schoolnaam precies over om te bevestigen.');
+            if (!password_verify((string)($in['password'] ?? ''), $u['password_hash'])) fail('Je wachtwoord klopt niet.');
+            db()->beginTransaction();
+            q('DELETE FROM audit WHERE school_id = ?', [$sid]);
+            q('DELETE FROM schools WHERE id = ?', [$sid]);       // accounts, resultaten en uitnodigingen gaan mee
+            db()->commit();
+            audit(null, null, 'school verwijderd door de school zelf', 'school #' . $sid);
+            end_session();
+            out(['ok' => true]);
+    }
+    fail('Onbekende actie.', 404);
+} catch (InvalidArgumentException $e) {
+    if (db()->inTransaction()) db()->rollBack();
+    fail('Er staan ongeldige waarden in de gegevens. Controleer de invoer.');
+} catch (Throwable $e) {
+    if (db()->inTransaction()) db()->rollBack();
+    error_log('Jetamania api: ' . $e->getMessage());
+    fail('Er ging iets mis aan de serverkant. Probeer het opnieuw.', 500);
+}

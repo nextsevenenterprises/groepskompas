@@ -1,0 +1,199 @@
+<?php
+// Jetamania online: gedeelde code voor alle pagina's.
+// Deze map (inc) is via .htaccess afgeschermd en mag nooit rechtstreeks bereikbaar zijn.
+declare(strict_types=1);
+
+if (!is_file(__DIR__ . '/config.php')) {
+    http_response_code(500);
+    exit('Jetamania is nog niet geïnstalleerd: maak inc/config.php aan (zie INSTALLATIE.md).');
+}
+require __DIR__ . '/config.php';
+
+const APP_VERSION = '1.0';
+const DPA_VERSION = 'VWO-4.0/2026-12';           // versie van de verwerkersovereenkomst
+const PRIVACY_VERSION = '2026-12';               // versie van de privacyverklaring
+const ROLES = ['beheerder' => 'Directie (beheerder)', 'ib' => 'Intern begeleider', 'leerkracht' => 'Leerkracht'];
+const VAKKEN = ['Begrijpend lezen', 'Rekenen-Wiskunde', 'Spelling', 'Technisch lezen (DMT)'];
+const METINGEN = ['Midden', 'Eind'];
+const IDLE_MINUTES = 60;                          // automatisch uitloggen na inactiviteit
+const MAX_SESSION_HOURS = 12;
+const INVITE_DAYS = 7;
+const RESET_MINUTES = 60;
+const AUDIT_MONTHS = 12;                          // bewaartermijn logboek
+const MIN_PASSWORD = 12;
+
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
+date_default_timezone_set('Europe/Amsterdam');
+
+// ---------- beveiligingsheaders ----------
+function security_headers(bool $html = true): void
+{
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
+    header('X-Frame-Options: DENY');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    if (is_https()) header('Strict-Transport-Security: max-age=31536000');
+    if ($html) {
+        header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
+        header('Cache-Control: no-store');
+    }
+}
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+}
+
+// ---------- database ----------
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo === null) {
+        $pdo = new PDO(DB_DSN, defined('DB_USER') ? DB_USER : null, defined('DB_PASS') ? DB_PASS : null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+        if (db_driver($pdo) === 'sqlite') $pdo->exec('PRAGMA foreign_keys = ON');
+    }
+    return $pdo;
+}
+function db_driver(?PDO $p = null): string { return ($p ?? db())->getAttribute(PDO::ATTR_DRIVER_NAME); }
+function q(string $sql, array $args = []): PDOStatement
+{
+    $st = db()->prepare($sql);
+    $st->execute($args);
+    return $st;
+}
+function one(string $sql, array $args = []): ?array { $r = q($sql, $args)->fetch(); return $r ?: null; }
+function now(): string { return date('Y-m-d H:i:s'); }
+
+// ---------- sessie ----------
+function start_session(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    $path = rtrim(parse_url(APP_URL, PHP_URL_PATH) ?: '/', '/') . '/';
+    session_name('jetamania');
+    session_set_cookie_params(['lifetime' => 0, 'path' => $path, 'secure' => is_https(), 'httponly' => true, 'samesite' => 'Lax']);
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_start();
+    $t = time();
+    if (!empty($_SESSION['uid'])) {
+        $idle = $t - ($_SESSION['seen'] ?? 0) > IDLE_MINUTES * 60;
+        $old = $t - ($_SESSION['born'] ?? 0) > MAX_SESSION_HOURS * 3600;
+        if ($idle || $old) { end_session(); session_start(); $_SESSION['flash'] = 'Je bent automatisch uitgelogd. Log opnieuw in.'; }
+    }
+    $_SESSION['seen'] = $t;
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
+function end_session(): void
+{
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => $p['path'], 'secure' => $p['secure'], 'httponly' => true, 'samesite' => 'Lax']);
+    }
+    session_destroy();
+}
+function csrf(): string { return $_SESSION['csrf'] ?? ''; }
+function check_csrf(?string $token): void
+{
+    if (!$token || !hash_equals(csrf(), $token)) { http_response_code(403); exit('Je sessie is verlopen. Laad de pagina opnieuw.'); }
+}
+function current_user(): ?array
+{
+    static $u = false;
+    if ($u !== false) return $u;
+    $u = null;
+    if (!empty($_SESSION['uid'])) {
+        $u = one('SELECT u.*, s.name AS school_name, s.dpa_accepted_at, s.deleted_at AS school_deleted FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.id = ?', [$_SESSION['uid']]);
+        if (!$u || !$u['active'] || $u['school_deleted'] || (int)$u['session_gen'] !== (int)($_SESSION['gen'] ?? -1)) { $u = null; end_session(); start_session(); }
+    }
+    return $u;
+}
+function login_user(array $u): void
+{
+    session_regenerate_id(true);
+    $_SESSION['uid'] = (int)$u['id'];
+    $_SESSION['gen'] = (int)$u['session_gen'];
+    $_SESSION['born'] = time();
+    $_SESSION['seen'] = time();
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    q('UPDATE users SET last_login_at = ?, failed_logins = 0, locked_until = NULL WHERE id = ?', [now(), $u['id']]);
+    audit((int)$u['school_id'] ?: null, (int)$u['id'], 'inloggen');
+    housekeeping();
+}
+
+// ---------- hulpfuncties ----------
+function h(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function url(string $page = ''): string { return rtrim(APP_URL, '/') . '/' . ltrim($page, '/'); }
+function redirect(string $page): never { header('Location: ' . url($page)); exit; }
+function ip_hash(): string { return substr(hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '-', APP_SECRET), 0, 16); }
+function token(): array { $t = bin2hex(random_bytes(32)); return [$t, hash('sha256', $t)]; }
+function norm_email(string $e): string { return strtolower(trim($e)); }
+function valid_email(string $e): bool { return (bool)filter_var($e, FILTER_VALIDATE_EMAIL) && strlen($e) <= 190; }
+function password_problem(string $p, string $email = ''): ?string
+{
+    if (mb_strlen($p) < MIN_PASSWORD) return 'Kies een wachtwoord van minstens ' . MIN_PASSWORD . ' tekens.';
+    if (mb_strlen($p) > 200) return 'Dat wachtwoord is te lang.';
+    $local = explode('@', $email)[0];
+    if (mb_strlen($local) >= 4 && stripos($p, $local) !== false) return 'Gebruik je e-mailadres niet in je wachtwoord.';
+    if (count(array_unique(mb_str_split($p))) < 5) return 'Kies een wachtwoord met meer verschillende tekens.';
+    return null;
+}
+// Logboek: wie deed wat, zonder inhoud van resultaten. IP-adressen alleen versleuteld (gehasht).
+function audit(?int $school, ?int $user, string $action, string $detail = ''): void
+{
+    q('INSERT INTO audit (school_id, user_id, action, detail, ip_hash, created_at) VALUES (?,?,?,?,?,?)',
+        [$school, $user, $action, mb_substr($detail, 0, 250), ip_hash(), now()]);
+}
+// Opruimen volgens de bewaartermijnen; draait bij het inloggen.
+function housekeeping(): void
+{
+    if (random_int(1, 10) !== 1) return;
+    $t = now();
+    q('DELETE FROM invites WHERE expires_at < ? OR used_at IS NOT NULL', [$t]);
+    q('DELETE FROM resets WHERE expires_at < ? OR used_at IS NOT NULL', [$t]);
+    q('DELETE FROM attempts WHERE created_at < ?', [date('Y-m-d H:i:s', time() - 86400)]);
+    q('DELETE FROM audit WHERE created_at < ?', [date('Y-m-d H:i:s', strtotime('-' . AUDIT_MONTHS . ' months'))]);
+}
+// Te veel pogingen vanaf één adres of op één account? Dan even blokkeren.
+function too_many(string $kind, string $key, int $max, int $minutes): bool
+{
+    $since = date('Y-m-d H:i:s', time() - $minutes * 60);
+    $n = (int)one('SELECT COUNT(*) AS n FROM attempts WHERE kind = ? AND keyhash = ? AND created_at > ?', [$kind, $key, $since])['n'];
+    return $n >= $max;
+}
+function attempt(string $kind, string $key): void
+{
+    q('INSERT INTO attempts (kind, keyhash, created_at) VALUES (?,?,?)', [$kind, $key, now()]);
+}
+function send_mail(string $to, string $subject, string $body): bool
+{
+    if (!defined('MAIL_FROM') || !MAIL_FROM) return false;
+    $headers = ['From: Jetamania <' . MAIL_FROM . '>', 'Content-Type: text/plain; charset=UTF-8', 'X-Mailer: Jetamania'];
+    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers));
+}
+
+// ---------- paginaopbouw voor de losse pagina's (inloggen, uitnodiging, ...) ----------
+function page_head(string $title): void
+{
+    security_headers();
+    echo '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' · Jetamania</title>'
+        . '<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/form.css?v=' . APP_VERSION . '"></head><body>'
+        . '<main class="card"><a class="brand" href="' . h(url('')) . '"><img src="assets/logo.svg" alt="" width="44" height="44"><span><b>Jetamania</b>Cito-analyse</span></a>';
+}
+function page_foot(): void
+{
+    echo '<p class="foot"><a href="privacy.php">Privacyverklaring</a></p></main></body></html>';
+}
+function flash(): string
+{
+    $f = $_SESSION['flash'] ?? '';
+    unset($_SESSION['flash']);
+    return $f ? '<p class="msg">' . h($f) . '</p>' : '';
+}

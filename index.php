@@ -1,0 +1,23 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/inc/app.php';
+start_session();
+$u = current_user();
+if (!$u) redirect('login.php');
+if ($u['role'] === 'super') redirect('beheer.php');
+
+security_headers();
+$boot = json_encode([
+    'user' => ['id' => (int)$u['id'], 'name' => $u['name'], 'email' => $u['email'], 'role' => $u['role']],
+    'school' => ['name' => $u['school_name']],
+    'csrf' => csrf(),
+    'contact' => PRIVACY_CONTACT,
+], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+echo strtr(file_get_contents(__DIR__ . '/inc/app.html'), [
+    '{{BOOT}}' => $boot,
+    '{{NAME}}' => h($u['name']),
+    '{{ROLE}}' => h(ROLES[$u['role']] ?? $u['role']),
+    '{{SCHOOL}}' => h($u['school_name']),
+    '{{CSRF}}' => h(csrf()),
+    '{{V}}' => APP_VERSION,
+]);

@@ -1,0 +1,5 @@
+# Nooit in GitHub: wachtwoorden en geheime sleutel
+inc/config.php
+*.sqlite
+*.log
+.DS_Store

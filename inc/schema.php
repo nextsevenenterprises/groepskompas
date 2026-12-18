@@ -1,0 +1,92 @@
+<?php
+// Databasetabellen. Er staan geen leerlinggegevens in: alleen groepsgemiddelden en accounts van schoolmedewerkers.
+declare(strict_types=1);
+
+function schema_sql(string $driver): array
+{
+    $my = $driver === 'mysql';
+    $id = $my ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $fk = $my ? 'INT UNSIGNED' : 'INTEGER';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    $s = [];
+    $s[] = "CREATE TABLE IF NOT EXISTS schools (
+        id $id,
+        name VARCHAR(120) NOT NULL,
+        settings MEDIUMTEXT NULL,
+        dpa_accepted_at DATETIME NULL,
+        dpa_accepted_by $fk NULL,
+        dpa_signatory VARCHAR(200) NULL,
+        dpa_version VARCHAR(40) NULL,
+        created_at DATETIME NOT NULL,
+        deleted_at DATETIME NULL
+    )$tail";
+    $s[] = "CREATE TABLE IF NOT EXISTS users (
+        id $id,
+        school_id $fk NULL,
+        email VARCHAR(190) NOT NULL UNIQUE,
+        name VARCHAR(120) NOT NULL,
+        password_hash VARCHAR(255) NOT NULL,
+        role VARCHAR(20) NOT NULL,
+        active TINYINT NOT NULL DEFAULT 1,
+        session_gen INT NOT NULL DEFAULT 0,
+        failed_logins INT NOT NULL DEFAULT 0,
+        locked_until DATETIME NULL,
+        privacy_ack VARCHAR(20) NULL,
+        created_at DATETIME NOT NULL,
+        last_login_at DATETIME NULL,
+        FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+    )$tail";
+    $s[] = "CREATE TABLE IF NOT EXISTS invites (
+        id $id,
+        school_id $fk NOT NULL,
+        email VARCHAR(190) NOT NULL,
+        role VARCHAR(20) NOT NULL,
+        token_hash CHAR(64) NOT NULL UNIQUE,
+        created_by $fk NULL,
+        created_at DATETIME NOT NULL,
+        expires_at DATETIME NOT NULL,
+        used_at DATETIME NULL,
+        FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+    )$tail";
+    $s[] = "CREATE TABLE IF NOT EXISTS resets (
+        id $id,
+        user_id $fk NOT NULL,
+        token_hash CHAR(64) NOT NULL UNIQUE,
+        created_at DATETIME NOT NULL,
+        expires_at DATETIME NOT NULL,
+        used_at DATETIME NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )$tail";
+    $s[] = "CREATE TABLE IF NOT EXISTS results (
+        school_id $fk NOT NULL,
+        jaar CHAR(9) NOT NULL,
+        meting VARCHAR(6) NOT NULL,
+        vak VARCHAR(40) NOT NULL,
+        groep TINYINT NOT NULL,
+        aantal SMALLINT NULL, n1 SMALLINT NULL, n2 SMALLINT NULL, n3 SMALLINT NULL, n4 SMALLINT NULL, n5 SMALLINT NULL,
+        vs DECIMAL(6,1) NULL,
+        r0 SMALLINT NULL, r1 SMALLINT NULL, r2 SMALLINT NULL,
+        updated_at DATETIME NOT NULL,
+        updated_by $fk NULL,
+        PRIMARY KEY (school_id, jaar, meting, vak, groep),
+        FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+    )$tail";
+    $s[] = "CREATE TABLE IF NOT EXISTS audit (
+        id $id,
+        school_id $fk NULL,
+        user_id $fk NULL,
+        action VARCHAR(60) NOT NULL,
+        detail VARCHAR(255) NOT NULL DEFAULT '',
+        ip_hash CHAR(16) NOT NULL DEFAULT '',
+        created_at DATETIME NOT NULL
+    )$tail";
+    $s[] = "CREATE TABLE IF NOT EXISTS attempts (
+        id $id,
+        kind VARCHAR(20) NOT NULL,
+        keyhash VARCHAR(64) NOT NULL,
+        created_at DATETIME NOT NULL
+    )$tail";
+    $s[] = 'CREATE INDEX ' . ($my ? '' : 'IF NOT EXISTS ') . 'idx_attempts ON attempts (kind, keyhash, created_at)';
+    $s[] = 'CREATE INDEX ' . ($my ? '' : 'IF NOT EXISTS ') . 'idx_audit ON audit (school_id, created_at)';
+    return $s;
+}
