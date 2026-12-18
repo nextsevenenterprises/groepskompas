@@ -39,3 +39,4 @@ h3{font-size:19px;margin:18px 0 4px}
 .small.dark{color:var(--mut);opacity:1;margin-top:18px}
 .dl{display:flex;flex-direction:column;gap:6px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:18px 20px;text-decoration:none;color:var(--ink)}
 .dl:hover{border-color:var(--d)}.dl b{font-size:19px;color:var(--d)}.dl span{color:var(--mut)}.dl em{font-style:normal;font-size:14px;font-weight:600;color:var(--o);margin-top:auto}
+.flash{background:#fff;color:var(--ink);border-radius:8px;padding:10px 16px;margin:0;font-weight:600;display:inline-block}

@@ -16,6 +16,7 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 <body>
 <header class="top"><div class="wrap nav"><span class="brand"><img src="assets/logo.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></span>
 <a class="btn light" href="login.php">Inloggen</a></div>
+<?php $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); if ($fl): ?><div class="wrap"><p class="flash" role="status"><?= h($fl) ?></p></div><?php endif; ?>
 <div class="wrap hero"><div>
 <p class="free">Nu nog kostenvrij</p>
 <h1>Zie in één oogopslag hoe je groepen ervoor staan</h1>

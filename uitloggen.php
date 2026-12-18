@@ -9,4 +9,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     start_session();
     $_SESSION['flash'] = 'Je bent uitgelogd.';
 }
-redirect('login.php');
+redirect(''); // terug naar de homepage

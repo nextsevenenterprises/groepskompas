@@ -310,7 +310,7 @@ async function act(b,a){const id=+b.dataset.id,v=i=>($(i)?.value||"").trim();
   if(a=="pw"){if(v("pw-new")!==v("pw-new2"))return say("pw-out","De nieuwe wachtwoorden zijn niet gelijk.");await api("password",{old:$("pw-old").value,new:$("pw-new").value});["pw-old","pw-new","pw-new2"].forEach(i=>$(i).value="");return say("pw-out","Je nieuwe wachtwoord is opgeslagen.",1)}
   if(a=="sname"){await api("school_name",{name:v("s-name")});SCHOOL.name=S.i.school=v("s-name");return say("sn-out","Opgeslagen.",1)}
   if(a=="log"){LOG=(await api("log")).log;$("log").innerHTML=logTable();return}
-  if(a=="delschool"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Laatste kans: klik nogmaals";return}await api("delete_school",{confirm:v("del-name"),password:$("del-pw").value});location.href="login.php";return}
+  if(a=="delschool"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Laatste kans: klik nogmaals";return}await api("delete_school",{confirm:v("del-name"),password:$("del-pw").value});location.href="./";return}
  }catch(e){const o={dpa:"dpa-out",pw:"pw-out",sname:"sn-out",delschool:"del-out",ulink:"u-out",udel:"u-out",toggle:"u-out",invite:"t-out"}[a];if(o&&$(o)){$(o).innerHTML="";const p=document.createElement("p");p.className="out no";p.textContent=e.message;$(o).append(p)}else alert(e.message)}}
 $("m").addEventListener("change",async e=>{const t=e.target;if(!t.dataset.urole)return;try{await api("user_update",{id:+t.dataset.urole,role:t.value});TEAM=null;show()}catch(err){const o=$("u-out");o.innerHTML="";const p=document.createElement("p");p.className="out no";p.textContent=err.message;o.append(p);TEAM=null;setTimeout(show,2500)}});
 
