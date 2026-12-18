@@ -39,6 +39,6 @@ echo '<form method="post"><input type="hidden" name="csrf" value="' . h(csrf()) 
     . '<label>E-mailadres<input name="email" type="email" required autocomplete="username" autofocus value="' . h($_POST['email'] ?? '') . '"></label>'
     . '<label>Wachtwoord<input name="password" type="password" required autocomplete="current-password"></label>'
     . '<button class="btn p">Inloggen</button></form>'
-    . '<p><a href="wachtwoord-vergeten.php">Wachtwoord vergeten?</a></p>'
+    . '<p><a href="wachtwoord-vergeten.php">Wachtwoord vergeten?</a> · <a href="./">Over Groepskompas</a></p>'
     . '<p class="small">Nog geen account? Je krijgt een uitnodiging van de directie van je school.</p>';
 page_foot();

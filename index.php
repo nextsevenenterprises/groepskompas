@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/inc/app.php';
 start_session();
 $u = current_user();
-if (!$u) redirect('login.php');
+if (!$u) { require __DIR__ . '/inc/landing.php'; exit; } // niet ingelogd: productpagina met inlogknop
 if ($u['role'] === 'super') redirect('beheer.php');
 
 security_headers();
