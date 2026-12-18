@@ -255,6 +255,13 @@ try {
             audit($sid, $uid, 'schoolnaam gewijzigd');
             out(['ok' => true]);
 
+        case 'event':
+            // alleen tellen welk soort download er werd gemaakt; geen inhoud
+            $t = (string)($in['t'] ?? '');
+            if (!in_array($t, ['rapport-pdf', 'groepsanalyse-pdf', 'teambespreking-pptx'], true)) fail('Onbekend.');
+            audit($sid, $uid, 'download', $t);
+            out(['ok' => true]);
+
         case 'log':
             need('beheerder');
             $log = q('SELECT a.created_at, a.action, a.detail, u.name FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.school_id = ? ORDER BY a.id DESC LIMIT 200', [$sid])->fetchAll();

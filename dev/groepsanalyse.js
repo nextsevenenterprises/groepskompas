@@ -53,7 +53,7 @@ function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);g.rect(X+120,285.5,W-120,4.5,"#ffffff");g.text(`Pagina ${i} van ${n}`,X+W,288.5,2.6,g.mut,0,"end")}}
 async function exportGa(btn,which){const old=btn.textContent;btn.disabled=true;btn.textContent="PDF wordt gemaakt…";
  try{if(!window.jspdf)throw new Error("De PDF-module is niet geladen.");const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),groups=which=="all"?GR:[S.k.gr];
-  d.setProperties({title:"Groepsanalyse Groepskompas"});gaPages(d,groups);
+  d.setProperties({title:"Groepsanalyse Groepskompas"});gaPages(d,groups);logEv("groepsanalyse-pdf");
   const data=d.output("blob"),filename=`Groepskompas_groepsanalyse_${which=="all"?"alle_groepen":"groep_"+S.k.gr}_${S.k.vak}_${SJ()}.pdf`.replace(/[()]/g,"").replace(/ /g,"_");
   if(!dlReady){const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
   else{if(dl===undefined)await dlReady;if(!dl)throw new Error("Opslaan kan niet in deze weergave.");await dl.save({filename,data})}}

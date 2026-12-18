@@ -27,3 +27,10 @@ form.inline{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .prose{line-height:1.55}.prose h2{margin-top:1.6em}.prose table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:15px}
 .prose th,.prose td{border:1px solid #d5d9e0;padding:7px 9px;text-align:left;vertical-align:top}.prose tbody th{width:28%;background:#f4f6f9}
 .prose td table{margin:0}.small{font-size:14px;color:#5a6270}
+.card:has(.dash){max-width:1100px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:8px}
+.tile{background:var(--bg);border-radius:10px;padding:12px 14px}.tile span{display:block;font-size:14px;color:var(--mut)}.tile b{display:block;font-size:30px;line-height:1.2}.tile em{display:block;font-style:normal;font-size:13px;color:var(--mut)}
+svg.bars{width:100%;height:120px;display:block;background:var(--bg);border-radius:8px}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:4px 0 8px}
+table.t{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:8px}table.t th,table.t td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}table.t th{font-size:13px;color:var(--mut)}table.t .r{text-align:right}
+.scroll{overflow-x:auto}

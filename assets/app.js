@@ -193,7 +193,7 @@ const $=i=>document.getElementById(i);let cur="school",dl,dlReady=window.claude?
 function preview(w,t=""){cur=w;const ms=models(w);$("msg").textContent=t;$("pages").innerHTML=ms.map((m,i)=>{const g=svgCtx("#12302f","#4c6867","#d3e4e3");page(g,m,i+1,ms.length);return`<svg viewBox="0 0 210 297" font-family="Helvetica,Arial,sans-serif" role="img" aria-label="Pagina ${i+1}: ${esc(m.title)}">${g.o}</svg>`}).join("");if(!$("dlg").open)$("dlg").showModal()}
 async function exp(w){const say=t=>$("dlg").open?$("msg").textContent=t:preview(w,t);
  if(!window.jspdf)return say("De PDF-module is niet geladen. Controleer de internetverbinding en laad de pagina opnieuw.");
- const data=makePdf(w).output("blob"),filename=fname(w);
+ const data=makePdf(w).output("blob"),filename=fname(w);logEv("rapport-pdf");
  if(!dlReady){const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);return}
  if(dl===undefined){say("PDF wordt klaargezet…");await dlReady}
  if(!dl)return say("Opslaan kan niet in deze weergave. Open de link terwijl je bent ingelogd bij Claude, of gebruik het losse HTML-bestand.");
@@ -416,7 +416,7 @@ async function makePptx(){
   s.addText(Q.map((q,i)=>({text:q,options:{bullet:{type:"number"},breakLine:i<Q.length-1,paraSpaceAfter:14}})),{x:.7,y:1.6,w:11.8,h:4.8,fontSize:22,color:PX.ink,fontFace:FONT,valign:"top"})}
  return pp};
 async function exportPptx(btn){const old=btn.textContent;btn.disabled=true;btn.textContent="PowerPoint wordt gemaakt…";
- try{const pp=await makePptx(),data=await pp.write({outputType:"blob"}),filename=`Groepskompas_teambespreking_${S.k.jaar}_${S.k.vak}_${S.k.met}.pptx`.replace(/[()]/g,"").replace(/ /g,"_");
+ try{const pp=await makePptx(),data=await pp.write({outputType:"blob"});logEv("teambespreking-pptx");const filename=`Groepskompas_teambespreking_${S.k.jaar}_${S.k.vak}_${S.k.met}.pptx`.replace(/[()]/g,"").replace(/ /g,"_");
   if(!dlReady){const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
   else{if(dl===undefined)await dlReady;if(!dl)throw new Error("Opslaan kan niet in deze weergave.");await dl.save({filename,data})}}
  catch(e){alert("De PowerPoint is niet gemaakt: "+e.message)}finally{btn.disabled=false;btn.textContent=old}}
@@ -478,7 +478,7 @@ function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);g.rect(X+120,285.5,W-120,4.5,"#ffffff");g.text(`Pagina ${i} van ${n}`,X+W,288.5,2.6,g.mut,0,"end")}}
 async function exportGa(btn,which){const old=btn.textContent;btn.disabled=true;btn.textContent="PDF wordt gemaakt…";
  try{if(!window.jspdf)throw new Error("De PDF-module is niet geladen.");const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),groups=which=="all"?GR:[S.k.gr];
-  d.setProperties({title:"Groepsanalyse Groepskompas"});gaPages(d,groups);
+  d.setProperties({title:"Groepsanalyse Groepskompas"});gaPages(d,groups);logEv("groepsanalyse-pdf");
   const data=d.output("blob"),filename=`Groepskompas_groepsanalyse_${which=="all"?"alle_groepen":"groep_"+S.k.gr}_${S.k.vak}_${SJ()}.pdf`.replace(/[()]/g,"").replace(/ /g,"_");
   if(!dlReady){const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
   else{if(dl===undefined)await dlReady;if(!dl)throw new Error("Opslaan kan niet in deze weergave.");await dl.save({filename,data})}}
@@ -505,6 +505,7 @@ $("m").addEventListener("input",e=>{const t=e.target;if(t.id!="k-d"&&t.id!="k-o"
 $("m").addEventListener("change",e=>{const t=e.target;if(t.id!="k-d"&&t.id!="k-o")return;S.i.kleur={d:$("k-d").value,o:$("k-o").value};applyTheme();save();show()});
 $("m").addEventListener("click",e=>{if(e.target.id!="k-std")return;delete S.i.kleur;applyTheme();save();show()});
 
+const logEv=t=>{try{if(LOADED&&!GATE)api("event",{t}).catch(()=>{})}catch{}};
 // ---------- versies: handmatig opslaan, eerdere versies terugzetten, wie wijzigde wat ----------
 const SOORT={automatisch:"Automatisch opgeslagen",opgeslagen:"Opgeslagen","voor terugzetten":"Stand vóór terugzetten",teruggezet:"Teruggezet","voor wissen":"Stand vóór wissen"};
 const nuTxt=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};

@@ -67,11 +67,75 @@ $schools = q("SELECT s.id, s.name, s.created_at, s.dpa_accepted_at, s.dpa_signat
     (SELECT COUNT(*) FROM invites i WHERE i.school_id = s.id AND i.used_at IS NULL AND i.expires_at > ?) AS open_invites
     FROM schools s ORDER BY s.name", [now()])->fetchAll();
 
+// ---------- gebruiksoverzicht: alleen tellingen, geen resultaten, normen of namen ----------
+$since = date('Y-m-d H:i:s', time() - 30 * 86400);
+$stat = [];
+foreach (q("SELECT school_id, action, detail, COUNT(*) AS n FROM audit WHERE school_id IS NOT NULL AND created_at >= ? AND action IN ('inloggen','resultaten opgeslagen','normen opgeslagen','download','uitnodiging verstuurd','versie opgeslagen','versie teruggezet','gegevens geëxporteerd') GROUP BY school_id, action, detail", [$since])->fetchAll() as $r) {
+    $k = $r['action'] === 'download' ? 'download:' . $r['detail'] : $r['action'];
+    $stat[(int)$r['school_id']][$k] = ($stat[(int)$r['school_id']][$k] ?? 0) + (int)$r['n'];
+}
+$roles = [];
+foreach (q('SELECT school_id, role, COUNT(*) AS n FROM users WHERE active = 1 AND school_id IS NOT NULL GROUP BY school_id, role')->fetchAll() as $r) $roles[(int)$r['school_id']][$r['role']] = (int)$r['n'];
+$res = [];
+foreach (q('SELECT school_id, COUNT(*) AS n, MIN(jaar) AS j0, MAX(jaar) AS j1, COUNT(DISTINCT vak) AS vakken FROM results GROUP BY school_id')->fetchAll() as $r) $res[(int)$r['school_id']] = $r;
+$lastAct = [];
+foreach (q('SELECT school_id, MAX(created_at) AS t FROM audit WHERE school_id IS NOT NULL GROUP BY school_id')->fetchAll() as $r) $lastAct[(int)$r['school_id']] = $r['t'];
+// inlogs per week, laatste 12 weken, alle scholen samen
+$weeks = [];
+for ($i = 11; $i >= 0; $i--) { $start = strtotime('monday this week', time()) - $i * 7 * 86400; $weeks[date('Y-m-d', $start)] = 0; }
+$first = array_key_first($weeks);
+foreach (q("SELECT created_at FROM audit WHERE action = 'inloggen' AND school_id IS NOT NULL AND created_at >= ?", [$first . ' 00:00:00'])->fetchAll(PDO::FETCH_COLUMN) as $t) {
+    $wk = date('Y-m-d', strtotime('monday this week', strtotime($t)));
+    if (isset($weeks[$wk])) $weeks[$wk]++;
+}
+$sum = fn(string $k) => array_sum(array_map(fn($x) => $x[$k] ?? 0, $stat));
+$actief = count(array_filter($stat, fn($x) => ($x['inloggen'] ?? 0) > 0));
+$dpaOk = count(array_filter($schools, fn($x) => $x['dpa_accepted_at']));
+$accounts = array_sum(array_map('array_sum', $roles));
+$downloads = $sum('download:rapport-pdf') + $sum('download:groepsanalyse-pdf') + $sum('download:teambespreking-pptx');
+
 page_head('Platformbeheer');
 echo '<h1>Platformbeheer</h1><p class="small">Ingelogd als ' . h($u['name']) . '. Je ziet hier alleen scholen en accounts, geen resultaten of normen.</p>';
 if ($msg) echo '<p class="msg">' . h($msg) . '</p>';
 if ($err) echo '<p class="err" role="alert">' . h($err) . '</p>';
 if ($link) echo '<p class="small">Uitnodigingslink, ' . INVITE_DAYS . ' dagen geldig:</p><p><input class="copy" readonly value="' . h($link) . '"></p>';
+
+echo '<div class="dash">';
+$tile = fn($l, $v, $sub = '') => '<div class="tile"><span>' . h($l) . '</span><b>' . h((string)$v) . '</b>' . ($sub !== '' ? '<em>' . h($sub) . '</em>' : '') . '</div>';
+echo '<h2>Gebruik</h2><div class="tiles">'
+    . $tile('Scholen', count($schools), $dpaOk . ' met verwerkersovereenkomst')
+    . $tile('Actieve scholen', $actief, 'ingelogd in de laatste 30 dagen')
+    . $tile('Accounts', $accounts, 'actief, alle scholen')
+    . $tile('Keer ingelogd', $sum('inloggen'), 'laatste 30 dagen')
+    . $tile('Downloads', $downloads, 'rapporten, analyses en PowerPoints, 30 dagen')
+    . '</div>';
+// staafgrafiek inlogs per week
+$max = max(1, max($weeks)); $bw = 100 / count($weeks); $bars = ''; $i = 0;
+foreach ($weeks as $wk => $n) {
+    $hgt = round($n / $max * 100, 1);
+    $bars .= '<rect x="' . round($i * $bw + $bw * .15, 2) . '" y="' . (100 - $hgt) . '" width="' . round($bw * .7, 2) . '" height="' . $hgt . '" rx="1" fill="#00a6a6"><title>Week van ' . h(date('j-n', strtotime($wk))) . ': ' . $n . ' keer ingelogd</title></rect>';
+    $i++;
+}
+echo '<h3>Keer ingelogd per week (laatste 12 weken)</h3><svg class="bars" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Aantal keer ingelogd per week">' . $bars . '</svg>'
+    . '<div class="axis"><span>' . h(date('j M', strtotime($first))) . '</span><span>deze week · hoogste: ' . max($weeks) . '</span></div>';
+// gebruik per functie
+$feat = ['inloggen' => 'Inloggen', 'resultaten opgeslagen' => 'Resultaten opgeslagen', 'normen opgeslagen' => 'Normen aangepast', 'download:rapport-pdf' => 'Rapport (PDF) gedownload',
+    'download:groepsanalyse-pdf' => 'Groepsanalyses (PDF) gedownload', 'download:teambespreking-pptx' => 'Teambespreking (PowerPoint) gedownload', 'versie opgeslagen' => 'Versie opgeslagen',
+    'versie teruggezet' => 'Versie teruggezet', 'uitnodiging verstuurd' => 'Collega uitgenodigd', 'gegevens geëxporteerd' => 'Gegevens geëxporteerd'];
+echo '<h3>Gebruik per functie (laatste 30 dagen)</h3><table class="t"><thead><tr><th>Functie</th><th class="r">Aantal</th><th class="r">Scholen</th></tr></thead><tbody>';
+foreach ($feat as $k => $l) echo '<tr><td>' . h($l) . '</td><td class="r">' . $sum($k) . '</td><td class="r">' . count(array_filter($stat, fn($x) => ($x[$k] ?? 0) > 0)) . '</td></tr>';
+echo '</tbody></table>';
+// per school
+echo '<h3>Per school</h3><div class="scroll"><table class="t"><thead><tr><th>School</th><th class="r">Directie</th><th class="r">IB</th><th class="r">Leerkr.</th><th class="r">Ingelogd 30 d</th><th class="r">Downloads 30 d</th><th class="r">Ingevulde regels</th><th>Schooljaren</th><th>Laatste activiteit</th><th>Overeenkomst</th></tr></thead><tbody>';
+foreach ($schools as $s0) {
+    $id = (int)$s0['id']; $st = $stat[$id] ?? []; $ro = $roles[$id] ?? []; $rs = $res[$id] ?? null;
+    $dl = ($st['download:rapport-pdf'] ?? 0) + ($st['download:groepsanalyse-pdf'] ?? 0) + ($st['download:teambespreking-pptx'] ?? 0);
+    echo '<tr><td>' . h($s0['name']) . '</td><td class="r">' . ($ro['beheerder'] ?? 0) . '</td><td class="r">' . ($ro['ib'] ?? 0) . '</td><td class="r">' . ($ro['leerkracht'] ?? 0) . '</td>'
+        . '<td class="r">' . ($st['inloggen'] ?? 0) . '</td><td class="r">' . $dl . '</td><td class="r">' . ($rs ? (int)$rs['n'] : 0) . '</td>'
+        . '<td>' . ($rs ? h(substr($rs['j0'], 0, 4) . '–' . substr($rs['j1'], 5, 4)) . ' · ' . (int)$rs['vakken'] . ' vak(ken)' : '–') . '</td>'
+        . '<td>' . h($lastAct[$id] ?? 'nog niets') . '</td><td>' . ($s0['dpa_accepted_at'] ? 'ja' : '<span class="warn">nee</span>') . '</td></tr>';
+}
+echo '</tbody></table></div><p class="small">Je ziet alleen tellingen: geen resultaten, normen of namen van leerlingen of medewerkers.</p></div>';
 
 echo '<h2>Nieuwe school</h2><form method="post"><input type="hidden" name="csrf" value="' . h(csrf()) . '"><input type="hidden" name="act" value="create">'
     . '<label>Naam van de school<input name="school" required maxlength="120"></label>'

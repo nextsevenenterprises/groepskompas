@@ -250,6 +250,8 @@ r('groep:["vak","metG","gr","nj"]', 'groep:["vak","metG","gr","jaar","nj"]')
 r('const LJ=()=>', 'const SJ=()=>S.d.some(r=>r[0]==S.k.jaar&&isN(r[4]))?S.k.jaar:LJ(),LJ=()=>')
 _a=js.index('groep(){'); _b=js.index('cohort(){',_a); js=js[:_a]+js[_a:_b].replace('LJ()','SJ()')+js[_b:]
 
+r('const data=makePdf(w).output("blob"),filename=fname(w);', 'const data=makePdf(w).output("blob"),filename=fname(w);logEv("rapport-pdf");')
+
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]

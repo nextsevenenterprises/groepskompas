@@ -100,7 +100,7 @@ async function makePptx(){
   s.addText(Q.map((q,i)=>({text:q,options:{bullet:{type:"number"},breakLine:i<Q.length-1,paraSpaceAfter:14}})),{x:.7,y:1.6,w:11.8,h:4.8,fontSize:22,color:PX.ink,fontFace:FONT,valign:"top"})}
  return pp};
 async function exportPptx(btn){const old=btn.textContent;btn.disabled=true;btn.textContent="PowerPoint wordt gemaakt…";
- try{const pp=await makePptx(),data=await pp.write({outputType:"blob"}),filename=`Groepskompas_teambespreking_${S.k.jaar}_${S.k.vak}_${S.k.met}.pptx`.replace(/[()]/g,"").replace(/ /g,"_");
+ try{const pp=await makePptx(),data=await pp.write({outputType:"blob"});logEv("teambespreking-pptx");const filename=`Groepskompas_teambespreking_${S.k.jaar}_${S.k.vak}_${S.k.met}.pptx`.replace(/[()]/g,"").replace(/ /g,"_");
   if(!dlReady){const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
   else{if(dl===undefined)await dlReady;if(!dl)throw new Error("Opslaan kan niet in deze weergave.");await dl.save({filename,data})}}
  catch(e){alert("De PowerPoint is niet gemaakt: "+e.message)}finally{btn.disabled=false;btn.textContent=old}}

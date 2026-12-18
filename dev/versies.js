@@ -1,3 +1,4 @@
+const logEv=t=>{try{if(LOADED&&!GATE)api("event",{t}).catch(()=>{})}catch{}};
 // ---------- versies: handmatig opslaan, eerdere versies terugzetten, wie wijzigde wat ----------
 const SOORT={automatisch:"Automatisch opgeslagen",opgeslagen:"Opgeslagen","voor terugzetten":"Stand vóór terugzetten",teruggezet:"Teruggezet","voor wissen":"Stand vóór wissen"};
 const nuTxt=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};

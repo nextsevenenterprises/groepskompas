@@ -34,7 +34,7 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 <p>De school bepaalt de grondslag voor het gebruik. Voor scholen is dat in de regel de wettelijke taak om de kwaliteit van het onderwijs te bewaken (artikel 6 lid 1 sub e AVG). Voor de accounts van medewerkers is dat het gerechtvaardigd belang van de school bij een veilige, persoonlijke toegang.</p>
 
 <h2>Wie kan de gegevens zien?</h2>
-<p>Alleen medewerkers van de eigen school met een account, en alleen voor zover hun rol dat toelaat. <?= $co ?> en de beheerder van het platform kunnen de resultaten en normen van een school niet inzien. Zij zien alleen welke scholen er zijn, hoeveel accounts een school heeft en of de verwerkersovereenkomst is geaccepteerd.</p>
+<p>Alleen medewerkers van de eigen school met een account, en alleen voor zover hun rol dat toelaat. <?= $co ?> en de beheerder van het platform kunnen de resultaten en normen van een school niet inzien. Zij zien alleen welke scholen er zijn, hoeveel accounts per rol een school heeft, of de verwerkersovereenkomst is geaccepteerd en tellingen van het gebruik (hoe vaak er is ingelogd, hoeveel downloads, hoeveel regels er zijn ingevuld), zonder namen en zonder de inhoud.</p>
 <p>We schakelen één subverwerker in: <b>Hostinger International Ltd.</b> voor de webhosting, de database en het versturen van e-mail, in een datacenter in <?= h(c('HOSTING_LOCATION', 'de EU')) ?>. Gegevens gaan niet naar landen buiten de EU.</p>
 
 <h2>Hoe lang bewaren we gegevens?</h2>
