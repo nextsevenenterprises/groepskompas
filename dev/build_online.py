@@ -152,6 +152,29 @@ _sch=_sch.replace('ongeacht de groepsgrootte. "+G8','ongeacht de groepsgrootte. 
 js=js[:_a]+_sch+js[_b:]
 r('Bij groep 8 geldt de middennorm voor de begintoets (B8); groep 8 heeft geen eindmeting.', 'Bij groep 8 geldt de middennorm voor de begintoets (B8); groep 8 heeft geen eindmeting. Het voorbeeld voor de schoolnorm is het gemiddelde van de groepsnormen: bij midden groep 3 t/m 8, bij eind groep 3 t/m 7.')
 
+# ---------- versie 2 groep 8: B8 wel tonen, nooit meetellen in schoolberekeningen ----------
+r('!(r[3]==8&&(f.m=="Eind"||f.x8))', '!(r[3]==8&&(f.m=="Eind"||!f.g))')
+r('G8="Groep 8 maakt alleen de begintoets (B8). Die telt mee bij de middenmeting, niet bij de eindmeting, en niet bij de vergelijking van midden en eind."',
+  'G8="Groep 8 maakt alleen de begintoets (B8). Die staat bij de groepen, maar telt niet mee in het schoolgemiddelde. Zo gaan midden en eind over dezelfde leerlingen."')
+r('GR.filter(g=>g<8||!bd&&ms[0]=="Midden").flatMap(g=>ms.map(m=>({g,m,a:agg({j,m,v,g}),p:vj?agg({j:vj,m,v,g}).vs:null,nv:nVS(v,m,g)})))',
+  '[...GR.filter(g=>g<8).flatMap(g=>ms.map(m=>({g,m,a:agg({j,m,v,g}),p:vj?agg({j:vj,m,v,g}).vs:null,nv:nVS(v,m,g)}))),{g:8,m:"Midden",b8:1,a:agg({j,m:"Midden",v,g:8}),p:vj?agg({j:vj,m:"Midden",v,g:8}).vs:null,nv:nVS(v,"Midden",8)}]')
+r('gn(x.g,x.m)+nm(x.m)', '(x.b8?"Groep 8 (B8)":"Groep "+x.g+nm(x.m))', 2)
+r('tel=m=>{const t=G.filter(x=>x.m==m&&tVS(x.a.vs,x.nv))', 'tel=m=>{const t=G.filter(x=>!x.b8&&x.m==m&&tVS(x.a.vs,x.nv))')
+js=js.replace('note:"Vorig jaar is dezelfde jaargroep','note:"Groep 8 (B8) telt niet mee in de schoolrij. Vorig jaar is dezelfde jaargroep',1)
+r('(d.l.length/per-1)', '(Math.ceil(d.l.length/per)-1)')
+r('nS=m=>bd&&m=="Midden"?gemN(GR.slice(0,5).map(g=>nVS(v,m,g))):nVS(v,m),', 'nS=m=>nVS(v,m),')
+r('+(bd?" De norm voor het schoolgemiddelde midden is hier het gemiddelde van de groepsnormen van groep 3 t/m 7.":"")', '')
+r('for(const q in INST.vs)if(q.endsWith("|Eind"))INST.vs[q][6]=', 'for(const q in INST.vs)INST.vs[q][6]=')
+r('Het voorbeeld voor de schoolnorm is het gemiddelde van de groepsnormen: bij midden groep 3 t/m 8, bij eind groep 3 t/m 7.', 'Groep 8 telt niet mee in het schoolgemiddelde; het voorbeeld voor de schoolnorm is daarom het gemiddelde van de groepsnormen van groep 3 t/m 7.')
+# start: B8 altijd tonen, niet in de telling
+r('const GS=GR.filter(g=>g<8||m!="Eind"),', 'const GS=GR,')
+r('const a=agg({j,m,v,g}).vs,t=tVS(a,nVS(v,m,g));if(t){n++;ok+=t=="ok"}', 'const mm=g==8?"Midden":m,a=agg({j,m:mm,v,g}).vs,t=tVS(a,nVS(v,mm,g));if(t&&g<8){n++;ok+=t=="ok"}')
+r('${m=="Eind"?"Groep 8 heeft geen eindmeting en staat daarom niet in dit overzicht. ":"Groep 8: begintoets (B8). "}', 'Groep 8 toont de begintoets (B8) en telt niet mee in het aantal bovenaan. ')
+# referentieniveaus: ook 1F door de jaren
+r('{h:`Percentage ${hoog} door de jaren`,chart:{k:"bars",x:W,s:g3.map((g,i)=>({n:"Groep "+g,c:[C.d,C.o,C.l][i],v:H.map(r=>r[i].p2),ref:g==8?null:D2(g)})),rn:"Streefwaarde groep 6 en 7",sig:D2(8),sn:"Signaalwaarde groep 8: "+pc(D2(8))},h1:52,',
+  '{h:"Percentage 1F of hoger door de jaren",chart:{k:"bars",x:W,s:g3.map((g,i)=>({n:gn(g),c:[C.d,C.o,C.l][i],v:H.map(r=>r[i].p1),ref:g==8?null:D1(g)})),rn:"Streefwaarde groep 6 en 7",sig:D1(8),sn:"Signaalwaarde groep 8: "+pc(D1(8))},h1:46,chart2:{h:`Percentage ${hoog} door de jaren`,k:"bars",x:W,s:g3.map((g,i)=>({n:gn(g),c:[C.d,C.o,C.l][i],v:H.map(r=>r[i].p2),ref:g==8?null:D2(g)})),rn:"Streefwaarde groep 6 en 7",sig:D2(8),sn:"Signaalwaarde groep 8: "+pc(D2(8))},h2:46,')
+
+r('rows:R.map(({g,r})=>({c:[c("Groep "+g)', 'rows:R.map(({g,r})=>({c:[c(gn(g))')
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
