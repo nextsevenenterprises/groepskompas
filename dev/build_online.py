@@ -3,7 +3,7 @@ import json, re, pathlib
 R = pathlib.Path('/home/claude')
 src = (R / 'app/src.html').read_text()
 out = R / 'online/jetamania'
-demo = json.loads((R / 'data.json').read_text())
+demo = [d if not (d[1]=='Eind' and d[3]==8) else d[:4]+[None]*10 for d in json.loads((R / 'data.json').read_text())]
 
 css = '\n'.join(re.findall(r'<style>(.*?)</style>', src, re.S))
 fonts = ''.join(f'@font-face{{font-family:"Fira Sans";font-weight:{w};font-display:swap;src:url(fonts/fira-sans-latin-{w}-normal.woff2) format("woff2")}}\n' for w in (400, 600, 700))
@@ -95,6 +95,63 @@ js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(
 for a,b in [("Jetamania Cito-analyse","Groepskompas"),('"Cito-analyse"','"Groepsresultaten in één oogopslag"'),("Jetamania","Groepskompas"),("jetamania-keuzes-","groepskompas-keuzes-")]:
     js=js.replace(a,b)
 assert "Jetamania" not in js and "Cito-analyse" not in js and "ring.push" in js
+
+# ---------- groep 8: alleen de begintoets (B8) ----------
+# B8 staat op de plek van de middenmeting: telt mee bij midden, niet bij eind, en valt weg bij de vergelijking midden-eind.
+r('function agg(f){const R=S.d.filter(r=>(!f.j||r[0]===f.j)&&r[1]===f.m&&r[2]===f.v&&(!f.g||r[3]===f.g));',
+  'function agg(f){const R=S.d.filter(r=>(!f.j||r[0]===f.j)&&r[1]===f.m&&r[2]===f.v&&(!f.g||r[3]===f.g)&&!(r[3]==8&&(f.m=="Eind"||f.x8)));')
+r('const gem=(s)=>s.toLowerCase();', 'const gem=(s)=>s.toLowerCase(),G8="Groep 8 maakt alleen de begintoets (B8). Die telt mee bij de middenmeting, niet bij de eindmeting, en niet bij de vergelijking van midden en eind.",gn=(g,m)=>"Groep "+g+(g==8&&m!="Eind"?" (B8)":"");')
+# school
+r('const J=W.flatMap(y=>{const i=JAREN.indexOf(y);return ms.map(m=>({y,m,a:agg({j:y,m,v}),p:i?agg({j:JAREN[i-1],m,v}).vs:null,',
+  'const J=W.flatMap(y=>{const i=JAREN.indexOf(y);return ms.map(m=>({y,m,a:agg({j:y,m,v,x8:bd}),p:i?agg({j:JAREN[i-1],m,v,x8:bd}).vs:null,')
+r('const G=GR.flatMap(g=>ms.map(m=>({g,m,a:agg({j,m,v,g}),p:vj?agg({j:vj,m,v,g}).vs:null,nv:nVS(v,m,g)}))),T=ms.map(m=>({m,a:agg({j,m,v}),p:vj?agg({j:vj,m,v}).vs:null,nv:nVS(v,m)}))',
+  'const G=GR.filter(g=>g<8||!bd&&ms[0]=="Midden").flatMap(g=>ms.map(m=>({g,m,a:agg({j,m,v,g}),p:vj?agg({j:vj,m,v,g}).vs:null,nv:nVS(v,m,g)}))),T=ms.map(m=>({m,a:agg({j,m,v,x8:bd}),p:vj?agg({j:vj,m,v,x8:bd}).vs:null,nv:nVS(v,m)}))')
+r('chart:{k:"stack",l:G.map(x=>"Groep "+x.g+nm(x.m))', 'chart:{k:"stack",l:G.map(x=>gn(x.g,x.m)+nm(x.m))')
+r('rows:[...G.map((x,i)=>({c:[c("Groep "+x.g+nm(x.m))', 'rows:[...G.map((x,i)=>({c:[c(gn(x.g,x.m)+nm(x.m))')
+r('note:"Gewogen gemiddelde: elke leerling telt even zwaar, ongeacht de groepsgrootte."', 'note:"Gewogen gemiddelde: elke leerling telt even zwaar, ongeacht de groepsgrootte. "+G8')
+# groep door de jaren
+r('groep(){const{vak:v,gr:g}=S.k,bd=!!S.k.gb,ms=bd?MET:[S.k.met]', 'groep(){const{vak:v,gr:g}=S.k,bd=!!S.k.gb&&g<8,ms=g==8?["Midden"]:bd?MET:[S.k.met]')
+r('sub:`${v}, ${bd?"midden- en eindmeting":gem(ms[0])+"meting"}`,lead:(K.length', 'sub:`${v}, ${bd?"midden- en eindmeting":g==8?"begintoets (B8)":gem(ms[0])+"meting"}`,lead:(g==8?G8+" ":"")+(K.length')
+r('s:[{n:`${n}, ${gem(m)}meting`,c,', 's:[{n:`${n}, ${/Groep 8$/.test(n)&&m=="Midden"?"begintoets (B8)":gem(m)+"meting"}`,c,')
+# cohort
+r('cohort(){const{vak:v,coh}=S.k,R=GR.flatMap(g=>MET.map(m=>', 'cohort(){const{vak:v,coh}=S.k,R=GR.flatMap(g=>(g==8?["Midden"]:MET).map(m=>')
+r('x:R.map(x=>`Gr ${x.g} ${x.m[0]}`)', 'x:R.map(x=>`Gr ${x.g} ${x.g==8?"B":x.m[0]}`)')
+r('c(`Groep ${x.g} ${gem(x.m)}`)', 'c(x.g==8?"Groep 8 begin (B8)":`Groep ${x.g} ${gem(x.m)}`)')
+r('F.length+" van 12"', 'F.length+" van 11"')
+r('note:"M = middenmeting, E = eindmeting. Regels met een streepje hebben (nog) geen gegevens."', 'note:"M = middenmeting, E = eindmeting, B = begintoets groep 8 (B8). Regels met een streepje hebben (nog) geen gegevens."')
+# referentieniveaus: groep 8 altijd uit de B8
+r('R=g3.map(g=>({g,r:agg({j,m,v,g}).ref}))', 'R=g3.map(g=>({g,r:agg({j,m:g==8?"Midden":m,v,g}).ref}))')
+r('H=W.map(y=>g3.map(g=>agg({j:y,m,v,g}).ref))', 'H=W.map(y=>g3.map(g=>agg({j:y,m:g==8?"Midden":m,v,g}).ref))')
+r('lead:any?["Groep 6 en 7 toetsen we aan een streefwaarde, groep 8 aan de signaalwaarde.",', 'lead:any?["Groep 6 en 7 toetsen we aan een streefwaarde, groep 8 aan de signaalwaarde. Voor groep 8 gebruiken we de begintoets (B8).",')
+r('chart:{k:"stack",l:R.map(x=>"Groep "+x.g),n:[hoog', 'chart:{k:"stack",l:R.map(x=>gn(x.g)),n:[hoog')
+# start
+r('const rows=VAK.map(v=>`<tr><td>${v}</td>${GR.map(g=>{', 'const GS=GR.filter(g=>g<8||m!="Eind"),rows=VAK.map(v=>`<tr><td>${v}</td>${GS.map(g=>{')
+r('<thead><tr><th>Vak</th>${GR.map(g=>`<th>Gr ${g}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div><p class="note">',
+  '<thead><tr><th>Vak</th>${GS.map(g=>`<th>Gr ${g}${g==8?" (B8)":""}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div><p class="note">${m=="Eind"?"Groep 8 heeft geen eindmeting en staat daarom niet in dit overzicht. ":"Groep 8: begintoets (B8). "}')
+# invoer
+r('r[0]==jaar&&r[1]==met&&r[2]==vak?`<tr><td><b>Groep ${r[3]}</b></td>', 'r[0]==jaar&&r[1]==met&&r[2]==vak&&!(r[3]==8&&met=="Eind")?`<tr><td><b>${r[3]==8?"Groep 8<br>begintoets (B8)":"Groep "+r[3]}</b></td>')
+r('Referentieniveaus gelden vanaf groep 6 en niet voor technisch lezen. Wijzigingen blijven alleen in deze browser bewaard.', 'Referentieniveaus gelden vanaf groep 6 en niet voor technisch lezen. Groep 8 maakt alleen de begintoets (B8): vul die in bij de middenmeting.')
+# instellingen: geen eindnorm voor groep 8
+r('${r.map((x,q)=>`<td>${inp(`v-${a}-${q}`,x,k+(GR[q]?" groep "+GR[q]:" school"),`data-n="${esc(k)}" data-q="${q}"`)}</td>`).join("")}',
+  '${r.map((x,q)=>`<td>${q==5&&k.endsWith("|Eind")?"–":inp(`v-${a}-${q}`,x,k+(GR[q]?" groep "+GR[q]:" school"),`data-n="${esc(k)}" data-q="${q}"`)}</td>`).join("")}')
+r('<p class="note">De kolom School is de norm voor het schoolgemiddelde. Als voorbeeld staat daar het gemiddelde van de zes groepsnormen.</p>', '<p class="note">De kolom School is de norm voor het schoolgemiddelde. Bij groep 8 geldt de middennorm voor de begintoets (B8); groep 8 heeft geen eindmeting.</p>')
+
+# groep door de jaren: tot en met het laatste schooljaar met gegevens (niet een leeg lopend schooljaar)
+import re as _re2
+_m=_re2.search(r'groep\(\)\{.*?\n cohort\(\)|groep\(\)\{.*?\ncohort\(\)', js, _re2.S); assert _m
+_g=_m.group(0); assert _g.count("JAREN.at(-1)")>=2
+js=js.replace(_g,_g.replace("JAREN.at(-1)","LJ()"))
+r('const gem=(s)=>s.toLowerCase(),', 'const LJ=()=>[...JAREN].reverse().find(y=>S.d.some(r=>r[0]==y&&isN(r[4])))||JAREN.at(-1),gem=(s)=>s.toLowerCase(),')
+
+# schoolnorm: bij eind (en bij midden-en-eind) het gemiddelde van groep 3 t/m 7, want groep 8 telt daar niet mee
+r('const KEY="groepskompas-keuzes-"+ME.id,', 'for(const q in INST.vs)if(q.endsWith("|Eind"))INST.vs[q][6]=gemN(INST.vs[q].slice(0,5));\nconst KEY="groepskompas-keuzes-"+ME.id,')
+_a=js.index('school(){const{vak:v,jaar:j}=S.k,W=venster(j),bd=!!S.k.mb,'); _b=js.index('\ngroep(){',_a)
+_sch=js[_a:_b]; _n=_sch.count('nVS(v,m)'); assert _n>=3, _n
+_sch=_sch.replace('nVS(v,m)','nS(m)').replace('bd=!!S.k.mb,','bd=!!S.k.mb,nS=m=>bd&&m=="Midden"?gemN(GR.slice(0,5).map(g=>nVS(v,m,g))):nVS(v,m),',1)
+_sch=_sch.replace('ongeacht de groepsgrootte. "+G8','ongeacht de groepsgrootte. "+G8+(bd?" De norm voor het schoolgemiddelde midden is hier het gemiddelde van de groepsnormen van groep 3 t/m 7.":"")')
+js=js[:_a]+_sch+js[_b:]
+r('Bij groep 8 geldt de middennorm voor de begintoets (B8); groep 8 heeft geen eindmeting.', 'Bij groep 8 geldt de middennorm voor de begintoets (B8); groep 8 heeft geen eindmeting. Het voorbeeld voor de schoolnorm is het gemiddelde van de groepsnormen: bij midden groep 3 t/m 8, bij eind groep 3 t/m 7.')
+
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
