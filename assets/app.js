@@ -443,7 +443,7 @@ function gaText(F){const{g,v,cur,cm,nc,b8}=F,lab=b8?"groep 8 (B8)":"groep "+g,me
  if(F.ref&&F.ref.r.n){const{r,D1,D2,hoog}=F.ref;K.push(["Referentieniveaus",`1F+ ${pc(r.p1)}${D1?` (doel ${pc(D1)})`:""} · ${hoog} ${pc(r.p2)}${D2?` (doel ${pc(D2)})`:""}`])}
  const Q=[["Wat valt op?","Wat herken je in de cijfers, en wat verrast je?"],
   ["Hoe verklaren we dit?","Denk aan aanbod, leertijd, instructie en de groep zelf."],
-  ["Welke leerlingen vragen nu aandacht?","Op niveau IV en V, en op niveau I."],
+  ["Welke leerlingen vragen nu aandacht?","Op niveau IV en V, en op niveau I. Alleen op papier, niet in de app."],
   [b8?"Wat doen we tot de doorstroomtoets anders in de klas?":"Wat doen we de komende zes weken anders in de klas?","Instructie, groepering, weekrooster."],
   ["Hoe en wanneer zien we of het werkt?",""]];
  return{K,Q,lab,meet}}
@@ -463,6 +463,9 @@ function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
   // vragen met ruimte voor de antwoorden
   const ruimte=3;
   T.Q.forEach(([q,h],i)=>{g.text(`${i+1}. ${q}`,X,y,3.6,C.d,1);if(h)g.text(h,X+g.w(`${i+1}. ${q}`,3.6,1)+3,y,2.8,g.mut);y+=2.2;
+   if(i==2){y+=1.6;const tw=[40,18,62,62],th=["Leerling","Niveau","Wat zien we?","Wat heeft de leerling nodig?"];let x=X;
+    th.forEach((h,k)=>{g.rect(x,y,tw[k]-.6,5.6,C.t,.6);g.text(h,x+2,y+3.9,2.9,"#ffffff",1);x+=tw[k]});y+=6.2;
+    for(let r=0;r<4;r++){x=X;tw.forEach(w=>{g.path([[x,y],[x+w-.6,y],[x+w-.6,y+6.4],[x,y+6.4],[x,y]],"#cfdede",.25);x+=w});y+=7}y+=7.5;return}
    for(let r=0;r<ruimte;r++){y+=6.6;g.path([[X,y],[X+W,y]],"#cfdede",.2)}y+=6.2});
   // afspraken
   g.text("Afspraken",X,y,3.6,C.d,1);y+=3;const cw=[92,36,30,24],hd=["Actie","Wie","Wanneer","Klaar"];
