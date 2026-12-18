@@ -245,6 +245,11 @@ r('"Groep 6, 7 en 8: percentage 1F en 2F/1S tegen de signaalwaarden."', '"Groep 
 r('s.addText("Doel: streefwaarde voor groep 6 en 7, signaalwaarde voor groep 8. De inspectie kijkt naar de doorstroomtoets; de B8 geeft een eerste indruk.",',
   's.addText("Doel: het eigen doel van de school per groep. Landelijke ambitie eind groep 8: 85% 1F en 65% 1S/2F. Groep 8: begintoets (B8).",')
 
+# ---------- groep door de jaren: ook een keuze voor het schooljaar ----------
+r('groep:["vak","metG","gr","nj"]', 'groep:["vak","metG","gr","jaar","nj"]')
+r('const LJ=()=>', 'const SJ=()=>S.d.some(r=>r[0]==S.k.jaar&&isN(r[4]))?S.k.jaar:LJ(),LJ=()=>')
+_a=js.index('groep(){'); _b=js.index('cohort(){',_a); js=js[:_a]+js[_a:_b].replace('LJ()','SJ()')+js[_b:]
+
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]

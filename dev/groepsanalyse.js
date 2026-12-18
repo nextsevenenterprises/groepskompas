@@ -1,6 +1,6 @@
 // ---------- Groepsanalyse: per groep de cijfers + bespreekvragen + agendapunten (PDF) ----------
 // Pagina 1: groep door de jaren (zelfde tabel en grafiek als in de app). Pagina 2: kerncijfers, open vragen met schrijfruimte voor het team, en een afsprakentabel.
-function gaFacts(g){const v=S.k.vak,Y=LJ(),iY=JAREN.indexOf(Y),Yp=JAREN[iY-1],z0=S.i.nn[0],b8=g==8;
+function gaFacts(g){const v=S.k.vak,Y=SJ(),iY=JAREN.indexOf(Y),Yp=JAREN[iY-1],z0=S.i.nn[0],b8=g==8;
  const mid=agg({j:Y,m:"Midden",v,g}),eind=b8?null:agg({j:Y,m:"Eind",v,g}),cur=b8?mid:isN(eind.vs)?eind:mid,cm=b8?"Midden":isN(eind.vs)?"Eind":"Midden";
  const nM=nVS(v,"Midden",g),nE=nVS(v,"Eind",g),nc=nVS(v,cm,g),prev=Yp?agg({j:Yp,m:cm,v,g}):null;
  const coh=g>3&&Yp?agg({j:Yp,m:"Eind",v,g:g-1}):null;
@@ -54,7 +54,7 @@ function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
 async function exportGa(btn,which){const old=btn.textContent;btn.disabled=true;btn.textContent="PDF wordt gemaakt…";
  try{if(!window.jspdf)throw new Error("De PDF-module is niet geladen.");const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),groups=which=="all"?GR:[S.k.gr];
   d.setProperties({title:"Groepsanalyse Groepskompas"});gaPages(d,groups);
-  const data=d.output("blob"),filename=`Groepskompas_groepsanalyse_${which=="all"?"alle_groepen":"groep_"+S.k.gr}_${S.k.vak}_${LJ()}.pdf`.replace(/[()]/g,"").replace(/ /g,"_");
+  const data=d.output("blob"),filename=`Groepskompas_groepsanalyse_${which=="all"?"alle_groepen":"groep_"+S.k.gr}_${S.k.vak}_${SJ()}.pdf`.replace(/[()]/g,"").replace(/ /g,"_");
   if(!dlReady){const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
   else{if(dl===undefined)await dlReady;if(!dl)throw new Error("Opslaan kan niet in deze weergave.");await dl.save({filename,data})}}
  catch(e){alert("De groepsanalyse is niet gemaakt: "+e.message)}finally{btn.disabled=false;btn.textContent=old}}
