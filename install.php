@@ -1,7 +1,9 @@
 <?php
 // Eenmalige installatie: maakt de tabellen en het eerste platformaccount (voor jou).
-// Werkt alleen zolang er nog geen accounts zijn. Verwijder dit bestand daarna van de server.
+// Stap 1 (inc/setup.php) maakt de instellingen aan; stap 2 hieronder het eerste account.
+// Werkt alleen zolang er nog geen accounts zijn; daarna is deze pagina vergrendeld.
 declare(strict_types=1);
+if (!is_file(__DIR__ . '/inc/config.php')) { require __DIR__ . '/inc/setup.php'; exit; }
 require __DIR__ . '/inc/app.php';
 require __DIR__ . '/inc/schema.php';
 start_session();
@@ -17,9 +19,9 @@ if (!$problems) {
 }
 
 page_head('Installatie');
-echo '<h1>Groepskompas installeren</h1>';
+echo '<h1>Installeren, stap 2 van 2</h1>';
 if ($installed) {
-    echo '<p class="msg">Groepskompas is al geïnstalleerd. Verwijder <b>install.php</b> van de server.</p><p><a class="btn" href="login.php">Naar inloggen</a></p>';
+    echo '<p class="msg">Groepskompas is al geïnstalleerd. Deze pagina is vergrendeld.</p><p><a class="btn" href="login.php">Naar inloggen</a></p>';
     page_foot(); exit;
 }
 if ($problems) {
@@ -41,11 +43,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('INSERT INTO users (school_id, email, name, password_hash, role, created_at, privacy_ack) VALUES (NULL,?,?,?,?,?,?)',
             [$email, mb_substr($name, 0, 120), password_hash($pw, PASSWORD_DEFAULT), 'super', now(), PRIVACY_VERSION]);
         audit(null, (int)db()->lastInsertId(), 'installatie');
-        echo '<p class="msg">Klaar. Je platformaccount is aangemaakt. Verwijder nu <b>install.php</b> van de server en log daarna in.</p><p><a class="btn" href="login.php">Naar inloggen</a></p>';
+        echo '<p class="msg">Klaar. Je platformaccount is aangemaakt en deze pagina is nu vergrendeld. Log in om je eerste school aan te maken.</p><p><a class="btn" href="login.php">Naar inloggen</a></p>';
         page_foot(); exit;
     }
 }
-echo '<p>Hiermee maak je de database aan en jouw eigen platformaccount. Met dat account maak je scholen aan. Schoolgegevens zie je er niet mee.</p>';
+echo '<p>De verbinding met de database werkt. Maak nu jouw eigen platformaccount aan. Met dat account maak je scholen aan. Schoolgegevens zie je er niet mee.</p>';
 if ($err) echo '<p class="err">' . h($err) . '</p>';
 echo '<form method="post" autocomplete="on"><input type="hidden" name="csrf" value="' . h(csrf()) . '">'
     . '<label>Je naam<input name="name" required maxlength="120" autocomplete="name" value="' . h($_POST['name'] ?? '') . '"></label>'

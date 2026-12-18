@@ -3,3 +3,4 @@ inc/config.php
 *.sqlite
 *.log
 .DS_Store
+inc/.setup_attempts

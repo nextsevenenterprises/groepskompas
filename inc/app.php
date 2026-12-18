@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 if (!is_file(__DIR__ . '/config.php')) {
     http_response_code(500);
-    exit('Groepskompas is nog niet geïnstalleerd: maak inc/config.php aan (zie INSTALLATIE.md).');
+    header('Location: install.php'); exit;
 }
 require __DIR__ . '/config.php';
 
