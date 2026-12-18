@@ -23,7 +23,7 @@ for k, v in {'{{BOOT}}': json.dumps(boot), '{{NAME}}': 'Demo Directeur', '{{ROLE
     html = html.replace(k, v)
 html = html.replace('<link rel="stylesheet" href="assets/app.css?v=1">', '<style>' + css + '</style>')
 html = html.replace('<link rel="icon" href="assets/logo.svg">', '<link rel="icon" href="data:image/svg+xml;base64,' + base64.b64encode((J / 'assets/logo.svg').read_bytes()).decode() + '">')
-html = html.replace('<script src="assets/jspdf.umd.min.js"></script>', '<script>' + (J / 'assets/jspdf.umd.min.js').read_text() + '</script>' + mock)
+html = html.replace('<script src="assets/jspdf.umd.min.js"></script>', '<script>' + (J / 'assets/jspdf.umd.min.js').read_text() + '</script><script>' + (J / 'assets/pptxgen.bundle.js').read_text() + '</script>' + mock)
 html = html.replace('<script src="assets/app.js?v=1"></script>', '<script>' + (J / 'assets/app.js').read_text() + '</script>')
 html = html.replace('Vul alleen groepsgegevens in: geen namen of andere gegevens van leerlingen.', 'Demo met fictieve gegevens. Wijzigingen worden niet bewaard.')
 OUT.parent.mkdir(parents=True, exist_ok=True); OUT.write_text(html); print(OUT, len(html))
