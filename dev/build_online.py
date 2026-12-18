@@ -83,7 +83,7 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text())
 # ---------- naam en logo: Groepskompas ----------
 import re as _re
 js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z){const q=z/100,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
@@ -177,6 +177,8 @@ r('{h:`Percentage ${hoog} door de jaren`,chart:{k:"bars",x:W,s:g3.map((g,i)=>({n
 r('rows:R.map(({g,r})=>({c:[c("Groep "+g)', 'rows:R.map(({g,r})=>({c:[c(gn(g))')
 r('<button class="btn p" data-x="alles">Download volledig rapport (PDF)</button>', '<button class="btn p" data-x="alles">Download volledig rapport (PDF)</button><button class="btn p" data-ppt="1">Teambespreking (PowerPoint)</button>')
 r('Het rapport bevat alle analyses voor ${esc(S.k.vak)}.', 'Het rapport en de PowerPoint gaan over ${esc(S.k.vak)}, ${gem(m)}meting ${j}.')
+r('const acts=w=>`<div class="acts"><button class="btn p" data-x="${w}">Download PDF (A4)</button>', 'const acts=w=>`<div class="acts"><button class="btn p" data-x="${w}">Download PDF (A4)</button>${w=="groep"?`<button class="btn p" data-ga="one">Groepsanalyse met bespreekvragen (PDF)</button>`:""}')
+r('<button class="btn p" data-ppt="1">Teambespreking (PowerPoint)</button>', '<button class="btn p" data-ppt="1">Teambespreking (PowerPoint)</button><button class="btn p" data-ga="all">Groepsanalyses (PDF)</button>')
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
