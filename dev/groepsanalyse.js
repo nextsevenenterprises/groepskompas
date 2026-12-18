@@ -21,8 +21,8 @@ function gaText(F){const{g,v,cur,cm,nc,b8}=F,lab=b8?"groep 8 (B8)":"groep "+g,me
  const Q=[["Wat valt op?","Wat herken je in de cijfers, en wat verrast je?"],
   ["Hoe verklaren we dit?","Denk aan aanbod, leertijd, instructie en de groep zelf."],
   ["Welke leerlingen vragen nu aandacht?","Op niveau IV en V, en op niveau I. Alleen op papier, niet in de app."],
-  [b8?"Wat doen we tot de doorstroomtoets anders in de klas?":"Wat doen we de komende zes weken anders in de klas?","Instructie, groepering, weekrooster."],
-  ["Hoe en wanneer zien we of het werkt?",""]];
+  [b8?"Wat doen we vanaf nu tot de doorstroomtoets anders in de klas?":`Wat doen we vanaf nu tot de ${cm=="Eind"?"volgende middenmeting":"eindmeting"} anders in de klas?`,"Instructie, groepering, weekrooster."],
+  ["Hoe en wanneer zien we of het werkt?",b8?"Bij de doorstroomtoets, eventueel met een tussenmeting.":`Bij de ${cm=="Eind"?"volgende middenmeting":"eindmeting"}, eventueel met een tussenmeting.`]];
  return{K,Q,lab,meet}}
 function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
  for(const gr of groups){const F=gaFacts(gr);if(!F.cur.n&&!isN(F.cur.vs))continue;const T=gaText(F);
