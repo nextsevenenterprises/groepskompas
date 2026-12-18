@@ -20,7 +20,7 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 <p class="free">Nu nog kostenvrij</p>
 <h1>Zie in één oogopslag hoe je groepen ervoor staan</h1>
 <p class="lead">Groepskompas zet de Cito-resultaten van je school om in heldere overzichten: per groep, per vak, door de jaren heen en getoetst aan je eigen schoolnormen. Zo gaat het teamgesprek over wat je morgen in de klas anders doet.</p>
-<p class="cta"><a class="btn or" href="<?= h($mail) ?>">Account aanvragen</a> <a class="btn light" href="login.php">Inloggen</a></p>
+<p class="cta"><a class="btn or" href="<?= h($mail) ?>">Account aanvragen</a> <a class="btn light" href="#voorbeeld">Download een voorbeeld</a></p>
 <p class="small">Voor basisscholen · alleen groepsgegevens, geen leerlinggegevens · AVG-proof</p>
 </div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="443"></div>
 </header>
@@ -43,6 +43,27 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 
 <section class="band"><div class="wrap two"><div><h2>Per groep de diepte in</h2><p>De groepsanalyse zet de kerncijfers op een rij en laat ruimte voor het gesprek: welke leerlingen vragen aandacht, wat doen we tot de volgende meting anders, en wie doet wat.</p></div>
 <img class="shot narrow" src="assets/site/groepsanalyse.jpg" alt="Invulblad van de groepsanalyse" width="310" height="438"></div></section>
+
+<section class="wrap" id="invoer"><h2>Zo voer je de gegevens in</h2>
+<p class="intro">Je hebt alleen de groepsoverzichten uit je leerlingvolgsysteem nodig. Per groep, vak en meting vul je een paar getallen over; namen of andere leerlinggegevens komen er niet in.</p>
+<div class="two start">
+<ol class="steps">
+<li><b>Accounts.</b> De directie krijgt een uitnodiging, accepteert de verwerkersovereenkomst en nodigt de intern begeleider en leerkrachten uit. Iedereen heeft een eigen account.</li>
+<li><b>Normen.</b> Bij Instellingen staan voorbeeldnormen klaar. Pas ze aan naar de normen van je school: de vaardigheidsscore per groep, het percentage op niveau I t/m III (of een andere verdeling) en de doelen voor de referentieniveaus.</li>
+<li><b>Cijfers overnemen.</b> Zoek in je leerlingvolgsysteem het groepsoverzicht van de toets op. Neem per groep over: het aantal getoetste leerlingen, het aantal per niveau I t/m V, de gemiddelde vaardigheidsscore en, vanaf groep 6, de aantallen per referentieniveau (nog niet 1F, 1F, 2F/1S).</li>
+<li><b>Invullen.</b> Kies op de pagina Invoer het schooljaar, de meting en het vak en vul de tabel in. De controle zegt meteen of de aantallen kloppen. Alles wordt automatisch opgeslagen, met versies die je kunt terugzetten.</li>
+<li><b>Bespreken.</b> De analyses staan direct klaar. Download het rapport, de groepsanalyses of de PowerPoint voor de teamvergadering.</li>
+</ol>
+<img class="shot" src="assets/site/invoer.jpg" alt="Invoerpagina met per groep het aantal leerlingen, niveau I t/m V, de vaardigheidsscore en een controle" width="700" height="385"></div>
+<p class="small dark">Groep 8 maakt alleen de begintoets (B8); die vul je in bij de middenmeting. Je kunt resultaten invoeren vanaf schooljaar 2010-2011, dus ook eerdere jaren voor de trend.</p></section>
+
+<section class="band" id="voorbeeld"><div class="wrap"><h2>Download een voorbeeld</h2>
+<p class="intro">Zo ziet het eruit voor een fictieve school, OBS De Demo. Alle gegevens in deze voorbeelden zijn verzonnen.</p>
+<div class="grid">
+<a class="dl" href="assets/site/voorbeeld-groepsanalyses.pdf" download><b>Groepsanalyses (PDF)</b><span>Per groep de cijfers en een invulblad voor de groepsbespreking. Om te printen voor de teamvergadering.</span><em>PDF · 12 pagina's</em></a>
+<a class="dl" href="assets/site/voorbeeld-teambespreking.pptx" download><b>Teambespreking (PowerPoint)</b><span>Van het schoolbeeld naar de verschillen tussen groepen, met bespreekvragen. Zelf aan te passen.</span><em>PowerPoint · 16 dia's</em></a>
+<a class="dl" href="assets/site/voorbeeld-rapport.pdf" download><b>Volledig rapport (PDF)</b><span>Alle analyses voor één vak op A4: school, groepen, cohorten en referentieniveaus.</span><em>PDF · A4</em></a>
+</div></div></section>
 
 <section class="wrap"><h2>Privacy voorop</h2>
 <div class="grid">
