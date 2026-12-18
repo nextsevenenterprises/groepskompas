@@ -224,6 +224,27 @@ r('de begintoets (B8): vul die in bij de middenmeting.</p>`}', 'de begintoets (B
 r('if(b.id=="reseti")S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur};else{S.d=leeg();', 'const doIt=()=>{if(b.id=="reseti")S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur};else{S.d=leeg();')
 r('S.k.jaar=`${CY-1}-${CY}`}}save();show()}', 'S.k.jaar=`${CY-1}-${CY}`}}save();show()};if(b.id=="reseti")doIt();else{clearTimeout(syncT);push().then(()=>api("version_save",{note:b.id=="wipe"?"stand vóór alle resultaten wissen":"stand vóór voorbeeldgegevens laden"})).catch(()=>{}).finally(()=>{VERS=null;doIt()})}}')
 
+# ---------- referentieniveaus: vaste landelijke ambitie (85% 1F, 65% 1S/2F) en eigen doelen per groep ----------
+r('sig:{"Begrijpend lezen":{6:[.65,.3],7:[.75,.4],8:[.85,.55]},"Spelling":{6:[.65,.3],7:[.75,.4],8:[.85,.55]},"Rekenen-Wiskunde":{6:[.65,.15],7:[.75,.25],8:[.85,.35]}}};',
+  'sig:{"Begrijpend lezen":{6:[.75,.45],7:[.8,.55],8:[.9,.7]},"Spelling":{6:[.75,.45],7:[.8,.55],8:[.9,.7]},"Rekenen-Wiskunde":{6:[.75,.45],7:[.8,.55],8:[.9,.7]}}};\nconst LA=[.85,.65]; // landelijke ambitie eind groep 8: 85% 1F, 65% 1S/2F (vast, voor alle scholen)')
+r('dn=g=>g==8?"signaalwaarde":"streefwaarde";', 'dn=g=>"eigen doel";')
+r('lead:any?["Groep 6 en 7 toetsen we aan een streefwaarde, groep 8 aan de signaalwaarde. Voor groep 8 gebruiken we de begintoets (B8).",',
+  'lead:any?["Elke groep toetsen we aan het eigen doel van de school. De doorgetrokken lijn is de landelijke ambitie voor het einde van groep 8: 85% 1F en 65% 1S/2F. Voor groep 8 gebruiken we de begintoets (B8).",')
+r('note:"Doel = de eigen streefwaarde voor groep 6 en 7, en de signaalwaarde voor groep 8. Verschil in procentpunten (pp). Bewust geen schooltotaal."',
+  'note:"Doel = het eigen doel van de school voor die groep. Landelijke ambitie eind groep 8: 85% 1F of hoger en 65% 1S/2F. Verschil in procentpunten (pp). Bewust geen schooltotaal."')
+r('v:H.map(r=>r[i].p1),ref:g==8?null:D1(g)})),rn:"Streefwaarde groep 6 en 7",sig:D1(8),sn:"Signaalwaarde groep 8: "+pc(D1(8))}',
+  'v:H.map(r=>r[i].p1),ref:D1(g)})),rn:"Eigen doel per groep",sig:LA[0],sn:"Landelijke ambitie eind groep 8: 85%"}')
+r('v:H.map(r=>r[i].p2),ref:g==8?null:D2(g)})),rn:"Streefwaarde groep 6 en 7",sig:D2(8),sn:"Signaalwaarde groep 8: "+pc(D2(8))}',
+  'v:H.map(r=>r[i].p2),ref:D2(g)})),rn:"Eigen doel per groep",sig:LA[1],sn:"Landelijke ambitie eind groep 8: 65%"}')
+r('<h2>Referentieniveaus: streefwaarden en signaalwaarden (%)</h2><p>De signaalwaarden gelden voor groep 8. Voor groep 6 en 7 vul je eigen streefwaarden in, zodat je ziet of de leerlingen op weg zijn.</p>',
+  '<h2>Referentieniveaus: landelijke ambitie en eigen doelen (%)</h2><p><b>Landelijke ambitie aan het einde van groep 8</b> (vast, voor alle scholen): <b>85%</b> van de leerlingen 1F of hoger en <b>65%</b> 1S/2F. Deze lijn staat in alle grafieken.</p><p>Vul hieronder de eigen doelen van je school in. Begin bij groep 8 (liefst ambitieuzer dan de landelijke ambitie) en reken terug naar groep 7 en 6, zodat je ziet of de leerlingen op koers liggen.</p>')
+r('<th>Groep ${g} ${g==8?"signaalwaarde":"streefwaarde"}<br>${t}</th>', '<th>Groep ${g} eigen doel<br>${t}</th>')
+r('<p class="note">2F geldt voor lezen en spelling, 1S voor rekenen. De signaalwaarde 2F/1S hangt af van de schoolweging: vul de waarden van de Inspectie voor de eigen school in. De streefwaarden voor groep 6 en 7 zijn voorbeelden.</p>',
+  '<p class="note">2F geldt voor lezen en spelling, 1S voor rekenen. De ingevulde doelen zijn voorbeelden. De inspectie beoordeelt groep 8 op de doorstroomtoets; haar ondergrens voor 1S/2F hangt af van de schoolweging en ligt bij de meeste scholen lager dan de landelijke ambitie.</p>')
+r('"Groep 6, 7 en 8: percentage 1F en 2F/1S tegen de signaalwaarden."', '"Groep 6, 7 en 8: percentage 1F en 2F/1S tegen de eigen doelen en de landelijke ambitie."')
+r('s.addText("Doel: streefwaarde voor groep 6 en 7, signaalwaarde voor groep 8. De inspectie kijkt naar de doorstroomtoets; de B8 geeft een eerste indruk.",',
+  's.addText("Doel: het eigen doel van de school per groep. Landelijke ambitie eind groep 8: 85% 1F en 65% 1S/2F. Groep 8: begintoets (B8).",')
+
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
