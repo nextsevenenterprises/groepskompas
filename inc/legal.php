@@ -17,6 +17,7 @@ function bewaartermijnen(): string
         ['Uitnodigingslinks', '7 dagen geldig, daarna gewist.'],
         ['Links voor een nieuw wachtwoord', '60 minuten geldig (24 uur als de directie de link maakt), daarna gewist.'],
         ['Groepsresultaten en normen van de school', 'Zolang de school Groepskompas gebruikt. De school kan ze altijd zelf wissen.'],
+        ['Eerdere versies van de groepsresultaten (met wie ze opsloeg)', 'De laatste ' . VERSIONS_KEEP . ' versies per school, zodat een vergissing kan worden hersteld. Oudere versies worden automatisch verwijderd.'],
         ['Na beëindiging of verwijdering van de schoolomgeving', 'Direct verwijderd uit de database; uit back-ups van de hostingpartij binnen 30 dagen.'],
     ];
     return '<table><thead><tr><th>Gegevens</th><th>Bewaartermijn</th></tr></thead><tbody>'

@@ -21,6 +21,9 @@ td select{min-height:40px;border:1px solid var(--mut);border-radius:6px;backgrou
 .out{font-weight:600}.out.ok{color:var(--ok)}.out.no{color:var(--no)}
 input.copy{width:100%;max-width:640px}
 @media(max-width:600px){.user span{display:none}}
+.hs{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.hs label{font-weight:600;font-size:14px;display:grid;gap:4px}.hs input[type=color]{width:72px;height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}.sw{display:flex;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.sw span{width:40px}
+#versies td,#versies th{text-align:left}
+tr.fout td{color:var(--no);font-weight:600;font-size:14px;padding:0 8px 10px;text-align:left}
 '''
 (out / 'assets/app.css').write_text(css)
 
@@ -48,7 +51,7 @@ r('const fresh=()=>({d:clone(DATA),i:clone(INST),k:{vak:VAK[1],met:"Eind",jaar:"
 const fresh=()=>({d:leeg(),i:clone(INST),k:{vak:VAK[1],met:"Eind",jaar:JAREN.at(-1),gr:6,coh:CY+1,nj:5}});''')
 rre(r'// eerder bewaarde instellingen kenden.*?const save=\(\)=>\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(S\)\)\}catch\{\}\};',
   '''// normen van de server aanvullen tot de vorm die de app verwacht
-const mig=i=>{const b=clone(INST);if(!i||typeof i!="object")return b;b.nn=Array.isArray(i.nn)?i.nn:b.nn;for(const q in b.vs)if(Array.isArray(i.vs?.[q]))b.vs[q]=Array.from({length:7},(_,n)=>i.vs[q][n]??null);for(const v in b.sig)for(const g of[6,7,8])if(Array.isArray(i.sig?.[v]?.[g]))b.sig[v][g]=i.sig[v][g];return b};
+const mig=i=>{const b=clone(INST);if(!i||typeof i!="object")return b;if(i.kleur&&/^#[0-9a-f]{6}$/i.test(i.kleur.d||"")&&/^#[0-9a-f]{6}$/i.test(i.kleur.o||""))b.kleur={d:i.kleur.d,o:i.kleur.o};b.nn=Array.isArray(i.nn)?i.nn:b.nn;for(const q in b.vs)if(Array.isArray(i.vs?.[q]))b.vs[q]=Array.from({length:7},(_,n)=>i.vs[q][n]??null);for(const v in b.sig)for(const g of[6,7,8])if(Array.isArray(i.sig?.[v]?.[g]))b.sig[v][g]=i.sig[v][g];return b};
 let S=fresh(),LOADED=false,GATE=null,SCHOOL={},TEAM=null,LOG=null,pending=false,syncT=null,last={rows:{},i:""};
 try{const k=JSON.parse(localStorage.getItem(KEY));if(k&&typeof k=="object")Object.assign(S.k,k)}catch{}
 if(!JAREN.includes(S.k.jaar))S.k.jaar=JAREN.at(-1);if(!COH.includes(S.k.coh))S.k.coh=CY+1;
@@ -83,7 +86,7 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text())
 # ---------- naam en logo: Groepskompas ----------
 import re as _re
 js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z){const q=z/100,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
@@ -179,6 +182,48 @@ r('<button class="btn p" data-x="alles">Download volledig rapport (PDF)</button>
 r('Het rapport bevat alle analyses voor ${esc(S.k.vak)}.', 'Het rapport en de PowerPoint gaan over ${esc(S.k.vak)}, ${gem(m)}meting ${j}.')
 r('const acts=w=>`<div class="acts"><button class="btn p" data-x="${w}">Download PDF (A4)</button>', 'const acts=w=>`<div class="acts"><button class="btn p" data-x="${w}">Download PDF (A4)</button>${w=="groep"?`<button class="btn p" data-ga="one">Groepsanalyse met bespreekvragen (PDF)</button>`:""}')
 r('<button class="btn p" data-ppt="1">Teambespreking (PowerPoint)</button>', '<button class="btn p" data-ppt="1">Teambespreking (PowerPoint)</button><button class="btn p" data-ga="all">Groepsanalyses (PDF)</button>')
+# ---------- huisstijl: eigen kleuren per school (standaard: Groepskompas) ----------
+# het logo van Groepskompas houdt altijd zijn eigen kleuren
+_a=js.index('function logo(g,x,y,z){'); _b=js.index('\nconst legend',_a); _lg=js[_a:_b]
+js=js[:_a]+_lg.replace('C.t','"#00a6a6"').replace('C.o','"#f28c28"')+js[_b:]
+r('const C={d:"#007c80",t:"#00a6a6",l:"#9ed9d9",lo:"#f9b872",o:"#f28c28"},', 'const C={d:"#007c80",t:"#00a6a6",l:"#9ed9d9",lo:"#f9b872",o:"#f28c28",s:"#e6f6f5"},')
+js=js.replace('"#e6f6f5"','C.s')
+js=js.replace('o:"#f28c28",s:C.s}','o:"#f28c28",s:"#e6f6f5"}',1)
+r('S.i={...fresh().i,school:S.i.school}', 'S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur}')
+r('SCHOOL=d.school;S.i=mig(d.settings);', 'SCHOOL=d.school;S.i=mig(d.settings);applyTheme();')
+r('<section id="nn"><h2>Niveaunormen</h2>', '${huisstijl()}<section id="nn"><h2>Niveaunormen</h2>')
+
+# ---------- invoer: duidelijke controlemelding ----------
+r('const ctrl=r=>{if(!isN(r[4]))return["",""];const s=r.slice(5,10).reduce((a,b)=>a+(b||0),0),q=r.slice(11,14);return s!==r[4]?["no",`Niveaus: ${s}, aantal: ${r[4]}`]:q.some(isN)&&q.reduce((a,b)=>a+(b||0),0)!==r[4]?["no",`Referentie: ${q.reduce((a,b)=>a+(b||0),0)}, aantal: ${r[4]}`]:["ok","Klopt"]};',
+  'const lln=n=>n+(n==1?" leerling":" leerlingen"),verschil=(wat,s,n)=>`Bij ${wat} ${lln(Math.abs(s-n))} te ${s>n?"veel":"weinig"} (${s} ingevuld, ${n} getoetst)`;\nconst ctrl=r=>{const s=r.slice(5,10).reduce((a,b)=>a+(b||0),0),q=r.slice(11,14),t=q.reduce((a,b)=>a+(b||0),0);if(!isN(r[4]))return s||q.some(isN)||isN(r[10])?["no","Klopt niet","Vul het aantal getoetste leerlingen in."]:["",""];return s!==r[4]?["no","Klopt niet",verschil("de niveaus",s,r[4])+". Pas het aantal leerlingen of de niveaus aan."]:q.some(isN)&&t!==r[4]?["no","Klopt niet",verschil("de referentieniveaus",t,r[4])+". Pas de referentieniveaus aan."]:["ok","Klopt"]};')
+
+r('<td><span class="tag ${ctrl(r)[0]}" id="c-${i}">${ctrl(r)[1]}</span></td></tr>', '<td><span class="tag ${ctrl(r)[0]}" id="c-${i}">${ctrl(r)[1]}</span></td></tr><tr class="fout" id="f-${i}"${ctrl(r)[2]?"":" hidden"}><td colspan="${HI.length+2}">${ctrl(r)[2]||""}</td></tr>')
+r('const[k,x]=ctrl(r),o=$("c-"+D.i);o.className="tag "+k;o.textContent=x', 'const[k,x,l]=ctrl(r),o=$("c-"+D.i);o.className="tag "+k;o.textContent=x;const fo=$("f-"+D.i);if(fo){fo.hidden=!l;fo.firstChild.textContent=l||""}')
+
+# ---------- schooljaren: van 2010-2011 tot twee jaar vooruit ----------
+r('const JAREN=Array.from({length:6},(_,i)=>`${CY-5+i}-${CY-4+i}`),', 'const JAREN=Array.from({length:CY+3-2010},(_,i)=>`${2010+i}-${2011+i}`),NUJ=`${CY}-${CY+1}`,')
+r('const COH=Array.from({length:11},(_,i)=>CY-4+i);', 'const COH=Array.from({length:CY+8-2010},(_,i)=>2011+i);')
+r('jaar:JAREN.at(-1),gr:6,coh:CY+1,nj:5}', 'jaar:NUJ,gr:6,coh:CY+1,nj:5}')
+r('if(!JAREN.includes(S.k.jaar))S.k.jaar=JAREN.at(-1);', 'if(!JAREN.includes(S.k.jaar))S.k.jaar=NUJ;')
+r('S.k.jaar=JAREN.at(-2)}}save();show()}', 'S.k.jaar=`${CY-1}-${CY}`}}save();show()}')
+r('const LJ=()=>[...JAREN].reverse().find(y=>S.d.some(r=>r[0]==y&&isN(r[4])))||JAREN.at(-1),', 'const LJ=()=>[...JAREN].reverse().find(y=>S.d.some(r=>r[0]==y&&isN(r[4])))||NUJ,FJ=()=>Math.max(0,JAREN.findIndex(y=>S.d.some(r=>r[0]==y&&isN(r[4])))),')
+# venster begint niet vóór het eerste schooljaar met gegevens
+r('const venster=j=>{const i=JAREN.indexOf(j);return JAREN.slice(Math.max(0,i-S.k.nj),i+1)};', 'const venster=j=>{const i=JAREN.indexOf(j),f=Math.min(FJ(),i);return JAREN.slice(Math.max(f,i-S.k.nj),i+1)};')
+r('const kort=k=>{const n=JAREN.indexOf(S.k.jaar);', 'const kort=k=>{const n=Math.max(0,JAREN.indexOf(S.k.jaar)-FJ());')
+r('[1,2,3,4,5].map(n=>[n,n==1?"1 schooljaar":n+" schooljaren"])', '[1,2,3,4,5,6,7,8,9,10].map(n=>[n,n==1?"1 schooljaar":n+" schooljaren"])')
+
+# ---------- versies ----------
+r('let S=fresh(),LOADED=false,GATE=null,', 'let WHO={},VERS=null,S=fresh(),LOADED=false,GATE=null,')
+r(';for(const r of d.rows){const k=rkey(r);if(k in ix)S.d[ix[k]]=r}', ';for(const r of d.rows){const k=rkey(r);if(k in ix)S.d[ix[k]]=r}WHO=Object.fromEntries((d.meta||[]).map(m=>[m[0],[m[1],m[2]]]));')
+# opslaan in delen van hoogstens 400 regels; daarna weten we wie het laatst wijzigde
+r('try{await api("save",body);rows.forEach(r=>last.rows[rkey(r)]=JSON.stringify(r));', 'try{for(let k=0;k<Math.max(rows.length,1);k+=400){const part={rows:rows.slice(k,k+400)};if(!k&&body.settings)part.settings=body.settings;await api("save",part)}rows.forEach(r=>{last.rows[rkey(r)]=JSON.stringify(r);WHO[rkey(r)]=[nuTxt(),ME.name]});VERS=null;')
+r('<button class="btn" id="reset">Voorbeeldgegevens laden</button>', '<button class="btn p" data-vs="1">Opslaan</button><button class="btn" id="reset">Voorbeeldgegevens laden</button>')
+r('${pick(["jaar","met","vak"])}<div class="scroll"><table><thead><tr><th>Groep', '${pick(["jaar","met","vak"])}${wieLaatst()}<div class="scroll"><table><thead><tr><th>Groep')
+r('de begintoets (B8): vul die in bij de middenmeting.</p>`}', 'de begintoets (B8): vul die in bij de middenmeting.</p>${versies()}`}')
+# vóór wissen of voorbeeldgegevens: de huidige stand eerst als versie vastleggen
+r('if(b.id=="reseti")S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur};else{S.d=leeg();', 'const doIt=()=>{if(b.id=="reseti")S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur};else{S.d=leeg();')
+r('S.k.jaar=`${CY-1}-${CY}`}}save();show()}', 'S.k.jaar=`${CY-1}-${CY}`}}save();show()};if(b.id=="reseti")doIt();else{clearTimeout(syncT);push().then(()=>api("version_save",{note:b.id=="wipe"?"stand vóór alle resultaten wissen":"stand vóór voorbeeldgegevens laden"})).catch(()=>{}).finally(()=>{VERS=null;doIt()})}}')
+
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]

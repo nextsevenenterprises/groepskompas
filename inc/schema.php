@@ -71,6 +71,18 @@ function schema_sql(string $driver): array
         PRIMARY KEY (school_id, jaar, meting, vak, groep),
         FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
     )$tail";
+    // eerdere versies van de groepsresultaten (alleen groepsgegevens), om terug te kunnen zetten
+    $s[] = "CREATE TABLE IF NOT EXISTS versions (
+        id $id,
+        school_id $fk NOT NULL,
+        user_id $fk NULL,
+        kind VARCHAR(20) NOT NULL,
+        note VARCHAR(160) NOT NULL DEFAULT '',
+        nrows INT NOT NULL DEFAULT 0,
+        data MEDIUMTEXT NOT NULL,
+        created_at DATETIME NOT NULL,
+        FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+    )$tail";
     $s[] = "CREATE TABLE IF NOT EXISTS audit (
         id $id,
         school_id $fk NULL,

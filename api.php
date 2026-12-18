@@ -44,7 +44,10 @@ function num_or_null($v, float $max, int $dec = 1): ?float
 }
 function valid_year(string $j): bool
 {
-    return (bool)preg_match('/^(20\d\d)-(20\d\d)$/', $j, $m) && (int)$m[2] === (int)$m[1] + 1;
+    // schooljaren van 2010-2011 tot en met twee jaar na het lopende schooljaar
+    if (!preg_match('/^(20\d\d)-(20\d\d)$/', $j, $m) || (int)$m[2] !== (int)$m[1] + 1) return false;
+    $cy = (int)date('n') >= 8 ? (int)date('Y') : (int)date('Y') - 1;
+    return (int)$m[1] >= 2010 && (int)$m[1] <= $cy + 2;
 }
 // Instellingen (normen) alleen in de bekende vorm opslaan; al het andere wordt weggegooid.
 function clean_settings($s): array
@@ -70,7 +73,43 @@ function clean_settings($s): array
         $row = is_array($s['sig'][$v][$g] ?? null) ? array_values($s['sig'][$v][$g]) : [];
         $o['sig'][$v][(string)$g] = [num_or_null($row[0] ?? null, 1, 4), num_or_null($row[1] ?? null, 1, 4)];
     }
+    // huisstijlkleuren: alleen geldige hexkleuren (#rrggbb), anders de standaardkleuren
+    $k = is_array($s['kleur'] ?? null) ? $s['kleur'] : [];
+    $hex = fn($x) => is_string($x) && preg_match('/^#[0-9a-fA-F]{6}$/', $x) ? strtolower($x) : null;
+    if ($hex($k['d'] ?? null) && $hex($k['o'] ?? null)) $o['kleur'] = ['d' => $hex($k['d']), 'o' => $hex($k['o'])];
     return $o;
+}
+// ---------- versies van de resultaten ----------
+function results_rows(int $sid): array
+{
+    $rows = q('SELECT jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2 FROM results WHERE school_id = ? ORDER BY jaar, meting, vak, groep', [$sid])->fetchAll(PDO::FETCH_NUM);
+    foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
+    return $rows;
+}
+// Legt de huidige stand vast. Een automatische versie van dezelfde persoon van minder dan 30 minuten geleden wordt bijgewerkt in plaats van een nieuwe te maken.
+function snapshot(int $sid, ?int $uid, string $kind, string $note = ''): void
+{
+    $rows = results_rows($sid); $data = json_encode($rows, JSON_UNESCAPED_UNICODE);
+    $last = one('SELECT id, user_id, kind, created_at FROM versions WHERE school_id = ? ORDER BY id DESC LIMIT 1', [$sid]);
+    $recent = $last && $last['kind'] === 'automatisch' && (int)$last['user_id'] === (int)$uid && strtotime($last['created_at']) > time() - VERSION_SESSION_MIN * 60;
+    if ($recent && in_array($kind, ['automatisch', 'opgeslagen'], true)) {
+        q('UPDATE versions SET kind = ?, note = ?, nrows = ?, data = ?, created_at = ? WHERE id = ?', [$kind, $note, count($rows), $data, now(), $last['id']]);
+    } else {
+        q('INSERT INTO versions (school_id, user_id, kind, note, nrows, data, created_at) VALUES (?,?,?,?,?,?,?)', [$sid, $uid, $kind, $note, count($rows), $data, now()]);
+    }
+    $old = q('SELECT id FROM versions WHERE school_id = ? ORDER BY id DESC LIMIT 1000 OFFSET ' . VERSIONS_KEEP, [$sid])->fetchAll(PDO::FETCH_COLUMN);
+    if ($old) q('DELETE FROM versions WHERE id IN (' . implode(',', array_map('intval', $old)) . ')');
+}
+function put_rows(int $sid, int $uid, array $rows): void
+{
+    q('DELETE FROM results WHERE school_id = ?', [$sid]);
+    foreach ($rows as $r) {
+        if (!is_array($r) || count($r) !== 14 || !valid_year((string)$r[0]) || !in_array($r[1], METINGEN, true) || !in_array($r[2], VAKKEN, true) || !in_array((int)$r[3], [3, 4, 5, 6, 7, 8], true)) continue;
+        $vals = []; for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], 999.9) : int_or_null($r[$i], 999);
+        if (!array_filter($vals, fn($x) => $x !== null)) continue;
+        q('INSERT INTO results (school_id, jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            array_merge([$sid, $r[0], $r[1], $r[2], (int)$r[3]], $vals, [now(), $uid]));
+    }
 }
 function school_row(int $sid): array { return one('SELECT id, name, settings, dpa_accepted_at, dpa_signatory, dpa_version FROM schools WHERE id = ?', [$sid]); }
 function users_of(int $sid): array
@@ -85,7 +124,9 @@ try {
             $s = school_row($sid);
             $rows = q('SELECT jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2 FROM results WHERE school_id = ?', [$sid])->fetchAll(PDO::FETCH_NUM);
             foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
-            out(['rows' => $rows, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
+            $who = q('SELECT r.jaar, r.meting, r.vak, r.groep, r.updated_at, u.name FROM results r LEFT JOIN users u ON u.id = r.updated_by WHERE r.school_id = ?', [$sid])->fetchAll(PDO::FETCH_NUM);
+            $meta = array_map(fn($w) => [$w[0] . '|' . $w[1] . '|' . $w[2] . '|' . (int)$w[3], $w[4], $w[5] ?? 'verwijderd account'], $who);
+            out(['rows' => $rows, 'meta' => $meta, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
                 'school' => ['name' => $s['name'], 'dpa' => (bool)$s['dpa_accepted_at'], 'dpa_at' => $s['dpa_accepted_at'], 'dpa_by' => $s['dpa_signatory'], 'dpa_version' => $s['dpa_version']],
                 'me' => ['id' => $uid, 'name' => $u['name'], 'email' => $u['email'], 'role' => $role, 'privacy_ok' => $u['privacy_ack'] === PRIVACY_VERSION]]);
 
@@ -114,12 +155,13 @@ try {
                 q('UPDATE schools SET settings = ? WHERE id = ?', [json_encode($settings, JSON_UNESCAPED_UNICODE), $sid]);
             }
             db()->commit();
-            if ($clean) audit($sid, $uid, 'resultaten opgeslagen', count($clean) . ' regel(s)');
+            if ($clean) { audit($sid, $uid, 'resultaten opgeslagen', count($clean) . ' regel(s)'); snapshot($sid, $uid, 'automatisch'); }
             if ($settings) audit($sid, $uid, 'normen opgeslagen');
             out(['ok' => true]);
 
         case 'clear':
             need('beheerder', 'ib'); need_dpa();
+            snapshot($sid, $uid, 'voor wissen', 'stand vóór alle resultaten wissen');
             q('DELETE FROM results WHERE school_id = ?', [$sid]);
             audit($sid, $uid, 'alle resultaten gewist');
             out(['ok' => true]);
@@ -218,6 +260,30 @@ try {
             $log = q('SELECT a.created_at, a.action, a.detail, u.name FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.school_id = ? ORDER BY a.id DESC LIMIT 200', [$sid])->fetchAll();
             out(['log' => $log]);
 
+        case 'versions':
+            need('beheerder', 'ib');
+            out(['versions' => q('SELECT v.id, v.created_at, v.kind, v.note, v.nrows, u.name FROM versions v LEFT JOIN users u ON u.id = v.user_id WHERE v.school_id = ? ORDER BY v.id DESC LIMIT ' . VERSIONS_KEEP, [$sid])->fetchAll()]);
+
+        case 'version_save':
+            need('beheerder', 'ib'); need_dpa();
+            snapshot($sid, $uid, 'opgeslagen', mb_substr(trim((string)($in['note'] ?? '')), 0, 160));
+            audit($sid, $uid, 'versie opgeslagen');
+            out(['ok' => true]);
+
+        case 'version_restore':
+            need('beheerder', 'ib'); need_dpa();
+            $v = one('SELECT id, created_at, data FROM versions WHERE id = ? AND school_id = ?', [(int)($in['id'] ?? 0), $sid]);
+            if (!$v) fail('Deze versie bestaat niet (meer).', 404);
+            $rows = json_decode($v['data'], true);
+            if (!is_array($rows)) fail('Deze versie is beschadigd en kan niet worden teruggezet.');
+            db()->beginTransaction();
+            snapshot($sid, $uid, 'voor terugzetten', 'stand vóór het terugzetten');
+            put_rows($sid, $uid, $rows);
+            db()->commit();
+            snapshot($sid, $uid, 'teruggezet', 'versie van ' . date('d-m-Y H:i', strtotime($v['created_at'])));
+            audit($sid, $uid, 'versie teruggezet', 'versie ' . $v['id'] . ' van ' . $v['created_at']);
+            out(['ok' => true]);
+
         case 'export':
             need('beheerder');
             $s = school_row($sid);
@@ -227,6 +293,7 @@ try {
                 'normen' => $s['settings'] ? json_decode($s['settings'], true) : null,
                 'resultaten' => q('SELECT jaar, meting, vak, groep, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results WHERE school_id = ? ORDER BY jaar, vak, meting, groep', [$sid])->fetchAll(),
                 'gebruikers' => users_of($sid),
+                'versies' => q('SELECT v.created_at, v.kind, v.note, v.nrows, u.email FROM versions v LEFT JOIN users u ON u.id = v.user_id WHERE v.school_id = ? ORDER BY v.id', [$sid])->fetchAll(),
                 'logboek' => q('SELECT a.created_at, a.action, a.detail, u.email FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.school_id = ? ORDER BY a.id', [$sid])->fetchAll(),
             ];
             audit($sid, $uid, 'gegevens geëxporteerd');

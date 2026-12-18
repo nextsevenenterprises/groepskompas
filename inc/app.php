@@ -21,6 +21,8 @@ const INVITE_DAYS = 7;
 const RESET_MINUTES = 60;
 const AUDIT_MONTHS = 12;                          // bewaartermijn logboek
 const MIN_PASSWORD = 12;
+const VERSIONS_KEEP = 100;   // zoveel eerdere versies van de resultaten bewaren we per school
+const VERSION_SESSION_MIN = 30; // wijzigingen van één persoon binnen 30 minuten vormen samen één versie
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
