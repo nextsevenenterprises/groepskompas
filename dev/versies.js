@@ -13,3 +13,10 @@ $("m").addEventListener("click",async e=>{const b=e.target.closest("button[data-
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Zeker? Klik nogmaals";return}
   b.disabled=true;clearTimeout(syncT);await push();await api("version_restore",{id:+b.dataset.vr});location.reload()}
  catch(err){b.disabled=false;alert("Dat lukte niet: "+err.message)}});
+
+// melding zolang de school nog de voorbeeldgegevens heeft
+function demoBar(){if(!S.i.demo||!S.d.some(r=>isN(r[4])))return"";
+ return`<div class="demo" role="status"><p><b>Dit zijn voorbeeldgegevens</b> van een fictieve school, zodat je meteen ziet wat Groepskompas doet. ${CAN_EDIT?"Klaar om te beginnen? Wis ze en voer je eigen resultaten in.":"De directie of intern begeleider kan ze wissen en de eigen resultaten invoeren."}</p>${CAN_EDIT?`<button class="btn" data-demo="1">Voorbeeldgegevens wissen</button>`:""}</div>`}
+$("m").addEventListener("click",e=>{const b=e.target.closest("button[data-demo]");if(!b)return;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Zeker weten? Klik nogmaals";return}
+ b.disabled=true;clearTimeout(syncT);push().then(()=>api("version_save",{note:"voorbeeldgegevens vóór wissen"})).catch(()=>{}).finally(()=>{S.d=leeg();delete S.i.demo;S.i.demo=false;VERS=null;save();tab="invoer";location.hash="#invoer";show()})});

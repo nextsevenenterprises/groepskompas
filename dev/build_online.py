@@ -22,6 +22,7 @@ td select{min-height:40px;border:1px solid var(--mut);border-radius:6px;backgrou
 input.copy{width:100%;max-width:640px}
 @media(max-width:600px){.user span{display:none}}
 .hs{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.hs label{font-weight:600;font-size:14px;display:grid;gap:4px}.hs input[type=color]{width:72px;height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}.sw{display:flex;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.sw span{width:40px}
+.demo{background:#fff4e5;border:2px solid var(--or);border-radius:10px;padding:12px 16px;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:#3d2a12}.demo p{margin:0;max-width:760px}
 #versies td,#versies th{text-align:left}
 tr.fout td{color:var(--no);font-weight:600;font-size:14px;padding:0 8px 10px;text-align:left}
 '''
@@ -51,7 +52,7 @@ r('const fresh=()=>({d:clone(DATA),i:clone(INST),k:{vak:VAK[1],met:"Eind",jaar:"
 const fresh=()=>({d:leeg(),i:clone(INST),k:{vak:VAK[1],met:"Eind",jaar:JAREN.at(-1),gr:6,coh:CY+1,nj:5}});''')
 rre(r'// eerder bewaarde instellingen kenden.*?const save=\(\)=>\{try\{localStorage\.setItem\(KEY,JSON\.stringify\(S\)\)\}catch\{\}\};',
   '''// normen van de server aanvullen tot de vorm die de app verwacht
-const mig=i=>{const b=clone(INST);if(!i||typeof i!="object")return b;if(i.kleur&&/^#[0-9a-f]{6}$/i.test(i.kleur.d||"")&&/^#[0-9a-f]{6}$/i.test(i.kleur.o||""))b.kleur={d:i.kleur.d,o:i.kleur.o};b.nn=Array.isArray(i.nn)?i.nn:b.nn;for(const q in b.vs)if(Array.isArray(i.vs?.[q]))b.vs[q]=Array.from({length:7},(_,n)=>i.vs[q][n]??null);for(const v in b.sig)for(const g of[6,7,8])if(Array.isArray(i.sig?.[v]?.[g]))b.sig[v][g]=i.sig[v][g];return b};
+const mig=i=>{const b=clone(INST);if(!i||typeof i!="object")return b;if(i.demo===true)b.demo=true;if(i.kleur&&/^#[0-9a-f]{6}$/i.test(i.kleur.d||"")&&/^#[0-9a-f]{6}$/i.test(i.kleur.o||""))b.kleur={d:i.kleur.d,o:i.kleur.o};b.nn=Array.isArray(i.nn)?i.nn:b.nn;for(const q in b.vs)if(Array.isArray(i.vs?.[q]))b.vs[q]=Array.from({length:7},(_,n)=>i.vs[q][n]??null);for(const v in b.sig)for(const g of[6,7,8])if(Array.isArray(i.sig?.[v]?.[g]))b.sig[v][g]=i.sig[v][g];return b};
 let S=fresh(),LOADED=false,GATE=null,SCHOOL={},TEAM=null,LOG=null,pending=false,syncT=null,last={rows:{},i:""};
 try{const k=JSON.parse(localStorage.getItem(KEY));if(k&&typeof k=="object")Object.assign(S.k,k)}catch{}
 if(!JAREN.includes(S.k.jaar))S.k.jaar=JAREN.at(-1);if(!COH.includes(S.k.coh))S.k.coh=CY+1;
@@ -251,6 +252,11 @@ r('const LJ=()=>', 'const SJ=()=>S.d.some(r=>r[0]==S.k.jaar&&isN(r[4]))?S.k.jaar
 _a=js.index('groep(){'); _b=js.index('cohort(){',_a); js=js[:_a]+js[_a:_b].replace('LJ()','SJ()')+js[_b:]
 
 r('const data=makePdf(w).output("blob"),filename=fname(w);', 'const data=makePdf(w).output("blob"),filename=fname(w);logEv("rapport-pdf");')
+
+# ---------- voorbeeldgegevens bij een nieuwe school: melding met wisknop ----------
+r('charts=[];$("m").innerHTML=tab=="start"?start()', 'charts=[];$("m").innerHTML=demoBar()+(tab=="start"?start()')
+r(':tab=="account"?account():analyse(tab);draw();', ':tab=="account"?account():analyse(tab));draw();')
+r('S.d=leeg();if(b.id=="reset"){', 'S.d=leeg();if(b.id=="wipe")delete S.i.demo;if(b.id=="reset"){')
 
 (out / 'assets/app.js').write_text(js)
 

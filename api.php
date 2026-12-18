@@ -77,6 +77,7 @@ function clean_settings($s): array
     $k = is_array($s['kleur'] ?? null) ? $s['kleur'] : [];
     $hex = fn($x) => is_string($x) && preg_match('/^#[0-9a-fA-F]{6}$/', $x) ? strtolower($x) : null;
     if ($hex($k['d'] ?? null) && $hex($k['o'] ?? null)) $o['kleur'] = ['d' => $hex($k['d']), 'o' => $hex($k['o'])];
+    if (!empty($s['demo'])) $o['demo'] = true;
     return $o;
 }
 // ---------- versies van de resultaten ----------
@@ -111,6 +112,28 @@ function put_rows(int $sid, int $uid, array $rows): void
             array_merge([$sid, $r[0], $r[1], $r[2], (int)$r[3]], $vals, [now(), $uid]));
     }
 }
+// Een nieuwe school (nog nooit resultaten en geen versies) krijgt fictieve voorbeeldgegevens, zodat meteen te zien is wat Groepskompas doet.
+function seed_demo(int $sid): bool
+{
+    if ((int)one('SELECT COUNT(*) AS n FROM results WHERE school_id = ?', [$sid])['n'] > 0) return false;
+    if ((int)one('SELECT COUNT(*) AS n FROM versions WHERE school_id = ?', [$sid])['n'] > 0) return false;
+    $s = school_row($sid); $set = $s['settings'] ? json_decode($s['settings'], true) : [];
+    if (isset($set['demo']) && $set['demo'] === false) return false;
+    $rows = json_decode((string)@file_get_contents(__DIR__ . '/inc/demo.json'), true);
+    if (!is_array($rows)) return false;
+    $cy = (int)date('n') >= 8 ? (int)date('Y') : (int)date('Y') - 1;
+    $sh = ($cy - 1) - 2025; // laatste volledige schooljaar = vorig schooljaar
+    db()->beginTransaction();
+    foreach ($rows as $r) {
+        $y = (int)substr($r[0], 0, 4) + $sh;
+        q('INSERT INTO results (school_id, jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)',
+            array_merge([$sid, $y . '-' . ($y + 1), $r[1], $r[2], (int)$r[3]], array_slice($r, 4, 10), [now()]));
+    }
+    $set['demo'] = true;
+    q('UPDATE schools SET settings = ? WHERE id = ?', [json_encode($set, JSON_UNESCAPED_UNICODE), $sid]);
+    db()->commit();
+    return true;
+}
 function school_row(int $sid): array { return one('SELECT id, name, settings, dpa_accepted_at, dpa_signatory, dpa_version FROM schools WHERE id = ?', [$sid]); }
 function users_of(int $sid): array
 {
@@ -121,11 +144,12 @@ function link_mail(string $to, string $subject, string $text): bool { return sen
 try {
     switch ($a) {
         case 'state':
+            seed_demo($sid);
             $s = school_row($sid);
             $rows = q('SELECT jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2 FROM results WHERE school_id = ?', [$sid])->fetchAll(PDO::FETCH_NUM);
             foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
-            $who = q('SELECT r.jaar, r.meting, r.vak, r.groep, r.updated_at, u.name FROM results r LEFT JOIN users u ON u.id = r.updated_by WHERE r.school_id = ?', [$sid])->fetchAll(PDO::FETCH_NUM);
-            $meta = array_map(fn($w) => [$w[0] . '|' . $w[1] . '|' . $w[2] . '|' . (int)$w[3], $w[4], $w[5] ?? 'verwijderd account'], $who);
+            $who = q('SELECT r.jaar, r.meting, r.vak, r.groep, r.updated_at, u.name, r.updated_by FROM results r LEFT JOIN users u ON u.id = r.updated_by WHERE r.school_id = ?', [$sid])->fetchAll(PDO::FETCH_NUM);
+            $meta = array_map(fn($w) => [$w[0] . '|' . $w[1] . '|' . $w[2] . '|' . (int)$w[3], $w[4], $w[6] === null ? 'Groepskompas (voorbeeldgegevens)' : ($w[5] ?? 'verwijderd account')], $who);
             out(['rows' => $rows, 'meta' => $meta, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
                 'school' => ['name' => $s['name'], 'dpa' => (bool)$s['dpa_accepted_at'], 'dpa_at' => $s['dpa_accepted_at'], 'dpa_by' => $s['dpa_signatory'], 'dpa_version' => $s['dpa_version']],
                 'me' => ['id' => $uid, 'name' => $u['name'], 'email' => $u['email'], 'role' => $role, 'privacy_ok' => $u['privacy_ack'] === PRIVACY_VERSION]]);
