@@ -15,7 +15,7 @@ const INST={school:BOOT.school.name,
  vs:{"Begrijpend lezen|Midden":vs0(112,16),"Begrijpend lezen|Eind":vs0(120,16),"Rekenen-Wiskunde|Midden":vs0(145,20),"Rekenen-Wiskunde|Eind":vs0(155,20),"Spelling|Midden":vs0(134,14),"Spelling|Eind":vs0(141,14),"Technisch lezen (DMT)|Midden":vs0(104,18),"Technisch lezen (DMT)|Eind":vs0(113,18)},
  // [1F of hoger, 2F/1S]: streefwaarden voor groep 6 en 7 (voorbeelden), signaalwaarden voor groep 8
  sig:{"Begrijpend lezen":{6:[.65,.3],7:[.75,.4],8:[.85,.55]},"Spelling":{6:[.65,.3],7:[.75,.4],8:[.85,.55]},"Rekenen-Wiskunde":{6:[.65,.15],7:[.75,.25],8:[.85,.35]}}};
-const KEY="jetamania-keuzes-"+ME.id,clone=o=>JSON.parse(JSON.stringify(o));
+const KEY="groepskompas-keuzes-"+ME.id,clone=o=>JSON.parse(JSON.stringify(o));
 const leeg=()=>JAREN.flatMap(j=>MET.flatMap(m=>VAK.flatMap(v=>GR.map(g=>[j,m,v,g,null,null,null,null,null,null,null,null,null,null]))));
 const fresh=()=>({d:leeg(),i:clone(INST),k:{vak:VAK[1],met:"Eind",jaar:JAREN.at(-1),gr:6,coh:CY+1,nj:5}});
 // normen van de server aanvullen tot de vorm die de app verwacht
@@ -127,10 +127,10 @@ const pdfCtx=d=>({ink:"#12302f",mut:"#4c6867",line:"#d3e4e3",bg:"#ffffff",
 // logo: de J is de hoogste staaf; de haak draagt de kleinere staven
 function logo(g,x,y,z){const q=z/100,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
  g.rect(x,y,z,z,"#ffffff",22*q);g.rect(x+4*q,y+4*q,92*q,92*q,C.t,19*q);
- const hook=[];for(let i=0;i<=72;i++){const t=Math.PI*i/72;hook.push([45+25*Math.cos(t),60+23*Math.sin(t)])}
- g.path(P([[70,36],...hook]),"#ffffff",11*q);
- g.path(P([[37,62],[37,56]]),"#f9b872",10*q);g.path(P([[53,62],[53,44]]),"#f9b872",10*q);
- g.dot(x+70*q,y+20*q,8*q,C.o)}
+ const ring=[];for(let i=0;i<=96;i++){const t=2*Math.PI*i/96;ring.push([50+31*Math.cos(t),50+31*Math.sin(t)])}
+ g.path(P(ring),"#ffffff",7*q);
+ g.path(P([[50,50],[64,36]]),"#f9b872",11*q);g.path(P([[50,50],[38,62]]),"#ffffff",11*q);
+ g.dot(x+50*q,y+50*q,5*q,C.t);g.dot(x+70*q,y+19*q,7*q,C.o)}
 const legend=(g,it,x,y,w,u)=>{let a=x;for(const[n,col,dash]of it){const l=g.w(n,u)*1.08+u*2.6;if(a+l>x+w&&a>x){a=x;y+=u*1.5}dash==null?g.rect(a,y-u*.75,u*.9,u*.9,col,u*.15):g.path([[a,y-u*.3],[a+u*1.3,y-u*.3]],col,u*.22,dash);g.text(n,a+u*1.6,y,u,g.mut);a+=l}return y+u*.7};
 const SIG="#c2185b"; // eigen kleur voor de signaalwaarde, het einddoel in groep 8
 const CH={
@@ -171,7 +171,7 @@ const wrap=(g,t,w,s,b)=>{const o=[];let l="";for(const q of t.split(" ")){const 
 const fit=(g,t,w,s,b)=>Math.min(s,s*w/g.w(t,s,b));
 // past de grafiekhoogte aan zodat elke analyse op één A4 blijft
 function page(g,m,nr,tot){const nul=()=>{},e=sheet({rect:nul,path:nul,dot:nul,text:nul,w:(...a)=>g.w(...a)},m,nr,tot,0);return sheet(g,m,nr,tot,Math.max(0,e-8.2-281)/(m.parts.length||1))}
-function sheet(g,m,nr,tot,cut){const X=14,W=182;let y=12;logo(g,X,y,15);g.text("Jetamania",X+19,y+6.5,5.4,C.d,1);g.text("Cito-analyse",X+19,y+12,3.6,g.mut);
+function sheet(g,m,nr,tot,cut){const X=14,W=182;let y=12;logo(g,X,y,15);g.text("Groepskompas",X+19,y+6.5,5.4,C.d,1);g.text("Groepsresultaten in één oogopslag",X+19,y+12,3.6,g.mut);
  g.text(S.i.school,X+W,y+6.5,3.8,g.ink,1,"end");g.text(new Date().toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"}),X+W,y+12,3.2,g.mut,0,"end");
  y+=18.5;g.rect(X,y,W,.8,C.o);y+=9;g.text(m.title,X,y,6.6,g.ink,1);y+=5.4;g.text(m.sub,X,y,3.8,g.mut);y+=6;
  for(const l of wrap(g,m.lead,W,3.7)){g.text(l,X,y,3.7,g.ink);y+=4.9}y+=m.kpi.length?1:5;
@@ -182,11 +182,11 @@ function sheet(g,m,nr,tot,cut){const X=14,W=182;let y=12;logo(g,X,y,15);g.text("
   for(const r of p.rows){const H=5.1;if(r.tot)g.rect(X,y,W,.35,C.d);r.c.forEach((k,i)=>{const z=k.s;if(z=="ok"||z=="no"){g.rect(X+f+cw*(i-1)+.3,y+.4,cw-.6,H-.7,z=="ok"?"#dcf2e4":"#fbe0dd",.6);const a=X+f+cw*(i-1)+1.1,b=y+H/2+.1,col=z=="ok"?"#14663a":"#a32a1e";z=="ok"?g.path([[a,b],[a+.5,b+.6],[a+1.4,b-.7]],col,.28):(g.path([[a,b-.6],[a+1.2,b+.6]],col,.28),g.path([[a,b+.6],[a+1.2,b-.6]],col,.28))}
    g.text(i&&cw<12?k.t.replace(/^\d\d(\d\d)-\d\d(\d\d)$/,"$1-$2"):k.t,cx(i),y+3.5,i?(z=="ok"||z=="no"?fit(g,k.t,cw-4.1,cs,1):cs):2.7,z=="ok"||z=="up"?"#14663a":z=="no"||z=="dn"?"#a32a1e":g.ink,r.tot||z=="ok"||z=="no"||!i,i?"end":"start")});y+=H;g.rect(X,y-.05,W,.12,g.line)}
   y+=3.6;if(p.note)for(const l of wrap(g,p.note,W,2.6)){g.text(l,X,y,2.6,g.mut);y+=3.4}y+=4.6}
- g.rect(X,284,W,.2,g.line);g.text("Groen met vinkje: norm behaald. Rood met kruisje: norm niet behaald. Gemaakt met Jetamania.",X,288.5,2.6,g.mut);g.text(`Pagina ${nr} van ${tot}`,X+W,288.5,2.6,g.mut,0,"end");return y}
+ g.rect(X,284,W,.2,g.line);g.text("Groen met vinkje: norm behaald. Rood met kruisje: norm niet behaald. Gemaakt met Groepskompas.",X,288.5,2.6,g.mut);g.text(`Pagina ${nr} van ${tot}`,X+W,288.5,2.6,g.mut,0,"end");return y}
 const FN={school:"School",groep:"Groep",cohort:"Cohort",ref:"Referentieniveaus"};
 const models=w=>(w=="alles"?["school","groep","cohort",...(S.k.vak===DMT?[]:["ref"])]:[w]).flatMap(k=>{const m=M[k]();return k!="school"?[m]:[{...m,lead:m.lead1,parts:[m.parts[0]]},{...m,title:"Schoolanalyse: de groepen",lead:m.lead2||m.lead1,kpi:[],parts:[m.parts[1]]}]});
-const fname=w=>{const k=S.k,p=w=="alles"?"rapport "+k.jaar:w=="groep"?"groep "+k.gr:w=="cohort"?"cohort "+k.coh:FN[w]+" "+k.jaar;return`Jetamania ${p} ${k.vak}${w=="cohort"?"":w=="school"&&k.mb||w=="groep"&&k.gb?" Midden en eind":" "+k.met}.pdf`.replace(/[()]/g,"").replace(/ /g,"_")};
-function makePdf(w){const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),ms=models(w);d.setProperties({title:"Jetamania Cito-analyse"});ms.forEach((m,i)=>{if(i)d.addPage();page(pdfCtx(d),m,i+1,ms.length)});return d}
+const fname=w=>{const k=S.k,p=w=="alles"?"rapport "+k.jaar:w=="groep"?"groep "+k.gr:w=="cohort"?"cohort "+k.coh:FN[w]+" "+k.jaar;return`Groepskompas ${p} ${k.vak}${w=="cohort"?"":w=="school"&&k.mb||w=="groep"&&k.gb?" Midden en eind":" "+k.met}.pdf`.replace(/[()]/g,"").replace(/ /g,"_")};
+function makePdf(w){const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),ms=models(w);d.setProperties({title:"Groepskompas"});ms.forEach((m,i)=>{if(i)d.addPage();page(pdfCtx(d),m,i+1,ms.length)});return d}
 const $=i=>document.getElementById(i);let cur="school",dl,dlReady=window.claude?.use?window.claude.use("downloads").then(x=>dl=x,()=>dl=null):null;
 function preview(w,t=""){cur=w;const ms=models(w);$("msg").textContent=t;$("pages").innerHTML=ms.map((m,i)=>{const g=svgCtx("#12302f","#4c6867","#d3e4e3");page(g,m,i+1,ms.length);return`<svg viewBox="0 0 210 297" font-family="Helvetica,Arial,sans-serif" role="img" aria-label="Pagina ${i+1}: ${esc(m.title)}">${g.o}</svg>`}).join("");if(!$("dlg").open)$("dlg").showModal()}
 async function exp(w){const say=t=>$("dlg").open?$("msg").textContent=t:preview(w,t);
@@ -246,7 +246,7 @@ $("m").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)ret
  if(b.dataset.act)act(b,b.dataset.act)});
 $("dclose").onclick=()=>$("dlg").close();$("dsave").onclick=()=>exp(cur);
 addEventListener("hashchange",()=>{tab=h2t(location.hash.slice(1));show();scrollTo(0,0)});
-{const g=svgCtx();logo(g,0,0,100);$("logo").innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="Logo Jetamania">${g.o}</svg>`}
+{const g=svgCtx();logo(g,0,0,100);$("logo").innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="Logo Groepskompas">${g.o}</svg>`}
 const ro=new ResizeObserver(draw);ro.observe($("m"));
 show();queueMicrotask(load);
 window.__t={M,models,S:()=>S,makePdf,fname,page,push};
@@ -264,15 +264,15 @@ async function load(){
   if(!d.settings&&CAN_EDIT&&SCHOOL.dpa){last.i="";save()}
   setSt(GATE?"":CAN_EDIT?"Alles is opgeslagen":"Alleen lezen");show()}
  catch(e){$("m").innerHTML=`<p class="lead">De gegevens konden niet worden geladen: ${esc(e.message)}</p><p><button class="btn" data-act="reload">Opnieuw proberen</button></p>`}}
-function gatePrivacy(){return`<div class="gate"><h1>Welkom, ${esc(ME.name)}</h1><p class="lead">Voordat je begint: zo gaat Jetamania met gegevens om.</p><ul>
-<li>Jetamania bewaart alleen <b>groepsgegevens</b>: aantallen, niveauverdelingen en gemiddelde scores per groep. Geen namen of andere gegevens van leerlingen.</li>
+function gatePrivacy(){return`<div class="gate"><h1>Welkom, ${esc(ME.name)}</h1><p class="lead">Voordat je begint: zo gaat Groepskompas met gegevens om.</p><ul>
+<li>Groepskompas bewaart alleen <b>groepsgegevens</b>: aantallen, niveauverdelingen en gemiddelde scores per groep. Geen namen of andere gegevens van leerlingen.</li>
 <li>Van jou bewaren we je naam, e-mailadres, rol en een logboek van inloggen en wijzigingen. Dat logboek is nodig voor de beveiliging en wordt na 12 maanden gewist.</li>
-<li>De gegevens staan op servers in de Europese Unie en zijn alleen zichtbaar voor collega's van je eigen school. Ook de beheerder van Jetamania kan de resultaten van je school niet inzien.</li>
-<li>Jetamania gebruikt geen tracking, advertenties of cookies van anderen. Er is alleen een cookie om ingelogd te blijven.</li></ul>
+<li>De gegevens staan op servers in de Europese Unie en zijn alleen zichtbaar voor collega's van je eigen school. Ook de beheerder van Groepskompas kan de resultaten van je school niet inzien.</li>
+<li>Groepskompas gebruikt geen tracking, advertenties of cookies van anderen. Er is alleen een cookie om ingelogd te blijven.</li></ul>
 <p>Lees alles in de <a href="privacy.php" target="_blank" rel="noopener">privacyverklaring</a>.</p><p><button class="btn p" data-act="ack">Ik heb het gelezen, verder</button></p></div>`}
-function gateDpa(){if(!IS_ADMIN)return`<div class="gate"><h1>Nog even geduld</h1><p class="lead">De directie van ${esc(SCHOOL.name)} moet eerst namens de school de verwerkersovereenkomst accepteren. Daarna kun je Jetamania gebruiken.</p><p><button class="btn" data-act="reload">Opnieuw controleren</button></p></div>`;
- return`<div class="gate"><h1>Verwerkersovereenkomst</h1><p class="lead">Jetamania verwerkt gegevens in opdracht van ${esc(SCHOOL.name)}. Daarvoor sluiten de school en NextSeven Enterprises B.V. een verwerkersovereenkomst volgens het model van het Privacyconvenant Onderwijs (versie 4.0).</p>
-<ul><li>De school blijft eigenaar van alle gegevens en bepaalt wat ermee gebeurt.</li><li>NextSeven gebruikt de gegevens alleen om Jetamania te leveren: niet voor andere doelen, niet voor reclame en niet om te verkopen.</li><li>Gegevens blijven in de EU. Een datalek meldt NextSeven binnen 24 uur aan de school.</li><li>Bij opzegging worden alle gegevens binnen 30 dagen verwijderd. De school kan ze vooraf exporteren.</li></ul>
+function gateDpa(){if(!IS_ADMIN)return`<div class="gate"><h1>Nog even geduld</h1><p class="lead">De directie van ${esc(SCHOOL.name)} moet eerst namens de school de verwerkersovereenkomst accepteren. Daarna kun je Groepskompas gebruiken.</p><p><button class="btn" data-act="reload">Opnieuw controleren</button></p></div>`;
+ return`<div class="gate"><h1>Verwerkersovereenkomst</h1><p class="lead">Groepskompas verwerkt gegevens in opdracht van ${esc(SCHOOL.name)}. Daarvoor sluiten de school en NextSeven Enterprises B.V. een verwerkersovereenkomst volgens het model van het Privacyconvenant Onderwijs (versie 4.0).</p>
+<ul><li>De school blijft eigenaar van alle gegevens en bepaalt wat ermee gebeurt.</li><li>NextSeven gebruikt de gegevens alleen om Groepskompas te leveren: niet voor andere doelen, niet voor reclame en niet om te verkopen.</li><li>Gegevens blijven in de EU. Een datalek meldt NextSeven binnen 24 uur aan de school.</li><li>Bij opzegging worden alle gegevens binnen 30 dagen verwijderd. De school kan ze vooraf exporteren.</li></ul>
 <p><a href="verwerkersovereenkomst.php" target="_blank" rel="noopener">Lees de volledige verwerkersovereenkomst met bijlagen</a>.</p>
 <div class="panel"><label>Je naam en functie<input id="dpa-who" autocomplete="off" placeholder="bijv. J. de Vries, directeur"></label>
 <label class="check"><input type="checkbox" id="dpa-ok"> Ik ben bevoegd om namens het bevoegd gezag van de school deze verwerkersovereenkomst aan te gaan, of ik heb daarvoor toestemming van het bestuur.</label>
@@ -288,11 +288,11 @@ ${TEAM.invites.length?`<section><h2>Openstaande uitnodigingen</h2><div class="sc
 <p class="note">Vertrekt een collega? Verwijder het account dan meteen. Zo blijft alleen wie het nodig heeft toegang houden.</p>`}
 function account(){return`<div class="head"><div><h1>Account en privacy</h1><p class="lead">${esc(ME.name)} · ${esc(ME.email)} · ${esc(ROLNAAM[ME.role]||ME.role)}</p></div></div>
 <section class="panel"><h2>Wachtwoord wijzigen</h2><input type="email" value="${esc(ME.email)}" autocomplete="username" hidden><div class="row"><label>Huidig wachtwoord<input id="pw-old" type="password" autocomplete="current-password"></label><label>Nieuw wachtwoord (minstens 12 tekens)<input id="pw-new" type="password" autocomplete="new-password"></label><label>Nieuw wachtwoord nog een keer<input id="pw-new2" type="password" autocomplete="new-password"></label></div><p><button class="btn p" data-act="pw">Wachtwoord opslaan</button> <span id="pw-out" class="out" aria-live="polite"></span></p><p class="note">Na het wijzigen word je op je andere apparaten uitgelogd.</p></section>
-<section><h2>Privacy</h2><p>Jetamania bewaart alleen groepsgegevens van je school en de accountgegevens van medewerkers. De school is eigenaar van de gegevens; NextSeven Enterprises B.V. verwerkt ze alleen in opdracht van de school. Lees de <a href="privacy.php" target="_blank" rel="noopener">privacyverklaring</a> en de <a href="verwerkersovereenkomst.php" target="_blank" rel="noopener">verwerkersovereenkomst</a>.</p><p class="note">Wil je je gegevens inzien, laten aanpassen of laten verwijderen? Vraag het de directie van je school. Je kunt ook mailen naar ${esc(BOOT.contact)}.</p></section>
+<section><h2>Privacy</h2><p>Groepskompas bewaart alleen groepsgegevens van je school en de accountgegevens van medewerkers. De school is eigenaar van de gegevens; NextSeven Enterprises B.V. verwerkt ze alleen in opdracht van de school. Lees de <a href="privacy.php" target="_blank" rel="noopener">privacyverklaring</a> en de <a href="verwerkersovereenkomst.php" target="_blank" rel="noopener">verwerkersovereenkomst</a>.</p><p class="note">Wil je je gegevens inzien, laten aanpassen of laten verwijderen? Vraag het de directie van je school. Je kunt ook mailen naar ${esc(BOOT.contact)}.</p></section>
 ${IS_ADMIN?`<section class="panel"><h2>School</h2><div class="row"><label>Naam van de school<input id="s-name" value="${esc(SCHOOL.name)}" maxlength="120"></label><button class="btn" data-act="sname">Naam opslaan</button></div><span id="sn-out" class="out" aria-live="polite"></span>
 <p>Verwerkersovereenkomst: ${SCHOOL.dpa?`geaccepteerd op ${dt(SCHOOL.dpa_at)} door ${esc(SCHOOL.dpa_by)} (versie ${esc(SCHOOL.dpa_version)}).`:"nog niet geaccepteerd."}</p></section>
-<section class="panel"><h2>Gegevens van de school</h2><p>Download alles wat Jetamania over je school bewaart: resultaten, normen, accounts en het logboek. Handig voor een verzoek tot inzage of als je stopt.</p><p><a class="btn" href="api.php?a=export" download>Alle gegevens downloaden (JSON)</a> <button class="btn" data-act="log">Logboek bekijken</button></p><div id="log"></div></section>
-<section class="panel"><h2>Stoppen met Jetamania</h2><p>Hiermee verwijder je de hele omgeving van ${esc(SCHOOL.name)}: alle resultaten, normen, accounts en het logboek. Dit kan niet ongedaan worden gemaakt. Download de gegevens eerst als je ze wilt bewaren.</p><div class="row"><label>Typ de schoolnaam<input id="del-name" autocomplete="off"></label><label>Je wachtwoord<input id="del-pw" type="password" autocomplete="current-password"></label><button class="btn danger" data-act="delschool">Alles definitief verwijderen</button></div><span id="del-out" class="out" aria-live="polite"></span></section>`:""}`}
+<section class="panel"><h2>Gegevens van de school</h2><p>Download alles wat Groepskompas over je school bewaart: resultaten, normen, accounts en het logboek. Handig voor een verzoek tot inzage of als je stopt.</p><p><a class="btn" href="api.php?a=export" download>Alle gegevens downloaden (JSON)</a> <button class="btn" data-act="log">Logboek bekijken</button></p><div id="log"></div></section>
+<section class="panel"><h2>Stoppen met Groepskompas</h2><p>Hiermee verwijder je de hele omgeving van ${esc(SCHOOL.name)}: alle resultaten, normen, accounts en het logboek. Dit kan niet ongedaan worden gemaakt. Download de gegevens eerst als je ze wilt bewaren.</p><div class="row"><label>Typ de schoolnaam<input id="del-name" autocomplete="off"></label><label>Je wachtwoord<input id="del-pw" type="password" autocomplete="current-password"></label><button class="btn danger" data-act="delschool">Alles definitief verwijderen</button></div><span id="del-out" class="out" aria-live="polite"></span></section>`:""}`}
 function logTable(){return`<div class="scroll"><table><thead><tr><th>Wanneer</th><th>Wie</th><th>Wat</th><th>Details</th></tr></thead><tbody>${LOG.map(x=>`<tr><td>${dt(x.created_at)}</td><td>${esc(x.name||"–")}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`).join("")}</tbody></table></div><p class="note">De laatste 200 regels. Het logboek bevat geen resultaten en wordt na 12 maanden automatisch gewist.</p>`}
 async function act(b,a){const id=+b.dataset.id,v=i=>($(i)?.value||"").trim();
  try{

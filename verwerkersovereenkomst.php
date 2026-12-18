@@ -9,12 +9,12 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 <div class="prose">
 <h1>Verwerkersovereenkomst</h1>
 <p class="small">Versie <?= h(DPA_VERSION) ?></p>
-<p>Jetamania gebruikt de <b>Model Verwerkersovereenkomst 4.0</b> van het Privacyconvenant Onderwijs, zonder wijzigingen. Die overeenkomst is opgesteld door de PO-Raad, VO-raad, MBO Raad en leveranciers in het onderwijs en wordt door veel scholen gebruikt. De volledige tekst van het model staat op <b>privacyconvenant.nl</b>. Hieronder staan de onderdelen die per dienst worden ingevuld: de privacybijsluiter (bijlage 1) en de beveiligingsbijlage (bijlage 2).</p>
-<p>Partijen: de school die Jetamania gebruikt, vertegenwoordigd door het bevoegd gezag (<b>verwerkingsverantwoordelijke</b>), en <?= $co ?>, <?= h(c('COMPANY_ADDRESS')) ?>, KvK <?= h(c('COMPANY_KVK')) ?>, vertegenwoordigd door <?= h(c('COMPANY_CONTACT_NAME', 'de directeur')) ?> (<b>verwerker</b>). De school accepteert de overeenkomst in Jetamania; de naam en functie van wie accepteert, het tijdstip en de versie worden vastgelegd. Op verzoek ondertekenen beide partijen ook een papieren of digitaal exemplaar.</p>
+<p>Groepskompas gebruikt de <b>Model Verwerkersovereenkomst 4.0</b> van het Privacyconvenant Onderwijs, zonder wijzigingen. Die overeenkomst is opgesteld door de PO-Raad, VO-raad, MBO Raad en leveranciers in het onderwijs en wordt door veel scholen gebruikt. De volledige tekst van het model staat op <b>privacyconvenant.nl</b>. Hieronder staan de onderdelen die per dienst worden ingevuld: de privacybijsluiter (bijlage 1) en de beveiligingsbijlage (bijlage 2).</p>
+<p>Partijen: de school die Groepskompas gebruikt, vertegenwoordigd door het bevoegd gezag (<b>verwerkingsverantwoordelijke</b>), en <?= $co ?>, <?= h(c('COMPANY_ADDRESS')) ?>, KvK <?= h(c('COMPANY_KVK')) ?>, vertegenwoordigd door <?= h(c('COMPANY_CONTACT_NAME', 'de directeur')) ?> (<b>verwerker</b>). De school accepteert de overeenkomst in Groepskompas; de naam en functie van wie accepteert, het tijdstip en de versie worden vastgelegd. Op verzoek ondertekenen beide partijen ook een papieren of digitaal exemplaar.</p>
 
 <h2>Bijlage 1: Privacybijsluiter</h2>
 <table><tbody>
-<tr><th>Dienst</th><td>Jetamania: webapplicatie waarin een basisschool de resultaten van Cito-toetsen (LOVS) op groepsniveau invoert, toetst aan eigen normen en analyseert, en daar rapporten van maakt.</td></tr>
+<tr><th>Dienst</th><td>Groepskompas: webapplicatie waarin een basisschool de resultaten van Cito-toetsen (LOVS) op groepsniveau invoert, toetst aan eigen normen en analyseert, en daar rapporten van maakt.</td></tr>
 <tr><th>Leverancier</th><td><?= $co ?></td></tr>
 <tr><th>Doel van de verwerking</th><td>De school ondersteunen bij het volgen en verbeteren van de onderwijskwaliteit (kwaliteitszorg, opbrengstanalyse) en het veilig toegang geven aan medewerkers.</td></tr>
 <tr><th>Betrokkenen</th><td>Medewerkers van de school met een account (directie, intern begeleiders, leerkrachten). Leerlingen alleen indirect, via groepsgegevens.</td></tr>

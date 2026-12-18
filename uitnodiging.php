@@ -12,7 +12,7 @@ if (!$inv) {
     page_foot(); exit;
 }
 $exists = one('SELECT id FROM users WHERE email = ?', [$inv['email']]);
-echo '<h1>Welkom bij Jetamania</h1><p>Je bent uitgenodigd voor <b>' . h($inv['school_name']) . '</b> als ' . h(strtolower(ROLES[$inv['role']] ?? $inv['role'])) . '.</p>';
+echo '<h1>Welkom bij Groepskompas</h1><p>Je bent uitgenodigd voor <b>' . h($inv['school_name']) . '</b> als ' . h(strtolower(ROLES[$inv['role']] ?? $inv['role'])) . '.</p>';
 if ($exists) {
     echo '<p class="err">Er bestaat al een account met ' . h($inv['email']) . '. Eén e-mailadres kan bij één school horen. Neem contact op met de directie van je school.</p>';
     page_foot(); exit;

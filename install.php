@@ -17,9 +17,9 @@ if (!$problems) {
 }
 
 page_head('Installatie');
-echo '<h1>Jetamania installeren</h1>';
+echo '<h1>Groepskompas installeren</h1>';
 if ($installed) {
-    echo '<p class="msg">Jetamania is al geïnstalleerd. Verwijder <b>install.php</b> van de server.</p><p><a class="btn" href="login.php">Naar inloggen</a></p>';
+    echo '<p class="msg">Groepskompas is al geïnstalleerd. Verwijder <b>install.php</b> van de server.</p><p><a class="btn" href="login.php">Naar inloggen</a></p>';
     page_foot(); exit;
 }
 if ($problems) {

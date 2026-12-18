@@ -1,11 +1,11 @@
 <?php
-// Jetamania online: gedeelde code voor alle pagina's.
+// Groepskompas online: gedeelde code voor alle pagina's.
 // Deze map (inc) is via .htaccess afgeschermd en mag nooit rechtstreeks bereikbaar zijn.
 declare(strict_types=1);
 
 if (!is_file(__DIR__ . '/config.php')) {
     http_response_code(500);
-    exit('Jetamania is nog niet geïnstalleerd: maak inc/config.php aan (zie INSTALLATIE.md).');
+    exit('Groepskompas is nog niet geïnstalleerd: maak inc/config.php aan (zie INSTALLATIE.md).');
 }
 require __DIR__ . '/config.php';
 
@@ -75,7 +75,7 @@ function start_session(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     $path = rtrim(parse_url(APP_URL, PHP_URL_PATH) ?: '/', '/') . '/';
-    session_name('jetamania');
+    session_name('groepskompas');
     session_set_cookie_params(['lifetime' => 0, 'path' => $path, 'secure' => is_https(), 'httponly' => true, 'samesite' => 'Lax']);
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
@@ -174,7 +174,7 @@ function attempt(string $kind, string $key): void
 function send_mail(string $to, string $subject, string $body): bool
 {
     if (!defined('MAIL_FROM') || !MAIL_FROM) return false;
-    $headers = ['From: Jetamania <' . MAIL_FROM . '>', 'Content-Type: text/plain; charset=UTF-8', 'X-Mailer: Jetamania'];
+    $headers = ['From: Groepskompas <' . MAIL_FROM . '>', 'Content-Type: text/plain; charset=UTF-8', 'X-Mailer: Groepskompas'];
     return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers));
 }
 
@@ -183,9 +183,9 @@ function page_head(string $title): void
 {
     security_headers();
     echo '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        . '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' · Jetamania</title>'
+        . '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' · Groepskompas</title>'
         . '<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/form.css?v=' . APP_VERSION . '"></head><body>'
-        . '<main class="card"><a class="brand" href="' . h(url('')) . '"><img src="assets/logo.svg" alt="" width="44" height="44"><span><b>Jetamania</b>Cito-analyse</span></a>';
+        . '<main class="card"><a class="brand" href="' . h(url('')) . '"><img src="assets/logo.svg" alt="" width="44" height="44"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></a>';
 }
 function page_foot(): void
 {

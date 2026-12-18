@@ -7,19 +7,19 @@ page_head('Privacyverklaring');
 $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 ?>
 <div class="prose">
-<h1>Privacyverklaring Jetamania</h1>
-<p class="small">Versie <?= h(PRIVACY_VERSION) ?>. Deze verklaring gaat over de webapplicatie Jetamania voor het analyseren van Cito-resultaten op groepsniveau.</p>
+<h1>Privacyverklaring Groepskompas</h1>
+<p class="small">Versie <?= h(PRIVACY_VERSION) ?>. Deze verklaring gaat over de webapplicatie Groepskompas voor het analyseren van Cito-resultaten op groepsniveau.</p>
 
 <h2>In het kort</h2>
 <ul>
-<li>Jetamania bewaart <b>geen gegevens van individuele leerlingen</b>: alleen aantallen, niveauverdelingen en gemiddelde scores per groep.</li>
+<li>Groepskompas bewaart <b>geen gegevens van individuele leerlingen</b>: alleen aantallen, niveauverdelingen en gemiddelde scores per groep.</li>
 <li>Van medewerkers van de school bewaren we alleen wat nodig is om in te loggen en de dienst veilig te houden.</li>
 <li>De school is eigenaar van de gegevens. <?= $co ?> verwerkt ze alleen in opdracht van de school.</li>
 <li>Alles staat op servers in de Europese Unie. Geen tracking, geen advertenties, geen verkoop van gegevens.</li>
 </ul>
 
 <h2>Wie is verantwoordelijk?</h2>
-<p>De school (het bevoegd gezag) die Jetamania gebruikt, is <b>verwerkingsverantwoordelijke</b>: de school bepaalt waarom en hoe de gegevens worden gebruikt. <?= $co ?> is <b>verwerker</b> en levert Jetamania in opdracht van de school. Daarover sluiten de school en <?= $co ?> een <a href="verwerkersovereenkomst.php">verwerkersovereenkomst</a> volgens het model van het Privacyconvenant Onderwijs.</p>
+<p>De school (het bevoegd gezag) die Groepskompas gebruikt, is <b>verwerkingsverantwoordelijke</b>: de school bepaalt waarom en hoe de gegevens worden gebruikt. <?= $co ?> is <b>verwerker</b> en levert Groepskompas in opdracht van de school. Daarover sluiten de school en <?= $co ?> een <a href="verwerkersovereenkomst.php">verwerkersovereenkomst</a> volgens het model van het Privacyconvenant Onderwijs.</p>
 <p><?= $co ?>, <?= h(c('COMPANY_ADDRESS')) ?>, KvK <?= h(c('COMPANY_KVK')) ?>. Contact over privacy: <?= h(c('PRIVACY_CONTACT', 'via de school')) ?>.</p>
 
 <h2>Welke gegevens en waarvoor?</h2>
@@ -30,7 +30,7 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 <tr><td>Groepsresultaten: aantal leerlingen, verdeling over niveau I t/m V, gemiddelde vaardigheidsscore, aantallen per referentieniveau</td><td>Groepen (geen individuele leerlingen)</td><td>Analyses en rapporten voor de school</td></tr>
 <tr><td>Normen en instellingen</td><td>De school</td><td>Resultaten toetsen aan de eigen normen</td></tr>
 </tbody></table>
-<p>Groepsgegevens zijn in de regel niet tot één leerling te herleiden. Bij een heel kleine groep kan dat wel; daarom vragen we scholen geen resultaten in te voeren van groepen met minder dan 5 leerlingen. Vul in Jetamania nooit namen of andere gegevens van leerlingen in.</p>
+<p>Groepsgegevens zijn in de regel niet tot één leerling te herleiden. Bij een heel kleine groep kan dat wel; daarom vragen we scholen geen resultaten in te voeren van groepen met minder dan 5 leerlingen. Vul in Groepskompas nooit namen of andere gegevens van leerlingen in.</p>
 <p>De school bepaalt de grondslag voor het gebruik. Voor scholen is dat in de regel de wettelijke taak om de kwaliteit van het onderwijs te bewaken (artikel 6 lid 1 sub e AVG). Voor de accounts van medewerkers is dat het gerechtvaardigd belang van de school bij een veilige, persoonlijke toegang.</p>
 
 <h2>Wie kan de gegevens zien?</h2>
@@ -44,7 +44,7 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 <?= beveiliging() ?>
 
 <h2>Cookies</h2>
-<p>Jetamania gebruikt één functionele cookie (<code>jetamania</code>) om je ingelogd te houden. Die vervalt als je uitlogt of de browser sluit. Er zijn geen analytische, tracking- of advertentiecookies. Je keuzes in de app (zoals vak en schooljaar) bewaart je browser zelf; ze bevatten geen resultaten.</p>
+<p>Groepskompas gebruikt één functionele cookie (<code>groepskompas</code>) om je ingelogd te houden. Die vervalt als je uitlogt of de browser sluit. Er zijn geen analytische, tracking- of advertentiecookies. Je keuzes in de app (zoals vak en schooljaar) bewaart je browser zelf; ze bevatten geen resultaten.</p>
 
 <h2>Je rechten</h2>
 <p>Je hebt recht op inzage, correctie, verwijdering, beperking en bezwaar. Omdat de school verantwoordelijke is, loopt een verzoek via de school. Neem contact op met de directie of de privacy officer van je school. De directie kan alle gegevens van de school downloaden en accounts aanpassen of verwijderen. Krijgt <?= $co ?> een verzoek rechtstreeks, dan sturen we het binnen 5 werkdagen door naar de school.</p>

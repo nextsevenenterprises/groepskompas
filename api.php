@@ -142,7 +142,7 @@ try {
             q('INSERT INTO invites (school_id, email, role, token_hash, created_by, created_at, expires_at) VALUES (?,?,?,?,?,?,?)',
                 [$sid, $email, $r, $th, $uid, now(), date('Y-m-d H:i:s', time() + INVITE_DAYS * 86400)]);
             $link = url('uitnodiging.php?token=' . $t);
-            $sent = link_mail($email, 'Uitnodiging voor Jetamania', "Hallo,\n\n{$u['name']} nodigt je uit voor Jetamania, de analyse van de Cito-resultaten van {$u['school_name']}.\n\nMaak je account aan via deze link (" . INVITE_DAYS . " dagen geldig):\n\n$link\n");
+            $sent = link_mail($email, 'Uitnodiging voor Groepskompas', "Hallo,\n\n{$u['name']} nodigt je uit voor Groepskompas, de analyse van de Cito-resultaten van {$u['school_name']}.\n\nMaak je account aan via deze link (" . INVITE_DAYS . " dagen geldig):\n\n$link\n");
             audit($sid, $uid, 'uitnodiging verstuurd', $email . ' (' . ROLES[$r] . ')');
             out(['ok' => true, 'link' => $link, 'mailed' => $sent]);
 
@@ -222,7 +222,7 @@ try {
             need('beheerder');
             $s = school_row($sid);
             $data = [
-                'export' => ['gemaakt' => now(), 'door' => $u['email'], 'toelichting' => 'Alle gegevens die Jetamania over deze school bewaart.'],
+                'export' => ['gemaakt' => now(), 'door' => $u['email'], 'toelichting' => 'Alle gegevens die Groepskompas over deze school bewaart.'],
                 'school' => ['naam' => $s['name'], 'verwerkersovereenkomst' => ['geaccepteerd' => $s['dpa_accepted_at'], 'door' => $s['dpa_signatory'], 'versie' => $s['dpa_version']]],
                 'normen' => $s['settings'] ? json_decode($s['settings'], true) : null,
                 'resultaten' => q('SELECT jaar, meting, vak, groep, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results WHERE school_id = ? ORDER BY jaar, vak, meting, groep', [$sid])->fetchAll(),
@@ -230,7 +230,7 @@ try {
                 'logboek' => q('SELECT a.created_at, a.action, a.detail, u.email FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.school_id = ? ORDER BY a.id', [$sid])->fetchAll(),
             ];
             audit($sid, $uid, 'gegevens geëxporteerd');
-            header('Content-Disposition: attachment; filename="jetamania-export-' . date('Y-m-d') . '.json"');
+            header('Content-Disposition: attachment; filename="groepskompas-export-' . date('Y-m-d') . '.json"');
             echo json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
             exit;
 
@@ -252,6 +252,6 @@ try {
     fail('Er staan ongeldige waarden in de gegevens. Controleer de invoer.');
 } catch (Throwable $e) {
     if (db()->inTransaction()) db()->rollBack();
-    error_log('Jetamania api: ' . $e->getMessage());
+    error_log('Groepskompas api: ' . $e->getMessage());
     fail('Er ging iets mis aan de serverkant. Probeer het opnieuw.', 500);
 }

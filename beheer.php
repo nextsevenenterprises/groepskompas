@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q('INSERT INTO invites (school_id, email, role, token_hash, created_by, created_at, expires_at) VALUES (?,?,?,?,?,?,?)',
                 [$sid, $email, 'beheerder', $th, $u['id'], now(), date('Y-m-d H:i:s', time() + INVITE_DAYS * 86400)]);
             $link = url('uitnodiging.php?token=' . $t);
-            $sent = send_mail($email, 'Jetamania staat voor je klaar', "Hallo,\n\nVoor $name is een omgeving in Jetamania aangemaakt. Jij wordt de beheerder: je maakt je account aan, accepteert namens de school de verwerkersovereenkomst en nodigt daarna je collega's uit.\n\nMaak je account aan via deze link (" . INVITE_DAYS . " dagen geldig):\n\n$link\n");
+            $sent = send_mail($email, 'Groepskompas staat voor je klaar', "Hallo,\n\nVoor $name is een omgeving in Groepskompas aangemaakt. Jij wordt de beheerder: je maakt je account aan, accepteert namens de school de verwerkersovereenkomst en nodigt daarna je collega's uit.\n\nMaak je account aan via deze link (" . INVITE_DAYS . " dagen geldig):\n\n$link\n");
             audit($sid, (int)$u['id'], 'school aangemaakt', $name);
             $msg = "School aangemaakt. " . ($sent ? 'De uitnodiging is gemaild naar ' . $email . '.' : 'De mail kon niet worden verstuurd; stuur de link hieronder zelf door.');
         }

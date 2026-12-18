@@ -83,7 +83,18 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / 'online/online_views.js').read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text())
+# ---------- naam en logo: Groepskompas ----------
+import re as _re
+js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z){const q=z/100,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
+ g.rect(x,y,z,z,"#ffffff",22*q);g.rect(x+4*q,y+4*q,92*q,92*q,C.t,19*q);
+ const ring=[];for(let i=0;i<=96;i++){const t=2*Math.PI*i/96;ring.push([50+31*Math.cos(t),50+31*Math.sin(t)])}
+ g.path(P(ring),"#ffffff",7*q);
+ g.path(P([[50,50],[64,36]]),"#f9b872",11*q);g.path(P([[50,50],[38,62]]),"#ffffff",11*q);
+ g.dot(x+50*q,y+50*q,5*q,C.t);g.dot(x+70*q,y+19*q,7*q,C.o)}""", js, count=1, flags=_re.S)
+for a,b in [("Jetamania Cito-analyse","Groepskompas"),('"Cito-analyse"','"Groepsresultaten in één oogopslag"'),("Jetamania","Groepskompas"),("jetamania-keuzes-","groepskompas-keuzes-")]:
+    js=js.replace(a,b)
+assert "Jetamania" not in js and "Cito-analyse" not in js and "ring.push" in js
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
@@ -95,5 +106,6 @@ assert '{{NAME}}' in body and 'groepsgegevens' in body
 html = ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Jetamania · {{SCHOOL}}</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
         '<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/app.css?v={{V}}"></head><body>' + body +
         '<script type="application/json" id="boot">{{BOOT}}</script><script src="assets/jspdf.umd.min.js"></script><script src="assets/app.js?v={{V}}"></script></body></html>\n')
+html=html.replace('Jetamania','Groepskompas')
 (out / 'inc/app.html').write_text(html)
 print('vervangingen', n_repl, 'js', len(js), 'css', len(css))

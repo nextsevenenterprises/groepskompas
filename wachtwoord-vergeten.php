@@ -14,8 +14,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($u) {
             [$t, $th] = token();
             q('INSERT INTO resets (user_id, token_hash, created_at, expires_at) VALUES (?,?,?,?)', [$u['id'], $th, now(), date('Y-m-d H:i:s', time() + RESET_MINUTES * 60)]);
-            send_mail($email, 'Nieuw wachtwoord voor Jetamania',
-                "Hallo {$u['name']},\n\nJe hebt gevraagd om een nieuw wachtwoord voor Jetamania. Kies een nieuw wachtwoord via deze link (" . RESET_MINUTES . " minuten geldig):\n\n" . url('wachtwoord-herstel.php?token=' . $t) . "\n\nHeb je dit niet zelf gevraagd? Dan kun je deze mail negeren.\n");
+            send_mail($email, 'Nieuw wachtwoord voor Groepskompas',
+                "Hallo {$u['name']},\n\nJe hebt gevraagd om een nieuw wachtwoord voor Groepskompas. Kies een nieuw wachtwoord via deze link (" . RESET_MINUTES . " minuten geldig):\n\n" . url('wachtwoord-herstel.php?token=' . $t) . "\n\nHeb je dit niet zelf gevraagd? Dan kun je deze mail negeren.\n");
             audit($u['school_id'] ? (int)$u['school_id'] : null, (int)$u['id'], 'wachtwoordherstel aangevraagd');
         }
     }

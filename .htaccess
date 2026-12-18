@@ -1,4 +1,4 @@
-# Jetamania: alleen via https, geen mapweergave, afgeschermde bestanden
+# Groepskompas: alleen via https, geen mapweergave, afgeschermde bestanden
 Options -Indexes
 DirectoryIndex index.php
 <IfModule mod_rewrite.c>

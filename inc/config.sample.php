@@ -7,8 +7,8 @@ const DB_DSN  = 'mysql:host=localhost;dbname=VUL_IN_databasenaam;charset=utf8mb4
 const DB_USER = 'VUL_IN_databasegebruiker';
 const DB_PASS = 'VUL_IN_databasewachtwoord';
 
-// Het adres waarop Jetamania draait, zonder schuine streep aan het eind.
-const APP_URL = 'https://xseven.nl/jetamania';
+// Het adres waarop Groepskompas draait, zonder schuine streep aan het eind.
+const APP_URL = 'https://xseven.nl/groepskompas';
 
 // Afzender van uitnodigingen en wachtwoordherstel. Gebruik een adres op je eigen domein.
 const MAIL_FROM = 'noreply@xseven.nl';
