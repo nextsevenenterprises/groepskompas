@@ -24,6 +24,7 @@ input.copy{width:100%;max-width:640px}
 .hs{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.hs label{font-weight:600;font-size:14px;display:grid;gap:4px}.hs input[type=color]{width:72px;height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}.sw{display:flex;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.sw span{width:40px}
 .demo{background:#fff4e5;border:2px solid var(--or);border-radius:10px;padding:12px 16px;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:#3d2a12}.demo p{margin:0;max-width:760px}
 #versies td,#versies th{text-align:left}
+.lvs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.lvs .opt{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}.lvs .opt.on{border-color:var(--teal);background:var(--soft)}.lvs input{width:18px;height:18px;accent-color:var(--teal)}
 #fb-open{min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid #fff;background:#fff;color:var(--teal);font-weight:600}
 .fbwrap{position:fixed;inset:0;background:rgba(10,30,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .fbbox{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}.fbbox h2{margin-top:0}
@@ -93,7 +94,7 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text())
 # ---------- naam en logo: Groepskompas ----------
 import re as _re
 js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z){const q=z/100,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
@@ -263,6 +264,13 @@ r('const data=makePdf(w).output("blob"),filename=fname(w);', 'const data=makePdf
 r('charts=[];$("m").innerHTML=tab=="start"?start()', 'charts=[];$("m").innerHTML=demoBar()+(tab=="start"?start()')
 r(':tab=="account"?account():analyse(tab);draw();', ':tab=="account"?account():analyse(tab));draw();')
 r('S.d=leeg();if(b.id=="reset"){', 'S.d=leeg();if(b.id=="wipe")delete S.i.demo;if(b.id=="reset"){')
+
+# ---------- toetsaanbieder: Cito (standaard), IEP of Boom ----------
+r('if(b.id=="reseti")S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur};else{', 'if(b.id=="reseti"){S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur,lvs:S.i.lvs};if(lvs()!="cito")S.i.vs=vsLeeg()}else{')
+r('${huisstijl()}<section id="nn">', '${toetsen()}${huisstijl()}<section id="nn">')
+r('Vul per groep de aantallen en de gemiddelde vaardigheidsscore in. Alles wordt automatisch opgeslagen.', 'Vul per groep de aantallen en de gemiddelde vaardigheidsscore uit ${lvsN()} in. Alles wordt automatisch opgeslagen.')
+r('<h2>Norm: minimale gemiddelde vaardigheidsscore</h2>', '<h2>Norm: minimale gemiddelde vaardigheidsscore (schaal van ${lvsK()})</h2>${lvs()!="cito"&&vsNul(S.i.vs)?`<p class="note">Nog geen normen ingevuld. Vul de normen voor de vaardigheidsscore van ${lvsK()} in; tot die tijd toetst Groepskompas alleen de niveaus en referentieniveaus.</p>`:""}')
+r('if(i.demo===true)b.demo=true;', 'if(i.demo===true)b.demo=true;if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;')
 
 (out / 'assets/app.js').write_text(js)
 

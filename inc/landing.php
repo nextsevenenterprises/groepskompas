@@ -11,7 +11,7 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 ?><!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Groepskompas · Groepsresultaten in één oogopslag</title>
-<meta name="description" content="Groepskompas: Cito-resultaten van je school op groepsniveau in één oogopslag. Eigen normen, groei door de jaren, teambespreking en groepsanalyses. Nu nog kostenvrij.">
+<meta name="description" content="Groepskompas: toetsresultaten (Cito, IEP of Boom) van je school op groepsniveau in één oogopslag. Eigen normen, groei door de jaren, teambespreking en groepsanalyses. Nu nog kostenvrij.">
 <link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/site.css?v=<?= h(APP_VERSION) ?>"></head>
 <body>
 <header class="top"><div class="wrap nav"><span class="brand"><img src="assets/logo.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></span>
@@ -20,7 +20,7 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 <div class="wrap hero"><div>
 <p class="free">Nu nog kostenvrij</p>
 <h1>Zie in één oogopslag hoe je groepen ervoor staan</h1>
-<p class="lead">Groepskompas zet de Cito-resultaten van je school om in heldere overzichten: per groep, per vak, door de jaren heen en getoetst aan je eigen schoolnormen. Zo gaat het teamgesprek over wat je morgen in de klas anders doet.</p>
+<p class="lead">Groepskompas zet de toetsresultaten van je school (Cito, IEP of Boom) om in heldere overzichten: per groep, per vak, door de jaren heen en getoetst aan je eigen schoolnormen. Zo gaat het teamgesprek over wat je morgen in de klas anders doet.</p>
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">Account aanvragen</a> <a class="btn light" href="#voorbeeld">Download een voorbeeld</a></p>
 <p class="small">Voor basisscholen · alleen groepsgegevens, geen leerlinggegevens · AVG-proof</p>
 </div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="443"></div>
@@ -77,7 +77,7 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 
 <section class="band"><div class="wrap"><h2>Veelgestelde vragen</h2>
 <h3>Wat kost het?</h3><p>Groepskompas is nu nog kostenvrij. Verandert dat, dan hoor je het ruim van tevoren en beslis je zelf of je doorgaat. Je gegevens kun je altijd downloaden.</p>
-<h3>Welke toetsen?</h3><p>De midden- en eindmetingen van de Cito-toetsen (LOVS) voor groep 3 t/m 7, en de begintoets (B8) voor groep 8.</p>
+<h3>Welke toetsen?</h3><p>De midden- en eindmetingen voor groep 3 t/m 7, en de begintoets (B8) voor groep 8. Standaard Cito (Leerling in beeld / LOVS); werkt je school met IEP of Boom LVS, dan kies je dat bij Instellingen.</p>
 <h3>Hoe begin ik?</h3><p>Vraag een account aan voor je school. De directie krijgt een uitnodiging, accepteert de verwerkersovereenkomst en nodigt daarna het team uit.</p>
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">Account aanvragen</a> <a class="btn" href="login.php">Inloggen</a></p></div></section>
 </main>

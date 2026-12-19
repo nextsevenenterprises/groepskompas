@@ -78,6 +78,8 @@ function clean_settings($s): array
     $hex = fn($x) => is_string($x) && preg_match('/^#[0-9a-fA-F]{6}$/', $x) ? strtolower($x) : null;
     if ($hex($k['d'] ?? null) && $hex($k['o'] ?? null)) $o['kleur'] = ['d' => $hex($k['d']), 'o' => $hex($k['o'])];
     if (!empty($s['demo'])) $o['demo'] = true;
+    // leerlingvolgsysteem: cito (standaard, niet opgeslagen), iep of boom
+    if (in_array($s['lvs'] ?? null, ['iep', 'boom'], true)) $o['lvs'] = $s['lvs'];
     return $o;
 }
 // ---------- versies van de resultaten ----------
@@ -208,7 +210,7 @@ try {
             q('INSERT INTO invites (school_id, email, role, token_hash, created_by, created_at, expires_at) VALUES (?,?,?,?,?,?,?)',
                 [$sid, $email, $r, $th, $uid, now(), date('Y-m-d H:i:s', time() + INVITE_DAYS * 86400)]);
             $link = url('uitnodiging.php?token=' . $t);
-            $sent = link_mail($email, 'Uitnodiging voor Groepskompas', "Hallo,\n\n{$u['name']} nodigt je uit voor Groepskompas, de analyse van de Cito-resultaten van {$u['school_name']}.\n\nMaak je account aan via deze link (" . INVITE_DAYS . " dagen geldig):\n\n$link\n");
+            $sent = link_mail($email, 'Uitnodiging voor Groepskompas', "Hallo,\n\n{$u['name']} nodigt je uit voor Groepskompas, de analyse van de toetsresultaten van {$u['school_name']}.\n\nMaak je account aan via deze link (" . INVITE_DAYS . " dagen geldig):\n\n$link\n");
             audit($sid, $uid, 'uitnodiging verstuurd', $email . ' (' . ROLES[$r] . ')');
             out(['ok' => true, 'link' => $link, 'mailed' => $sent]);
 
