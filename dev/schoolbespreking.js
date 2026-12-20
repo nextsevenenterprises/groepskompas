@@ -4,7 +4,8 @@ const SB_DEF=[
  {s:0,rub:0,q:"Welke groepen en vakgebieden liggen op koers voor onze ambitie?",h:""},
  {s:1,rub:0,q:"Waar zien we onvoldoende groei of opvallende verschillen tussen groepen?",h:""},
  {s:2,rub:1,q:"Krijgt de brede basisgroep voldoende instructie, oefentijd en feedback?",h:""},
- {s:3,rub:1,q:"Worden sterke leerlingen voldoende verdiepend en uitdagend bediend?",h:""}];
+ {s:3,rub:1,q:"Worden sterke leerlingen voldoende verdiepend en uitdagend bediend?",h:""},
+ {s:4,rub:1,q:"Welke ondersteuning wordt nu aangeboden aan de zwakste leerlingen?",h:"Laten de resultaten nog steeds dezelfde ondersteuningsbehoeften zien als waar nu op wordt ingezet?"}];
 const SB_RUB_H=GB_RUB_H.map((h,k)=>k==1?"Hoe komt dit? Wat zegt dit over ons onderwijs en over de school?":h);
 const SB_LIM={q:160,h:200,perRub:5,tot:16};
 function sbItem(o){if(!o||typeof o!="object")return null;const s=Number.isInteger(o.s)&&SB_DEF[o.s]?o.s:-1,rub=s>=0?SB_DEF[s].rub:Math.max(0,Math.min(3,+o.rub|0));
