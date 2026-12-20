@@ -3,12 +3,13 @@ const NAVLABEL=(t,h)=>t=="ref"&&/^Percentage 1F/.test(h)?"Percentage 1F, 2F en 1
 // ---------- navigatie: zes hoofdtabbladen, elk met een uitklapmenu naar de onderdelen ----------
 // Interne weergaven blijven bestaan (groep, cohort, dwars, team, account) met hun eigen #adres.
 const GROEPEN=["groep","cohort","dwars"],INSTEL=["instellingen","team","account"];
-const TOP=()=>[["start","Start"],["school","School"],["groepen","Groepen"],["ref","Referentieniveaus"],["invoer","Invoer"],["instel",CAN_EDIT?"Instellingen":"Account"]].filter(([k])=>k=="groepen"||k=="instel"?true:TABS.some(t=>t[0]==k));
+const SLOT="Alleen voor intern begeleiders en directie";
+const TOP=()=>[["start","Start"],["school","School"],["groepen","Groepen"],["ref","Referentieniveaus"],["invoer","Invoer"],["normen","Normen en bespreking"],["instel","Instellingen"]].filter(([k])=>k=="groepen"||k=="instel"||k=="normen"?true:TABS.some(t=>t[0]==k));
 const topOf=k=>GROEPEN.includes(k)?"groepen":INSTEL.includes(k)?"instel":k;
 const gsub=()=>GROEPEN.includes(S.k.gsub)?S.k.gsub:"groep";
-const isub=()=>TABS.some(t=>t[0]=="instellingen")?"instellingen":"account";
+const isub=()=>"instellingen";
 const hrefOf=k=>"#"+(HASH[k]||k);
-const SUBNAAM={groep:"Groep door de jaren",cohort:"Cohort",dwars:"Dwarsdoorsnede: parallelgroepen vergelijken",instellingen:"Normen en toetsen",team:"Team",account:"Account en privacy"};
+const SUBNAAM={groep:"Groep door de jaren",cohort:"Cohort",dwars:"Dwarsdoorsnede: parallelgroepen vergelijken",instellingen:"Instellingen",normen:"Normen en bespreking",team:"Team",account:"Account en privacy"};
 // onderdelen per hoofdtabblad: [label, weergave, doel] met doel = css-selector, "h2:N" (n-de kop) of "~tekst" (kop die zo begint)
 // menu-items in dezelfde volgorde als de onderdelen op de pagina (van boven naar beneden), hooguit een handvol hoofdonderdelen
 function navItems(t){
@@ -17,11 +18,12 @@ function navItems(t){
  if(t=="school"||t=="ref"){let m;try{m=M[t]()}catch(e){return[]}const L=[];if(m.kpi&&m.kpi.length)L.push(["Kerncijfers",t,".kpi"]);let n=0;
   for(const p of m.parts){const i=n++;if(p.chart2)n++;if(t=="ref"&&p.h.startsWith("Kerncijfers"))continue;L.push([NAVLABEL(t,p.h),t,"h2:"+i])}return L.slice(0,5)}
  if(t=="instel"){const L=[],I=TABS.some(x=>x[0]=="instellingen");
-  if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"],["Normen en doelen","instellingen","~Niveaunormen"],...(CAN_EDIT?[["Groepsbespreking","instellingen","#gbv"]]:[]))}
+  if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"])}
   if(TABS.some(x=>x[0]=="team"))L.push(["Team","team",""]);L.push(["Account en privacy","account",""]);return L}
+ if(t=="normen")return[["Normen en doelen","normen","~Niveaunormen"],["Groepsbespreking","normen","#gbv"]];
  return[]}
-const navHas=k=>{const n=navItems(k).length;return n>=(k=="ref"?2:3)};
-function navHtml(){const cur=topOf(tab);return TOP().map(([k,t])=>{const def=k=="groepen"?gsub():k=="instel"?isub():k;
+const navHas=k=>{const n=navItems(k).length;return n>=(k=="ref"||k=="normen"?2:3)};
+function navHtml(){const cur=topOf(tab);return TOP().map(([k,t])=>{if((k=="instel"||k=="normen")&&!CAN_EDIT)return`<div class="tb slot"><span class="tbl" aria-disabled="true" title="${SLOT}"><span aria-hidden="true">🔒</span> ${t}<span class="sr"> (${SLOT})</span></span></div>`;const def=k=="groepen"?gsub():k=="instel"?isub():k;
  return`<div class="tb" data-top="${k}"><a href="${hrefOf(def)}"${k==cur?' aria-current="page"':""}>${t}</a>${navHas(k)?`<button type="button" class="tbx" aria-expanded="false" aria-haspopup="true" aria-label="Onderdelen van ${esc(t)}"><span aria-hidden="true">▾</span></button><div class="dd" role="menu"></div>`:""}</div>`}).join("")}
 const navFill=w=>{const dd=w.querySelector(".dd");if(!dd||dd.dataset.ok)return;dd.dataset.ok=1;dd.innerHTML=navItems(w.dataset.top).map(([l,k,s])=>`<button type="button" role="menuitem" data-nk="${k}" data-ns="${esc(s)}"${k==tab&&!s?' aria-current="true"':""}>${esc(l)}</button>`).join("")||`<span class="note">Geen onderdelen</span>`};
 const navClose=x=>document.querySelectorAll("#nav .tb.open").forEach(w=>{if(w!==x){w.classList.remove("open");w.querySelector(".tbx")?.setAttribute("aria-expanded","false")}});
