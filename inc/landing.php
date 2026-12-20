@@ -19,8 +19,10 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 <?php $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); if ($fl): ?><div class="wrap"><p class="flash" role="status"><?= h($fl) ?></p></div><?php endif; ?>
 <div class="wrap hero"><div>
 <p class="free">Nu nog kostenvrij</p>
-<h1>Zie in één oogopslag hoe je groepen ervoor staan</h1>
-<p class="lead">Groepskompas zet de toetsresultaten van je school (Cito, IEP of Boom) om in heldere overzichten: per groep, per vak, door de jaren heen en getoetst aan je eigen schoolnormen. Zo gaat het teamgesprek over wat je morgen in de klas anders doet.</p>
+<p class="eyebrow">Voor schoolleiders en intern begeleiders</p>
+<p class="pain">Na de LVS-toetsen weer uren kwijt aan tabellen?</p>
+<h1>Van Cito-uitslag naar teambespreking</h1>
+<p class="lead">Groepskompas maakt van je groepsgemiddelden in een paar minuten analyses en bespreekvragen: per groep, per vak, midden- en/of eindmeting, door de jaren heen. Voor Cito, IEP en Boom LVS.<br><b>Minder tijd voor cijfers, meer tijd voor goed onderwijs.</b></p>
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">Account aanvragen</a> <a class="btn light" href="#voorbeeld">Download een voorbeeld</a></p>
 <p class="small">Voor basisscholen · alleen groepsgegevens, geen leerlinggegevens · AVG-proof</p>
 </div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="443"></div>
@@ -31,7 +33,7 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 <div class="grid">
 <div class="f"><h3>Alles op één plek</h3><p>Gemiddelde vaardigheidsscore, niveau I t/m V en referentieniveaus voor begrijpend lezen, rekenen-wiskunde, spelling en technisch lezen.</p></div>
 <div class="f"><h3>Je eigen normen</h3><p>Stel per vak en groep je eigen schoolnormen in. Groen of rood laat meteen zien waar je staat.</p></div>
-<div class="f"><h3>Groei door de jaren</h3><p>Midden- en eindmeting naast elkaar, groei per schooljaar en dezelfde leerlingen door de groepen heen (cohort).</p></div>
+<div class="f"><h3>Groei door de jaren</h3><p>Midden- en/of eindmeting, per vak, door de jaren heen, groei per schooljaar en dezelfde leerlingen door de groepen heen (cohort).</p></div>
 <div class="f"><h3>Teambespreking in één klik</h3><p>Een kant-en-klare PowerPoint: van het grote schoolbeeld naar de verschillen tussen groepen, met bespreekvragen.</p></div>
 <div class="f"><h3>Groepsanalyses</h3><p>Per groep een A4 met de cijfers en een invulblad: wat valt op, hoe verklaren we het, wat doen we in de klas.</p></div>
 <div class="f"><h3>Samen werken</h3><p>Eigen accounts voor directie, intern begeleider en leerkrachten. Elke wijziging wordt bewaard en is terug te zetten.</p></div>
