@@ -131,6 +131,13 @@ function clean_settings($s): array
         }
         $o['pg'][(string)(int)$g] = $clean;
     }
+    // eigen bespreekvragen voor de groepsanalyse: 5 vragen [vraag, hulptekst] en 4 tabelkoppen; leeg = standaardtekst
+    $txt = fn($x, int $max) => is_string($x) ? mb_substr(trim(preg_replace('/[\x00-\x1F\x7F<>]/u', '', strip_tags($x)) ?? ''), 0, $max) : '';
+    $gb = is_array($s['gb'] ?? null) ? $s['gb'] : [];
+    $gq = []; $gth = [];
+    for ($i = 0; $i < 5; $i++) { $it = is_array($gb['q'][$i] ?? null) ? array_values($gb['q'][$i]) : []; $gq[] = [$txt($it[0] ?? '', 160), $txt($it[1] ?? '', 200)]; }
+    for ($k = 0; $k < 4; $k++) $gth[] = $txt(is_array($gb['th'] ?? null) ? ($gb['th'][$k] ?? '') : '', 40);
+    if (array_filter(array_merge(...$gq)) || array_filter($gth)) $o['gb'] = ['q' => $gq, 'th' => $gth];
     return $o;
 }
 // ---------- versies van de resultaten ----------

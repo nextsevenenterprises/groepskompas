@@ -4,12 +4,12 @@ const datum=s=>s?new Date(s.replace(" ","T")).toLocaleDateString("nl-NL",{day:"n
 function aboHtml(){return`<section id="abo"><h2>Abonnement</h2><div id="abo-in"><p class="note">Abonnement laden…</p></div></section>`}
 let ABO=null;
 function aboRender(){const b=$("abo-in");if(!b||!ABO)return;const A=ABO,n=A.pupils,p=A.price||1,ex=n?n*p:null,inc=ex==null?null:ex*(1+(A.vat||21)/100);
- const plan=A.plan=="proef"?`<p><b>Eerste meting gratis</b>${A.free_until?` (tot en met ${datum(A.free_until)})`:""}. Daarna ${eur(p)} per leerling in groep 3 t/m 8 per schooljaar, excl. btw, met één factuur per schooljaar.${A.cancel_before?` Opzeggen kan kosteloos tot ${datum(A.cancel_before)}.`:""}</p>`
+ const plan=A.plan=="proef"?`<p><b>Eerste meting gratis</b>${A.free_until?` (tot en met ${datum(A.free_until)})`:""}. Daarna ${eur(p)} per leerling in groep 3 t/m 8 per schooljaar, excl. btw (${eur(p*(1+(A.vat||21)/100))} incl. btw), met één factuur per schooljaar.${A.cancel_before?` Opzeggen kan kosteloos tot ${datum(A.cancel_before)}.`:""}</p>`
   :`<p><b>Kostenvrij.</b> Je school gebruikt Groepskompas nu zonder kosten. Verandert dat, dan hoor je het ruim van tevoren en beslis je zelf of je doorgaat.</p>`;
  b.innerHTML=`${plan}
 <div class="abo-n"><label for="abo-n">Aantal leerlingen in groep 3 t/m 8</label><div class="row"><input id="abo-n" type="number" inputmode="numeric" min="1" max="2000" value="${n??""}"><button class="btn" id="abo-save">Opslaan</button><span id="abo-out" class="out" aria-live="polite"></span></div>
 <p class="note">Je betaalt alleen voor de leerlingen waarvoor je Groepskompas gebruikt; groep 1 en 2 tellen niet mee.</p></div>
-<p class="abo-som">${ex==null?"Vul het aantal leerlingen in om het jaarbedrag te zien.":`${eur(p)} × ${n} leerlingen = <b>${eur(ex)} per schooljaar</b> excl. btw (${eur(inc)} incl. ${A.vat||21}% btw)`}</p>
+<p class="abo-som">${ex==null?"Vul het aantal leerlingen in om het jaarbedrag te zien.":`${n} leerlingen × ${eur(p)} = <b>${eur(inc)} per schooljaar incl. ${A.vat||21}% btw</b> (${eur(ex)} excl. btw)`}</p>
 <h3>Facturen</h3>${A.invoices&&A.invoices.length?`<ul>${A.invoices.map(f=>`<li>${esc(f.number)} · ${esc(f.date)} · ${eur(f.amount)}</li>`).join("")}</ul>`:`<p class="note">Nog geen facturen. Zodra er een factuur is, vind je hem hier.</p>`}
 <p class="note">Wil je opzeggen of heb je een vraag over je abonnement? Mail naar <a href="mailto:${esc(BOOT.contact)}?subject=${encodeURIComponent("Abonnement Groepskompas")}">${esc(BOOT.contact)}</a>.</p>`}
 async function aboLoad(){if(!IS_ADMIN||!$("abo-in"))return;try{ABO=await api("abonnement");aboRender()}catch(e){$("abo-in").innerHTML=`<p class="note">${esc(e.message)}</p>`}}

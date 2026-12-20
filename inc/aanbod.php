@@ -14,7 +14,7 @@ const FOLLOWUP = ['nieuw' => 'Nieuw', 'nabellen' => 'Nabellen', 'gebeld' => 'Geb
 
 function aanbod_tekst(): string
 {
-    return 'Meld je school aan vóór 1 maart 2027. De middenmeting van 2027 is gratis. Daarna € 1 per leerling in groep 3 t/m 8 per schooljaar (excl. btw), gefactureerd vóór de eindmeting. Opzeggen kan kosteloos tot 1 mei 2027 met één mail.';
+    return 'Meld je school aan vóór 1 maart 2027. De middenmeting van 2027 is gratis. Daarna € 1 per leerling in groep 3 t/m 8 per schooljaar, excl. btw (€ 1,21 incl. btw), gefactureerd vóór de eindmeting. Opzeggen kan kosteloos tot 1 mei 2027 met één mail.';
 }
 
 function campaign_tables(): void

@@ -21,7 +21,7 @@ const KEY="groepskompas-keuzes-"+ME.id,clone=o=>JSON.parse(JSON.stringify(o));
 const leeg=()=>JAREN.flatMap(j=>MET.flatMap(m=>VAK.flatMap(v=>GR.map(g=>[j,m,v,g,null,null,null,null,null,null,null,null,null,null]))));
 const fresh=()=>({d:leeg(),i:clone(INST),k:{vak:VAK[1],met:"Eind",jaar:NUJ,gr:6,coh:CY+1,nj:5}});
 // normen van de server aanvullen tot de vorm die de app verwacht
-const mig=i=>{const b=clone(INST);if(!i||typeof i!="object")return b;if(i.demo===true)b.demo=true;if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;if(i.par&&typeof i.par=="object"&&!Array.isArray(i.par))b.par=i.par;if(i.pg&&typeof i.pg=="object"&&!Array.isArray(i.pg))b.pg=i.pg;if(i.kleur&&/^#[0-9a-f]{6}$/i.test(i.kleur.d||"")&&/^#[0-9a-f]{6}$/i.test(i.kleur.o||""))b.kleur={d:i.kleur.d,o:i.kleur.o};b.nn=Array.isArray(i.nn)?i.nn:b.nn;for(const q in b.vs)if(Array.isArray(i.vs?.[q]))b.vs[q]=Array.from({length:7},(_,n)=>i.vs[q][n]??null);for(const v in b.sig)for(const g of[6,7,8])if(Array.isArray(i.sig?.[v]?.[g]))b.sig[v][g]=i.sig[v][g];return b};
+const mig=i=>{const b=clone(INST);if(!i||typeof i!="object")return b;if(i.demo===true)b.demo=true;if(i.gb&&typeof i.gb=="object"&&Array.isArray(i.gb.q))b.gb={q:i.gb.q,th:Array.isArray(i.gb.th)?i.gb.th:[]};if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;if(i.par&&typeof i.par=="object"&&!Array.isArray(i.par))b.par=i.par;if(i.pg&&typeof i.pg=="object"&&!Array.isArray(i.pg))b.pg=i.pg;if(i.kleur&&/^#[0-9a-f]{6}$/i.test(i.kleur.d||"")&&/^#[0-9a-f]{6}$/i.test(i.kleur.o||""))b.kleur={d:i.kleur.d,o:i.kleur.o};b.nn=Array.isArray(i.nn)?i.nn:b.nn;for(const q in b.vs)if(Array.isArray(i.vs?.[q]))b.vs[q]=Array.from({length:7},(_,n)=>i.vs[q][n]??null);for(const v in b.sig)for(const g of[6,7,8])if(Array.isArray(i.sig?.[v]?.[g]))b.sig[v][g]=i.sig[v][g];return b};
 let WHO={},VERS=null,S=fresh(),LOADED=false,GATE=null,SCHOOL={},TEAM=null,LOG=null,pending=false,syncT=null,last={rows:{},i:""};
 try{const k=JSON.parse(localStorage.getItem(KEY));if(k&&typeof k=="object")Object.assign(S.k,k)}catch{}
 if(!JAREN.includes(S.k.jaar))S.k.jaar=NUJ;if(!COH.includes(S.k.coh))S.k.coh=CY+1;
@@ -82,7 +82,7 @@ school(){const{vak:v,jaar:j}=S.k,W=venster(j),bd=!!S.k.mb,nS=m=>nVS(v,m),ms=bd?M
  const K=V.map(x=>({m:x.m,...tel(x.m)})).filter(x=>x.t),lead2=!K.length?"":bd?"Norm voor de vaardigheidsscore: "+K.map(x=>`${gem(x.m)} ${x.ok} van de ${x.t} groepen gehaald${x.no.length?` (niet in groep ${lijst(x.no)})`:""}`).join(", ")+".":`${K[0].ok} van de ${K[0].t} groepen halen de norm voor de vaardigheidsscore${K[0].no.length?`; onder de norm: groep ${lijst(K[0].no)}`:""}.`;
  const d=dif(E.a.vs,E.p),kk=kN(v,0,E.a,"schoolnorm").map(k=>bd?[k[0]+", eind",...k.slice(1)]:k);
  return{lead1,lead2,title:"Schoolanalyse",sub:`${v}, ${mt} ${j}`,lead:[lead1,lead2].filter(Boolean).join(" "),
- kpi:bd?kpis(...T.map(x=>["Gem. score "+gem(x.m),f1(x.a.vs),(x.nv?`norm ${f1(x.nv).replace(",0","")}, `:"")+(isN(dif(x.a.vs,x.p))?`vorig jaar ${sg(dif(x.a.vs,x.p))}`:"gewogen"),tVS(x.a.vs,x.nv)]),kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,"Eind",v,[3,4,5,6,7])||"getoetst bij eind"]):kpis(["Gem. vaardigheidsscore",f1(E.a.vs),E.nv?"norm "+f1(E.nv).replace(",0",""):"gewogen per leerling",tVS(E.a.vs,E.nv)],["Verschil met vorig jaar",sg(d),"zelfde meting",tD(d)],kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,ms[0],v,[3,4,5,6,7])||"getoetst"]),
+ kpi:bd?kpis(...T.map(x=>["Gem. score "+gem(x.m),f1(x.a.vs),(x.nv?`norm ${f1(x.nv).replace(",0","")}, `:"")+(isN(dif(x.a.vs,x.p))?`vorig jaar ${sg(dif(x.a.vs,x.p))}`:"gewogen"),tVS(x.a.vs,x.nv)]),kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,"Eind",v,[3,4,5,6,7])||"in de analyse bij eind"]):kpis(["Gem. vaardigheidsscore",f1(E.a.vs),E.nv?"norm "+f1(E.nv).replace(",0",""):"gewogen per leerling",tVS(E.a.vs,E.nv)],["Verschil met vorig jaar",sg(d),"zelfde meting",tD(d)],kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,ms[0],v,[3,4,5,6,7])||"in de analyse"]),
  parts:[{h:`Schoolgemiddelde door de jaren, ${mt}`,chart:bd?{k:"paar",x:W,p:paren(J,W),nv:ms.map(m=>nS(m))}:enkel("Gem. vaardigheidsscore (gewogen)",ms[0],J,nVS(v,ms[0])),h1:bd?54:56,
   chart2:{h:"Verdeling over de niveaus per schooljaar, alle leerlingen",k:"stack",l:J.map(x=>bd?x.y.slice(2,5)+x.y.slice(7)+nm(x.m):x.y),n:NLG,c:NC,v:J.map(x=>x.a.niv),mk:mks(Q1),per:ms.length},h2:14+J.length*(bd?3.9:7.4),f:bd?27:20,
   head:["Schooljaar","Aantal lln","Gem. VS (gewogen)",...NIV,...hA(Q1),"Verschil vorig jaar","Ongewogen gem.","Norm VS"],rows:J.map((x,i)=>{const e=dif(x.a.vs,x.p);return{c:[c(x.y+nm(x.m)),c(x.a.n||"–"),c(f1(x.a.vs),tVS(x.a.vs,x.nv)),...x.a.niv.map(y=>c(pc(y))),...cA(Q1,i),c(x.eerst?"":sg(e),tD(e)),c(f1(x.a.raw)),c(x.nv?f1(x.nv).replace(",0",""):"–")]}}),note:"Gewogen gemiddelde: elke leerling telt even zwaar, ongeacht de groepsgrootte. "+G8+(bd?" Groei = eindmeting min middenmeting in hetzelfde schooljaar. Verschil vorig jaar = dezelfde meting een jaar eerder.":"")},
@@ -96,7 +96,7 @@ groep(){const{vak:v,gr:g}=S.k,bd=!!S.k.gb&&g<8,ms=g==8?["Midden"]:bd?MET:[S.k.me
  kpi:bd?kpis(...T.map(x=>["Gem. score "+gem(x.m),f1(x.a.vs),SJ()+nt(x),tVS(x.a.vs,x.nv)]),kk,ts):kpis(["Gem. vaardigheidsscore",f1(L.a.vs),SJ()+nt(L),tVS(L.a.vs,L.nv)],["Verschil met vorig jaar",sg(d),"andere leerlingen",tD(d)],kk,ts),
  parts:[{h:`Gemiddelde vaardigheidsscore van groep ${g}`,chart:bd?{k:"paar",x:W,p:paren(R,W),nv:ms.map(m=>nVS(v,m,g))}:enkel("Groep "+g,ms[0],R,L.nv),h1:88,f:bd?27:20,
  head:["Schooljaar","Aantal lln","Gem. VS",...NIV,...hA(Q),"Verschil vorig jaar","Gem. school","T.o.v. school","Norm VS"],rows:R.map((x,i)=>{const e=dif(x.a.vs,x.p);return{c:[c(x.j+nm(x.m)),c(x.a.n||"–"),c(f1(x.a.vs),tVS(x.a.vs,x.nv)),...x.a.niv.map(y=>c(pc(y))),...cA(Q,i),c(x.eerst?"":sg(e),tD(e)),c(f1(x.s)),c(sg(dif(x.a.vs,x.s)),tD(dif(x.a.vs,x.s))),c(x.nv??"–")]}}),note:(bd?"Groei = eindmeting min middenmeting in hetzelfde schooljaar, dus bij dezelfde leerlingen. Verschil vorig jaar = dezelfde meting een jaar eerder. ":"")+"De vaardigheidsscore loopt op met de leerjaren. Vergelijk een groep dus vooral met de norm en met eerdere jaren."}]}},
-cohort(){const{vak:v,coh}=S.k,R=GR.flatMap(g=>(g==8?["Midden"]:MET).map(m=>{const e=coh-8+g,j=(e-1)+"-"+e;return{g,m,j,a:agg({j,m,v,g}),nv:nVS(v,m,g)}})).filter(x=>!PRINTMODE||x.j>=(printJaren(SJ())[0]||"")),Q=nc(v,R),F=R.filter(x=>isN(x.a.vs)),L=F.at(-1),A=F[0],t=F.filter(x=>x.nv),ok=t.filter(x=>tVS(x.a.vs,x.nv)=="ok").length;
+cohort(){const{vak:v,coh}=S.k,R=GR.flatMap(g=>(g==8?["Midden"]:MET).map(m=>{const e=coh-8+g,j=(e-1)+"-"+e;return{g,m,j,a:agg({j,m,v,g}),nv:nVS(v,m,g)}})),Q=nc(v,R),F=R.filter(x=>isN(x.a.vs)),L=F.at(-1),A=F[0],t=F.filter(x=>x.nv),ok=t.filter(x=>tVS(x.a.vs,x.nv)=="ok").length;
  return{title:`Cohort ${coh}`,sub:`${v}, uitstroom groep 8 in ${coh}`,lead:!L?"Voor dit cohort zijn nog geen resultaten ingevuld.":(F.length>1?`Van groep ${A.g} (${gem(A.m)}) tot groep ${L.g} (${gem(L.m)}) groeide dit cohort ${f1(L.a.vs-A.a.vs)} punten. `:"")+(t.length?`Bij ${ok} van de ${t.length} metingen haalden de leerlingen de norm voor de vaardigheidsscore.`:""),
  kpi:kpis(["Laatste vaardigheidsscore",f1(L?.a.vs),L?`groep ${L.g}, ${gem(L.m)}${L.nv?", norm "+L.nv:""}`:"",L?tVS(L.a.vs,L.nv):""],["Totale groei",F.length>1?sg(L.a.vs-A.a.vs):"–","sinds de eerste meting"],kN(v,L?.g||8,L?.a,"norm"),["Metingen",F.length+" van 11","ingevuld"]),
  parts:[{h:"Groei van groep 3 tot en met groep 8",chart:{k:"line",x:R.map(x=>`Gr ${x.g} ${x.g==8?"B":x.m[0]}`),s:[{n:"Cohort "+coh,c:C.d,v:R.map(x=>x.a.vs),lab:1},{n:"Norm",c:C.o,v:R.map(x=>x.nv),dash:1}]},h1:84,
@@ -110,7 +110,7 @@ ref(){const{vak:v,met:m,jaar:j}=S.k,sub=`${v}, ${gem(m)}meting ${j}`;
  kpi:R.map(x=>[`Groep ${x.g}: ${hoog}`,pc(x.r.p2),D2(x.g)?`${dn(x.g)} ${pc(D2(x.g))}`:"geen waarde ingesteld",t2(x.r.p2,x.g)]),
  parts:[{h:`Kerncijfers per groep, ${j}`,chart:{k:"stack",l:R.map(x=>gn(x.g)),n:[hoog,"1F","Nog niet 1F"],c:[C.d,C.l,C.o],v:R.map(x=>[x.r.p2,x.r.n?x.r.b/x.r.n:null,x.r.pa]),mk:[],rk:R.map(x=>[D2(x.g),D1(x.g)].filter(Boolean)),rn:`Doel ${hoog} (links) en 1F of hoger (rechts)`},h1:42,
  head:["Groep","Aantal lln","Nog niet 1F","1F",hoog,"% nog niet 1F","% 1F of hoger","% "+hoog,"Doel 1F","Doel "+hoog,"1F t.o.v. doel",hoog+" t.o.v. doel"],rows:R.map(({g,r})=>({c:[c(gn(g)),c(r.n||"–"),c(r.n?r.a:"–"),c(r.n?r.b:"–"),c(r.n?r.c:"–"),c(pc(r.pa)),c(pc(r.p1),t1(r.p1,g)),c(pc(r.p2),t2(r.p2,g)),c(pc(D1(g))),c(pc(D2(g))),D(r.p1,D1(g)),D(r.p2,D2(g))]})),note:"Doel = het eigen doel van de school voor die groep. Landelijke ambitie eind groep 8: 85% 1F of hoger en 65% 1S/2F. Verschil in procentpunten (pp). Bewust geen schooltotaal."},
- {h:"Percentage 1F, 2F en 1S door de jaren",chart:{k:"bars",x:W,s:g3.map((g,i)=>({n:gn(g),c:[C.d,C.o,C.l][i],v:H.map(r=>r[i].p1),ref:D1(g)})),rn:"Eigen doel per groep",sig:LA[0],sn:"Landelijke ambitie eind groep 8: 85%"},h1:46,chart2:{h:`Percentage ${hoog} door de jaren`,k:"bars",x:W,s:g3.map((g,i)=>({n:gn(g),c:[C.d,C.o,C.l][i],v:H.map(r=>r[i].p2),ref:D2(g)})),rn:"Eigen doel per groep",sig:LA[1],sn:"Landelijke ambitie eind groep 8: 65%"},h2:46,
+ {h:"Percentage 1F of hoger door de jaren",chart:{k:"bars",x:W,s:g3.map((g,i)=>({n:gn(g),c:[C.d,C.o,C.l][i],v:H.map(r=>r[i].p1),ref:D1(g)})),rn:"Eigen doel per groep",sig:LA[0],sn:"Landelijke ambitie eind groep 8: 85%"},h1:46,chart2:{h:`Percentage ${hoog} door de jaren`,k:"bars",x:W,s:g3.map((g,i)=>({n:gn(g),c:[C.d,C.o,C.l][i],v:H.map(r=>r[i].p2),ref:D2(g)})),rn:"Eigen doel per groep",sig:LA[1],sn:"Landelijke ambitie eind groep 8: 65%"},h2:46,
  head:["Schooljaar",...g3.flatMap(g=>[`Groep ${g}: 1F of hoger${D1(g)?` (doel\u00a0${pc(D1(g))})`:""}`,`Groep ${g}: ${hoog}${D2(g)?` (doel\u00a0${pc(D2(g))})`:""}`])],rows:H.map((r,i)=>({c:[c(W[i]),...r.flatMap((q,k)=>[c(pc(q.p1),t1(q.p1,g3[k])),c(pc(q.p2),t2(q.p2,g3[k]))])]})),note:""}]}}
 };
 // ---------- tekenlaag: zelfde tekening naar SVG of PDF ----------
@@ -228,13 +228,13 @@ function start(){const{met:m,jaar:j}=S.k;let ok=0,n=0;const GS=GR,rows=VAK.map(v
  return`<div class="head"><div><h1>${n?`${ok} van de ${n} groepsresultaten halen de norm`:"Nog geen resultaten om te toetsen"}</h1><p class="lead">${esc(S.i.school)}, ${gem(m)}meting ${j}. Gemiddelde vaardigheidsscore per vak en groep. Klik op een vakje voor de groep door de jaren.${n?"":CAN_EDIT?" Vul eerst resultaten in bij Invoer, of laad daar voorbeeldgegevens om de app te verkennen.":" Er zijn voor dit schooljaar nog geen resultaten ingevuld."}</p></div><div class="acts"><button class="btn p" data-x="alles">Download volledig rapport (PDF)</button><button class="btn p" data-ppt="1">Teambespreking (PowerPoint)</button><button class="btn p" data-ga="all">Groepsanalyses (PDF)</button><button class="btn" data-v="alles">Voorbeeld</button></div></div>${pick(["met","jaar"])}<div class="scroll"><table class="mx"><thead><tr><th>Vak</th>${GS.map(g=>`<th>Gr ${g}${g==8?" (B8)":""}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div><p class="note">Groep 8 toont de begintoets (B8) en telt niet mee in het aantal bovenaan. Het rapport en de PowerPoint gaan over ${esc(S.k.vak)}, ${gem(m)}meting ${j}. Kies op een analysetabblad een ander vak, een andere groep of een ander cohort.</p><div class="go">${L.map(x=>`<a href="#${HASH[x[0]]||x[0]}"><b>${x[1]}</b>${x[2]}</a>`).join("")}</div>`}
 const uitleg=z=>`Groen als het percentage leerlingen op niveau ${lN(z)} ${z.r=="min"?"gelijk is aan de norm of hoger":"gelijk is aan de norm of lager"}.`;
 const lln=n=>n+(n==1?" leerling":" leerlingen"),verschil=(wat,s,n)=>`Bij ${wat} ${lln(Math.abs(s-n))} te ${s>n?"veel":"weinig"} (${s} ingevuld, ${n} getoetst)`;
-const xv=(wat,s,r)=>`Bij ${wat} ${lln(Math.abs(s-r[4]))} te ${s>r[4]?"veel":"weinig"} (${s} ingevuld, ${xNoem(r)})`;
-const ctrl=r=>{const s=r.slice(5,10).reduce((a,b)=>a+(b||0),0),q=r.slice(11,14),t=q.reduce((a,b)=>a+(b||0),0);if(!isN(r[4]))return s||q.some(isN)||isN(r[10])||xOf(r)?["no","Klopt niet","Vul het aantal getoetste leerlingen in."]:["",""];return s!==r[4]?["no","Klopt niet",xv("de niveaus",s,r)+". Pas het aantal leerlingen of de niveaus aan."]:q.some(isN)&&t!==r[4]?["no","Klopt niet",xv("de referentieniveaus",t,r)+". Pas de referentieniveaus aan."]:["ok","Klopt"]};
+const xv=(wat,s,r)=>`Bij ${wat} ${lln(Math.abs(s-r[4]))} te ${s>r[4]?"veel":"weinig"}: ${s} ingevuld, ${xNoem(r)}`;
+const ctrl=r=>{const s=r.slice(5,10).reduce((a,b)=>a+(b||0),0),q=r.slice(11,14),t=q.reduce((a,b)=>a+(b||0),0);if(!isN(r[4]))return s||q.some(isN)||isN(r[10])||xOf(r)?["no","Klopt niet","Vul het aantal leerlingen in de groep in."]:["",""];return s!==r[4]?["no","Klopt niet",xv("de niveaus",s,r)+". Pas het aantal leerlingen of de niveaus aan."]:q.some(isN)&&t!==r[4]?["no","Klopt niet",xv("de referentieniveaus",t,r)+". Pas de referentieniveaus aan."]:["ok","Klopt"]};
 const inp=(id,v,l,o="")=>`<input id="${id}" inputmode="decimal" aria-label="${esc(l)}" value="${v==null?"":String(v).replace(".",",")}" ${o}>`;
 const HI=["Aantal lln",...NIV,"Gem. VS","Nog niet 1F","1F","2F / 1S"];
 function invoer(){const{vak,met,jaar}=S.k;return`<div class="head"><div><h1>Resultaten invoeren</h1><p class="lead">Vul per groep de aantallen en de gemiddelde vaardigheidsscore uit ${lvsN()} in. Alles wordt automatisch opgeslagen. Vul alleen groepsgegevens in, nooit namen of andere gegevens van leerlingen.</p></div><div class="acts"><button class="btn p" data-vs="1">Opslaan</button><button class="btn" id="reset">Voorbeeldgegevens laden</button><button class="btn danger" id="wipe">Alle resultaten wissen</button></div></div>${pick(["jaar","met","vak"])}${wieLaatst()}${parHint()}<div class="scroll"><table><thead><tr><th>Groep</th>${HX.map(h=>`<th>${h}</th>`).join("")}<th>Controle</th></tr></thead><tbody>${S.d.map((r,i)=>r[0]==jaar&&r[1]==met&&r[2]==vak&&!(r[3]==8&&met=="Eind")?npar(jaar,r[3])>1?parRows(r,i):`<tr><td><b>${r[3]==8?"Groep 8<br>begintoets (B8)":"Groep "+r[3]}</b></td>${xCells("d",i,r,`Groep ${r[3]}`)}${HI.map((h,q)=>q?`<td>${inp(`i-${i}-${q+4}`,r[q+4],`Groep ${r[3]}, ${h}`,q>6&&(r[3]<REFV||vak==DMT)?"disabled":`data-i="${i}" data-q="${q+4}"`)}</td>`:"").join("")}<td><span class="tag ${ctrl(r)[0]}" id="c-${i}">${ctrl(r)[1]}</span></td></tr><tr class="fout" id="f-${i}"${ctrl(r)[2]?"":" hidden"}><td colspan="${HI.length+3}">${ctrl(r)[2]||""}</td></tr>`:"").join("")}</tbody></table></div>${xUitleg}<p class="note">Niveau I is het hoogst, niveau V het laagst. Referentieniveaus gelden vanaf groep 6 en niet voor technisch lezen. Groep 8 maakt alleen de begintoets (B8): vul die in bij de middenmeting.</p>${versies()}`}
 function inst(){const p=x=>x?Math.round(x*100):null;return`<div class="head"><div><h1>Normen en instellingen</h1><p class="lead">Een nieuwe school begint met voorbeeldnormen. Pas ze aan naar de eigen schoolnormen; een leeg vak wordt niet getoetst. Wijzigingen gelden voor iedereen van de school.</p></div><div class="acts"><button class="btn" id="reseti">Voorbeeldnormen terugzetten</button></div></div>
-${IS_ADMIN?aboHtml():""}${parBox()}${toetsen()}${huisstijl()}<section id="nn"><h2>Niveaunormen</h2><p>Kies zelf welke niveaus de school normeert. Je kunt tot vier normen naast elkaar gebruiken; elke norm krijgt een eigen kolom in de tabellen en het PDF-rapport.</p>
+${IS_ADMIN?aboHtml():""}${parBox()}${toetsen()}${huisstijl()}${bespreking()}<section id="nn"><h2>Niveaunormen</h2><p>Kies zelf welke niveaus de school normeert. Je kunt tot vier normen naast elkaar gebruiken; elke norm krijgt een eigen kolom in de tabellen en het PDF-rapport.</p>
 ${S.i.nn.map((z,k)=>{const leeg=VAK.every(v=>z.p[v].every(x=>x==null));return`<div class="norm"><div class="nh"><label>Van niveau<select id="na-${k}" data-nk="${k}" data-f="a">${[1,2,3,4,5].map(n=>`<option${n==z.a?" selected":""}>${n}</option>`).join("")}</select></label><label>tot en met niveau<select id="nb-${k}" data-nk="${k}" data-f="b">${[1,2,3,4,5].filter(n=>n>=z.a).map(n=>`<option${n==z.b?" selected":""}>${n}</option>`).join("")}</select></label><label>Norm is<select id="nr-${k}" data-nk="${k}" data-f="r"><option value="min"${z.r=="min"?" selected":""}>minimaal</option><option value="max"${z.r=="max"?" selected":""}>maximaal</option></select></label><label>Alles invullen met (%)<input id="nf-${k}" data-fill="${k}" inputmode="numeric" placeholder="bijv. 40"></label><button class="btn" data-del="${k}">Verwijderen</button></div>
 <p id="nt-${k}"${leeg?' style="color:var(--no);font-weight:600"':' class="note"'}>${leeg?"Vul nog een percentage in; tot die tijd wordt deze norm niet getoetst.":uitleg(z)}</p>
 <div class="scroll"><table><thead><tr><th>Norm in %</th>${GR.map(g=>`<th>Groep ${g}</th>`).join("")}<th>School</th></tr></thead><tbody>${VAK.map((v,a)=>`<tr><td>${v}</td>${z.p[v].map((x,q)=>`<td>${inp(`p-${k}-${a}-${q}`,p(x),`Niveau ${lN(z)}, ${v}, ${GR[q]?"groep "+GR[q]:"school"}`,`data-pk="${k}" data-p="${esc(v)}" data-q="${q}"`)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`}).join("")||`<p class="note">Er zijn geen niveaunormen. De tabellen tonen alleen de verdeling over de niveaus.</p>`}
@@ -257,7 +257,7 @@ $("m").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)ret
  if(b.dataset.del){S.i.nn.splice(+b.dataset.del,1);redo("nn")}
  if(b.dataset.add){const[a,q]=b.dataset.add=="0"?[2,3]:[...b.dataset.add].map(Number);S.i.nn.push({a,b:q,r:a>=4?"max":"min",p:Object.fromEntries(VAK.map(v=>[v,Array(7).fill(null)]))});redo((b.dataset.add=="0"?"na-":"nf-")+(S.i.nn.length-1))}
  if(b.id=="reset"||b.id=="reseti"||b.id=="wipe"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=b.id=="reset"?"Dit overschrijft alle resultaten. Klik nogmaals":"Zeker weten? Klik nogmaals";return}
-  const doIt=()=>{if(b.id=="reseti"){S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur,lvs:S.i.lvs};if(lvs()!="cito")S.i.vs=vsLeeg()}else{S.d=leeg();S.x={};(S.p||[]).forEach(r=>{for(let q=4;q<14;q++)r[q]=null});if(b.id=="wipe")delete S.i.demo;if(b.id=="reset"){const sh=CY-2026,ix=Object.fromEntries(S.d.map((r,i)=>[rkey(r),i]));for(const d of DEMO){const y=+d[0].slice(0,4)+sh,k=[`${y}-${y+1}`,...d.slice(1,4)].join("|");if(k in ix)S.d[ix[k]]=[...S.d[ix[k]].slice(0,4),...d.slice(4)]}S.k.jaar=`${CY-1}-${CY}`}}save();show()};if(b.id=="reseti")doIt();else{clearTimeout(syncT);push().then(()=>api("version_save",{note:b.id=="wipe"?"stand vóór alle resultaten wissen":"stand vóór voorbeeldgegevens laden"})).catch(()=>{}).finally(()=>{VERS=null;doIt()})}}
+  const doIt=()=>{if(b.id=="reseti"){S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur,lvs:S.i.lvs,par:S.i.par,pg:S.i.pg,gb:S.i.gb};if(lvs()!="cito")S.i.vs=vsLeeg()}else{S.d=leeg();S.x={};(S.p||[]).forEach(r=>{for(let q=4;q<14;q++)r[q]=null});if(b.id=="wipe")delete S.i.demo;if(b.id=="reset"){const sh=CY-2026,ix=Object.fromEntries(S.d.map((r,i)=>[rkey(r),i]));for(const d of DEMO){const y=+d[0].slice(0,4)+sh,k=[`${y}-${y+1}`,...d.slice(1,4)].join("|");if(k in ix)S.d[ix[k]]=[...S.d[ix[k]].slice(0,4),...d.slice(4)]}S.k.jaar=`${CY-1}-${CY}`}}save();show()};if(b.id=="reseti")doIt();else{clearTimeout(syncT);push().then(()=>api("version_save",{note:b.id=="wipe"?"stand vóór alle resultaten wissen":"stand vóór voorbeeldgegevens laden"})).catch(()=>{}).finally(()=>{VERS=null;doIt()})}}
  if(b.dataset.act)act(b,b.dataset.act)});
 $("dclose").onclick=()=>$("dlg").close();$("dsave").onclick=()=>exp(cur);
 addEventListener("hashchange",()=>{tab=h2t(location.hash.slice(1));show();scrollTo(0,0)});
@@ -381,7 +381,7 @@ async function makePptx(PO={}){
  {const tl=Gs.filter(x=>x.g<8&&tVS(x.a.vs,x.nv)),okn=tl.filter(x=>tVS(x.a.vs,x.nv)=="ok").length,d=dif(A.vs,P?.vs),x1=z0?xN(z0,A):null,n1=z0?nN(z0,v,0):null;
   const s=slide("De school in één oogopslag",`${v}, ${mt} ${j} · groep 3 t/m 7 (groep 8 maakt alleen de B8)`);
   tile(s,.5,1.7,3,"Gem. vaardigheidsscore",f1(A.vs),nv?`norm ${f1(nv).replace(",0","")}`:"gewogen per leerling",tVS(A.vs,nv));
-  tile(s,3.6,1.7,3,z0?`Niveau ${lR(z0)}`:"Aantal leerlingen",z0?pc(x1):String(A.n||"–"),z0?(n1==null?"geen norm":`norm ${MN(z0)} ${pc(n1)}`):"getoetst",z0?tN(x1,z0,n1):"");
+  tile(s,3.6,1.7,3,z0?`Niveau ${lR(z0)}`:"Aantal leerlingen",z0?pc(x1):String(A.n||"–"),z0?(n1==null?"geen norm":`norm ${MN(z0)} ${pc(n1)}`):"in de analyse",z0?tN(x1,z0,n1):"");
   tile(s,6.7,1.7,3,"Verschil met vorig jaar",sg(d),vj?`${vj}: ${f1(P?.vs)}`:"geen vorig jaar",tD(d)=="up"?"ok":tD(d)=="dn"?"no":"");
   tile(s,9.8,1.7,3,"Groepen op norm",tl.length?`${okn} van ${tl.length}`:"–","vaardigheidsscore",tl.length?okn==tl.length?"ok":okn<tl.length/2?"no":"":"");
   const no=tl.filter(x=>tVS(x.a.vs,x.nv)=="no").map(x=>x.g);
@@ -495,11 +495,7 @@ function gaText(F){const{g,v,cur,cm,nc,b8}=F,lab=b8?"groep 8 (B8)":"groep "+g,me
  if(F.coh&&isN(F.coh.vs)&&isN(F.mid.vs))K.push(["Zelfde leerlingen",`eind gr ${g-1}: ${f1(F.coh.vs)}, nu ${b8?"B8":"midden"}: ${f1(F.mid.vs)} (${sg(F.mid.vs-F.coh.vs)})`]);
  if(F.prev&&isN(F.prev.vs)&&isN(cur.vs))K.push([`Groep ${g} vorig jaar`,`${f1(F.prev.vs)} (andere leerlingen, ${sg(cur.vs-F.prev.vs)})`]);
  if(F.ref&&F.ref.r.n){const{r,D1,D2,hoog}=F.ref;K.push(["Referentieniveaus",`1F+ ${pc(r.p1)}${D1?` (doel ${pc(D1)})`:""} · ${hoog} ${pc(r.p2)}${D2?` (doel ${pc(D2)})`:""}`])}
- const Q=[["Wat valt op?","Wat herken je in de cijfers, en wat verrast je?"],
-  ["Hoe verklaren we dit?","Denk aan aanbod, leertijd, instructie en de groep zelf."],
-  ["Welke leerlingen vragen nu aandacht?","Op niveau IV en V, en op niveau I. Alleen op papier, niet in de app."],
-  [b8?"Wat doen we vanaf nu tot de doorstroomtoets anders in de klas?":`Wat doen we vanaf nu tot de ${cm=="Eind"?"volgende middenmeting":"eindmeting"} anders in de klas?`,"Instructie, groepering, weekrooster."],
-  ["Hoe en wanneer zien we of het werkt?",b8?"Bij de doorstroomtoets, eventueel met een tussenmeting.":`Bij de ${cm=="Eind"?"volgende middenmeting":"eindmeting"}, eventueel met een tussenmeting.`]];
+ const Q=gbQuestions(b8,cm);
  return{K,Q,lab,meet}}
 function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
  for(const gr of groups){const F=gaFacts(gr);if(!F.cur.n&&!isN(F.cur.vs))continue;const T=gaText(F);
@@ -516,8 +512,9 @@ function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
   y+=kh+7;
   // vragen met ruimte voor de antwoorden
   const ruimte=3;
-  T.Q.forEach(([q,h],i)=>{g.text(`${i+1}. ${q}`,X,y,3.6,C.d,1);if(h)g.text(h,X+g.w(`${i+1}. ${q}`,3.6,1)+3,y,2.8,g.mut);y+=2.2;
-   if(i==2){y+=1.6;const tw=[40,18,62,62],th=["Leerling","Niveau","Wat zien we?","Wat heeft de leerling nodig?"];let x=X;
+  T.Q.forEach(([q,h],i)=>{const qt=`${i+1}. ${q}`,qs=fit(g,qt,W,3.6,1),qw=g.w(qt,qs,1);g.text(qt,X,y,qs,C.d,1);
+   if(h){if(qw+3+g.w(h,2.8)<=W)g.text(h,X+qw+3,y,2.8,g.mut);else{y+=3.8;g.text(h,X,y,fit(g,h,W,2.8),g.mut)}}y+=2.2;
+   if(i==2){y+=1.6;const tw=[40,18,62,62],th=GB_TH.map((_,k)=>gbTh(k));let x=X;
     th.forEach((h,k)=>{g.rect(x,y,tw[k]-.6,5.6,C.t,.6);g.text(h,x+2,y+3.9,2.9,"#ffffff",1);x+=tw[k]});y+=6.2;
     for(let r=0;r<4;r++){x=X;tw.forEach(w=>{g.path([[x,y],[x+w-.6,y],[x+w-.6,y+6.4],[x,y+6.4],[x,y]],"#cfdede",.25);x+=w});y+=7}y+=7.5;return}
    for(let r=0;r<ruimte;r++){y+=6.6;g.path([[X,y],[X+W,y]],"#cfdede",.2)}y+=6.2});
@@ -623,6 +620,8 @@ $("m").addEventListener("change",e=>{const t=e.target;if(t.name!="lvs")return;co
  if(nu=="cito"){delete S.i.lvs;if(vsNul(S.i.vs))S.i.vs=clone(INST.vs)}else{S.i.lvs=nu;if(vsStd(S.i.vs))S.i.vs=vsLeeg()}
  save();show()});
 
+// expliciete menulabels die afwijken van de sectiekop op de pagina (menu en kop blijven zo ontkoppeld)
+const NAVLABEL=(t,h)=>t=="ref"&&/^Percentage 1F/.test(h)?"Percentage 1F, 2F en 1S door de jaren":h;
 // ---------- navigatie: zes hoofdtabbladen, elk met een uitklapmenu naar de onderdelen ----------
 // Interne weergaven blijven bestaan (groep, cohort, dwars, team, account) met hun eigen #adres.
 const GROEPEN=["groep","cohort","dwars"],INSTEL=["instellingen","team","account"];
@@ -638,9 +637,9 @@ function navItems(t){
  if(t=="start")return[["Downloads: rapport, PowerPoint, groepsanalyses","start",".head .acts"],["Overzicht per vak en groep","start","table.mx"],["Naar de analyses","start",".go"]];
  if(t=="groepen")return GROEPEN.filter(k=>TABS.some(x=>x[0]==k)).map(k=>[SUBNAAM[k]+(k=="cohort"?": dezelfde leerlingen":k=="dwars"?"":": één groep door de jaren"),k,""]);
  if(t=="school"||t=="ref"){let m;try{m=M[t]()}catch(e){return[]}const L=[];if(m.kpi&&m.kpi.length)L.push(["Kerncijfers",t,".kpi"]);let n=0;
-  for(const p of m.parts){const i=n++;if(p.chart2)n++;if(t=="ref"&&p.h.startsWith("Kerncijfers"))continue;L.push([p.h,t,"h2:"+i])}return L.slice(0,5)}
+  for(const p of m.parts){const i=n++;if(p.chart2)n++;if(t=="ref"&&p.h.startsWith("Kerncijfers"))continue;L.push([NAVLABEL(t,p.h),t,"h2:"+i])}return L.slice(0,5)}
  if(t=="instel"){const L=[],I=TABS.some(x=>x[0]=="instellingen");
-  if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"],["Normen en doelen","instellingen","~Niveaunormen"])}
+  if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"],...(CAN_EDIT?[["Groepsbespreking","instellingen","#gbv"]]:[]),["Normen en doelen","instellingen","~Niveaunormen"])}
   if(TABS.some(x=>x[0]=="team"))L.push(["Team","team",""]);L.push(["Account en privacy","account",""]);return L}
  return[]}
 const navHas=k=>{const n=navItems(k).length;return n>=(k=="ref"?2:3)};
@@ -761,12 +760,12 @@ const datum=s=>s?new Date(s.replace(" ","T")).toLocaleDateString("nl-NL",{day:"n
 function aboHtml(){return`<section id="abo"><h2>Abonnement</h2><div id="abo-in"><p class="note">Abonnement laden…</p></div></section>`}
 let ABO=null;
 function aboRender(){const b=$("abo-in");if(!b||!ABO)return;const A=ABO,n=A.pupils,p=A.price||1,ex=n?n*p:null,inc=ex==null?null:ex*(1+(A.vat||21)/100);
- const plan=A.plan=="proef"?`<p><b>Eerste meting gratis</b>${A.free_until?` (tot en met ${datum(A.free_until)})`:""}. Daarna ${eur(p)} per leerling in groep 3 t/m 8 per schooljaar, excl. btw, met één factuur per schooljaar.${A.cancel_before?` Opzeggen kan kosteloos tot ${datum(A.cancel_before)}.`:""}</p>`
+ const plan=A.plan=="proef"?`<p><b>Eerste meting gratis</b>${A.free_until?` (tot en met ${datum(A.free_until)})`:""}. Daarna ${eur(p)} per leerling in groep 3 t/m 8 per schooljaar, excl. btw (${eur(p*(1+(A.vat||21)/100))} incl. btw), met één factuur per schooljaar.${A.cancel_before?` Opzeggen kan kosteloos tot ${datum(A.cancel_before)}.`:""}</p>`
   :`<p><b>Kostenvrij.</b> Je school gebruikt Groepskompas nu zonder kosten. Verandert dat, dan hoor je het ruim van tevoren en beslis je zelf of je doorgaat.</p>`;
  b.innerHTML=`${plan}
 <div class="abo-n"><label for="abo-n">Aantal leerlingen in groep 3 t/m 8</label><div class="row"><input id="abo-n" type="number" inputmode="numeric" min="1" max="2000" value="${n??""}"><button class="btn" id="abo-save">Opslaan</button><span id="abo-out" class="out" aria-live="polite"></span></div>
 <p class="note">Je betaalt alleen voor de leerlingen waarvoor je Groepskompas gebruikt; groep 1 en 2 tellen niet mee.</p></div>
-<p class="abo-som">${ex==null?"Vul het aantal leerlingen in om het jaarbedrag te zien.":`${eur(p)} × ${n} leerlingen = <b>${eur(ex)} per schooljaar</b> excl. btw (${eur(inc)} incl. ${A.vat||21}% btw)`}</p>
+<p class="abo-som">${ex==null?"Vul het aantal leerlingen in om het jaarbedrag te zien.":`${n} leerlingen × ${eur(p)} = <b>${eur(inc)} per schooljaar incl. ${A.vat||21}% btw</b> (${eur(ex)} excl. btw)`}</p>
 <h3>Facturen</h3>${A.invoices&&A.invoices.length?`<ul>${A.invoices.map(f=>`<li>${esc(f.number)} · ${esc(f.date)} · ${eur(f.amount)}</li>`).join("")}</ul>`:`<p class="note">Nog geen facturen. Zodra er een factuur is, vind je hem hier.</p>`}
 <p class="note">Wil je opzeggen of heb je een vraag over je abonnement? Mail naar <a href="mailto:${esc(BOOT.contact)}?subject=${encodeURIComponent("Abonnement Groepskompas")}">${esc(BOOT.contact)}</a>.</p>`}
 async function aboLoad(){if(!IS_ADMIN||!$("abo-in"))return;try{ABO=await api("abonnement");aboRender()}catch(e){$("abo-in").innerHTML=`<p class="note">${esc(e.message)}</p>`}}
@@ -816,7 +815,7 @@ document.addEventListener("change",async e=>{if(e.target.id!="sl-file")return;co
 document.addEventListener("click",async e=>{if(e.target.id!="sl-del")return;if(!confirm("Het logo van de school verwijderen?"))return;try{await api("logo_delete",{});setSLogo(null);show()}catch(err){$("sl-out").className="out no";$("sl-out").textContent=err.message}});
 
 // ---------- niet meegetelde leerlingen (bv. doublures of korter dan een jaar in Nederland) ----------
-// r[4] is het aantal MEEGETELDE leerlingen (daar rekenen alle analyses mee). Getoetst = r[4] + niet meegeteld.
+// r[4] is het aantal leerlingen IN DE ANALYSE (daar rekenen alle analyses mee). Leerlingen in de groep = r[4] + niet in de analyse.
 // S.x bewaart het aantal niet meegetelde leerlingen per "jaar|meting|vak|groep|letter" ('' = het hele leerjaar).
 const xk=r=>[r[0],r[1],r[2],r[3],r[14]||""].join("|");
 const xOf=r=>(S.x&&S.x[xk(r)])||0;
@@ -825,23 +824,24 @@ const tOf=r=>isN(r[4])?r[4]+xOf(r):null;
 // het niet meegetelde aantal van een leerjaar met meerdere groepen = som van de groepen
 function xSum(j,m,v,g){const R=subsOf(j,m,v,g);if(!R.length)return;const d=S.d.find(r=>r[0]==j&&r[1]==m&&r[2]==v&&r[3]==g);if(d)xSet(d,R.reduce((t,r)=>t+xOf(r),0))}
 // verschil-tekst voor de controle
-const xNoem=(r)=>{const x=xOf(r);return x?`${r[4]} meegeteld: ${tOf(r)} getoetst, ${x} niet meegeteld`:`${r[4]} getoetst`};
+const xNoem=(r)=>{const x=xOf(r);return x?`${r[4]} in de analyse (${tOf(r)} in de groep, ${x} niet in de analyse)`:`${r[4]} in de groep`};
 // cellen "Getoetst" en "Niet meegeteld" voor een invoerrij; kind "d" = leerjaar, "p" = groep binnen een leerjaar
 function xCells(kind,i,r,lab){const x=xOf(r),ed=CAN_EDIT?"":" disabled";
- return`<td>${inp(`${kind=="d"?"i":"p"}-${i}-4`,tOf(r),`${lab}, getoetst`,`data-gt="${kind}:${i}"${ed}`)}</td><td>${inp(`x-${kind}-${i}`,x||null,`${lab}, niet meegeteld`,`data-xx="${kind}:${i}" class="xin"${ed}`)}</td>`}
-const HX=["Getoetst","Niet meegeteld",...HI.slice(1)];
-const xUitleg=`<p class="note"><b>Niet meegeteld:</b> leerlingen die de toets maakten maar die je niet meetelt, bijvoorbeeld doublures of leerlingen die korter dan een jaar in Nederland wonen. Vul hun resultaten niet in bij de niveaus, de vaardigheidsscore en de referentieniveaus. De analyses rekenen met de meegetelde leerlingen.</p>`;
+ return`<td>${inp(`${kind=="d"?"i":"p"}-${i}-4`,tOf(r),`${lab}, leerlingen in de groep`,`data-gt="${kind}:${i}"${ed}`)}</td><td>${inp(`x-${kind}-${i}`,x||null,`${lab}, niet in de analyse`,`data-xx="${kind}:${i}" class="xin"${ed}`)}<span class="xa" id="xa-${kind}-${i}">${xA(r)}</span></td>`}
+function xA(r){return isN(r[4])&&xOf(r)?r[4]+" in de analyse":""}
+const HX=["Leerlingen in de groep","Niet in de analyse",...HI.slice(1)];
+const xUitleg=`<p class="note"><b>Leerlingen in de groep:</b> alle leerlingen van de groep die de toets maakten. <b>Niet in de analyse:</b> leerlingen die je niet meeneemt, bijvoorbeeld doublures of leerlingen die korter dan een jaar in Nederland wonen. Groepskompas rekent zelf uit hoeveel leerlingen in de analyse zitten; vul bij de niveaus I t/m V, de vaardigheidsscore en de referentieniveaus alleen hun resultaten in.</p>`;
 // kort zinnetje voor overzichten: "24 getoetst, 2 niet meegeteld" (alleen als er niet meegetelde leerlingen zijn)
-function xTekst(j,m,v,gs){let t=0,n=0;for(const g of gs){const d=S.d.find(r=>r[0]==j&&r[1]==m&&r[2]==v&&r[3]==g);if(!d||!isN(d[4]))continue;const x=xOf(d);t+=d[4]+x;n+=x}return n?`${t} getoetst, ${n} niet meegeteld`:""}
+function xTekst(j,m,v,gs){let t=0,n=0;for(const g of gs){const d=S.d.find(r=>r[0]==j&&r[1]==m&&r[2]==v&&r[3]==g);if(!d||!isN(d[4]))continue;const x=xOf(d);t+=d[4]+x;n+=x}return n?`${t} in de groep, ${n} niet in de analyse`:""}
 function xDiff(){const a=S.x||{},b=(last&&last.xo)||{},out=[];for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if((a[k]||0)===(b[k]||0))continue;const p=k.split("|");out.push([p[0],p[1],p[2],+p[3],p[4]||"",a[k]||0])}return out}
-function xRefresh(kind,i){const r=kind=="d"?S.d[i]:S.p[i];if(!r)return;const k=ctrl(r),o=$(kind=="d"?"c-"+i:"cp-"+i),f=$(kind=="d"?"f-"+i:"fp-"+i);if(o){o.className="tag "+k[0];o.textContent=k[1]}if(f){f.hidden=!k[2];f.firstChild.textContent=k[2]||""}
+function xRefresh(kind,i){const r=kind=="d"?S.d[i]:S.p[i];if(!r)return;const xe=$(`xa-${kind}-${i}`);if(xe)xe.textContent=xA(r);const k=ctrl(r),o=$(kind=="d"?"c-"+i:"cp-"+i),f=$(kind=="d"?"f-"+i:"fp-"+i);if(o){o.className="tag "+k[0];o.textContent=k[1]}if(f){f.hidden=!k[2];f.firstChild.textContent=k[2]||""}
  if(kind=="p"){sumUp(r[0],r[1],r[2],r[3]);xSum(r[0],r[1],r[2],r[3]);const di=S.d.findIndex(d=>d[0]==r[0]&&d[1]==r[1]&&d[2]==r[2]&&d[3]==r[3]);if(di>-1){const d=S.d[di];for(let q=4;q<14;q++){const c=$(`t-${di}-${q}`);if(c)c.textContent=fv(q==4?tOf(d):d[q],q)}const cx=$("tx-"+di);if(cx)cx.textContent=xOf(d)||"–";const kt=ctrl(d),ot=$("c-"+di);if(ot){ot.className="tag "+kt[0];ot.textContent=kt[1]}}}}
 $("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if((D.gt==null&&D.xx==null)||!CAN_EDIT)return;
  const[kind,si]=(D.gt||D.xx).split(":"),i=+si,r=kind=="d"?S.d[i]:S.p[i];if(!r)return;const n=num(t.value);
  let bad=n===undefined||(n!=null&&(!Number.isInteger(n)||n<0||n>999));const x=xOf(r),T=tOf(r);
  if(!bad&&D.gt!=null){if(n!=null&&n<x)bad=true;else r[4]=n==null?null:n-x}
  else if(!bad){const nx=n||0;if(T!=null&&nx>T)bad=true;else{xSet(r,nx);if(T!=null)r[4]=T-nx}}
- t.setAttribute("aria-invalid",bad);t.style.borderColor=bad?"var(--no)":"";t.title=bad?(D.gt!=null?"Het aantal getoetste leerlingen kan niet kleiner zijn dan het aantal niet meegetelde.":"Er kunnen niet meer leerlingen niet meegeteld worden dan er getoetst zijn."):"";if(bad)return;
+ t.setAttribute("aria-invalid",bad);t.style.borderColor=bad?"var(--no)":"";t.title=bad?(D.gt!=null?"Het aantal leerlingen in de groep kan niet kleiner zijn dan het aantal dat niet in de analyse zit.":"Er kunnen niet meer leerlingen buiten de analyse vallen dan er in de groep zitten."):"";if(bad)return;
  xRefresh(kind,i);save()});
 
 // ---------- downloads: keuzes voor het volledige rapport en de PowerPoint, laatste downloads ----------
@@ -912,5 +912,43 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button[dat
  else if(d.kind=="groepsanalyse-pdf")await exportGa(b,s.which=="all"?"all":"one",s);
  else if(d.kind=="teambespreking-pptx")await exportPptx(b,{vak:s.vak,met:s.met,jaar:s.jaar,o:{...PPT_DEF,...(s.o||{})}})});
 window.__t.rapModels=rapModels;window.__t.DLS=()=>DLS;window.__t.setSLogo=setSLogo;window.__t.makePdf2=w=>makePdf(w);window.__t.venster=j=>venster(j);window.__t.printJaren=printJaren;window.__t.cohorten=cohorten;
+
+// ---------- Groepsbespreking: bespreekvragen van de groepsanalyse (pagina 2) aanpassen ----------
+// Alleen directie en IB (de rest ziet Instellingen niet; de server weigert opslaan voor leerkrachten).
+// {volgende meting} wordt bij het printen ingevuld: "eindmeting", "volgende middenmeting" of bij groep 8 "doorstroomtoets".
+const GB_STD=[["Wat valt op?","Wat herken je in de cijfers, en wat verrast je?"],
+ ["Hoe verklaren we dit?","Denk aan aanbod, leertijd, instructie en de groep zelf."],
+ ["Welke leerlingen vragen nu aandacht?","Op niveau IV en V, en op niveau I. Alleen op papier, niet in de app."],
+ ["Wat doen we vanaf nu tot de {volgende meting} anders in de klas?","Instructie, groepering, weekrooster."],
+ ["Hoe en wanneer zien we of het werkt?","Bij de {volgende meting}, eventueel met een tussenmeting."]];
+const GB_TH=["Leerling","Niveau","Wat zien we?","Wat heeft de leerling nodig?"],GB_MAX=[160,200],GB_THMAX=40;
+const gbCur=(i,k)=>{const c=S.i.gb&&Array.isArray(S.i.gb.q)&&Array.isArray(S.i.gb.q[i])?S.i.gb.q[i][k]:"";return typeof c=="string"&&c.trim()?c:""};
+const gbGet=i=>[gbCur(i,0)||GB_STD[i][0],gbCur(i,1)||GB_STD[i][1]];
+const gbTh=k=>{const c=S.i.gb&&Array.isArray(S.i.gb.th)?S.i.gb.th[k]:"";return typeof c=="string"&&c.trim()?c:GB_TH[k]};
+const gbAangepast=i=>!!(gbCur(i,0)||gbCur(i,1))||(i==2&&GB_TH.some((_,k)=>gbTh(k)!=GB_TH[k]));
+function gbQuestions(b8,cm){const vm=b8?"doorstroomtoets":cm=="Eind"?"volgende middenmeting":"eindmeting";return GB_STD.map((_,i)=>gbGet(i).map(t=>t.replace(/\{volgende meting\}/g,vm)))}
+function gbNorm(){const q=GB_STD.map((_,i)=>[gbCur(i,0),gbCur(i,1)]),th=GB_TH.map((_,k)=>{const t=gbTh(k);return t==GB_TH[k]?"":t});
+ if(q.some(x=>x[0]||x[1])||th.some(Boolean))S.i.gb={q,th};else delete S.i.gb}
+function gbHead(i){return`<b>Vraag ${i+1}</b>${i==2?` <span class="note">met een tabel voor leerlingen</span>`:""}${gbAangepast(i)?` <span class="tag no">aangepast</span> <button type="button" class="btn sm" data-gbstd="${i}">Standaard</button>`:` <span class="note">standaard</span>`}`}
+function bespreking(){if(!CAN_EDIT)return"";
+ return`<section id="gbv"><h2>Groepsbespreking</h2><p>Deze vragen staan op het bespreekformulier van de groepsanalyse (pagina 2). Pas ze aan aan de werkwijze van jullie school. Een leeg veld gebruikt weer de standaardtekst.</p>
+<p class="note">Schrijf <b>{volgende meting}</b> waar de volgende meting moet komen; Groepskompas vult dan zelf "eindmeting", "volgende middenmeting" of bij groep 8 "doorstroomtoets" in.</p>
+${GB_STD.map((_,i)=>{const[q,h]=gbGet(i);return`<div class="gbq"><div class="gbh" id="gbh-${i}">${gbHead(i)}</div>
+<label>Vraag<input data-gb="${i}:0" maxlength="${GB_MAX[0]}" value="${esc(q)}"></label>
+<label>Hulptekst<input data-gb="${i}:1" maxlength="${GB_MAX[1]}" value="${esc(h)}"></label>
+${i==2?`<div class="gbth"><span class="note">Kolommen van de tabel</span>${GB_TH.map((_,k)=>`<input data-gbth="${k}" maxlength="${GB_THMAX}" value="${esc(gbTh(k))}" aria-label="Kolom ${k+1} van de tabel">`).join("")}</div>`:""}</div>`}).join("")}
+<p><button type="button" class="btn" id="gb-std"${GB_STD.some((_,i)=>gbAangepast(i))?"":" disabled"}>Alle vragen terugzetten naar standaard</button></p></section>`}
+function gbRefresh(){GB_STD.forEach((_,i)=>{const e=$("gbh-"+i),h=gbHead(i);if(e&&e.innerHTML!=h)e.innerHTML=h});const b=$("gb-std");if(b)b.disabled=!GB_STD.some((_,i)=>gbAangepast(i))}
+$("m").addEventListener("change",e=>{const t=e.target,D=t.dataset;if((D.gb==null&&D.gbth==null)||!CAN_EDIT)return;
+ S.i.gb=S.i.gb||{};const cur={q:GB_STD.map((_,i)=>[gbCur(i,0),gbCur(i,1)]),th:GB_TH.map((_,k)=>gbTh(k)==GB_TH[k]?"":gbTh(k))};
+ let v=t.value.replace(/<[^>]*>/g,"").replace(/[\u0000-\u001f\u007f<>]/g,"").trim();
+ if(D.gb!=null){const[i,k]=D.gb.split(":").map(Number);v=v.slice(0,GB_MAX[k]);cur.q[i][k]=v==GB_STD[i][k]?"":v;if(!v)t.value=GB_STD[i][k]}
+ else{const k=+D.gbth;v=v.slice(0,GB_THMAX);cur.th[k]=v==GB_TH[k]?"":v;if(!v)t.value=GB_TH[k]}
+ S.i.gb=cur;gbNorm();gbRefresh();save()});
+$("m").addEventListener("click",e=>{const b=e.target.closest("[data-gbstd],#gb-std");if(!b||!CAN_EDIT)return;
+ const ae=document.activeElement;if(ae&&ae.dataset&&(ae.dataset.gb!=null||ae.dataset.gbth!=null))ae.blur(); // eerst de lopende invoer verwerken, dan terugzetten
+ if(b.id=="gb-std")delete S.i.gb;else{const i=+b.dataset.gbstd;if(S.i.gb){S.i.gb.q[i]=["",""];if(i==2)S.i.gb.th=["","","",""];gbNorm()}}
+ save();show();setTimeout(()=>{const s=$("gbv");if(s)s.scrollIntoView({block:"start"})},0)});
+window.__t.gbQuestions=gbQuestions;
 
 }

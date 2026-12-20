@@ -89,10 +89,10 @@ $tipApp = 'https://wa.me/?text=' . rawurlencode($tipTekst);
 </div></section>
 
 <section class="wrap prijs" id="prijs"><h2>Wat kost het?</h2>
-<div class="pr"><div class="prbig"><b>€ 1</b><span>per leerling in groep 3 t/m 8<br>per schooljaar, excl. btw</span></div>
+<div class="pr"><div class="prbig"><b>€ 1</b><span>per leerling in groep 3 t/m 8<br>per schooljaar, excl. btw (€ 1,21 incl. btw)</span></div>
 <ul class="prl"><li><b>De eerste meting is gratis.</b> Meld je school aan vóór 1 maart 2027, dan betaal je niets voor de middenmeting van 2027.</li>
 <li>Je betaalt alleen voor de leerlingen waarvoor je Groepskompas gebruikt; groep 1 en 2 tellen niet mee.</li>
-<li>Voorbeeld: 150 leerlingen in groep 3 t/m 8 = € 150 per jaar excl. btw (€ 181,50 incl. 21% btw).</li>
+<li>Voorbeeld: 150 leerlingen in groep 3 t/m 8 = <b>€ 181,50 per schooljaar incl. 21% btw</b> (€ 150 excl. btw).</li>
 <li>Eén factuur per schooljaar. Opzeggen kan kosteloos tot 1 mei 2027.</li>
 <li>Meerdere scholen in één stichting? Dan maken we een prijs op maat.</li></ul></div>
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a></p></section>

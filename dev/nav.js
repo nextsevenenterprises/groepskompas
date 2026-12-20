@@ -1,3 +1,5 @@
+// expliciete menulabels die afwijken van de sectiekop op de pagina (menu en kop blijven zo ontkoppeld)
+const NAVLABEL=(t,h)=>t=="ref"&&/^Percentage 1F/.test(h)?"Percentage 1F, 2F en 1S door de jaren":h;
 // ---------- navigatie: zes hoofdtabbladen, elk met een uitklapmenu naar de onderdelen ----------
 // Interne weergaven blijven bestaan (groep, cohort, dwars, team, account) met hun eigen #adres.
 const GROEPEN=["groep","cohort","dwars"],INSTEL=["instellingen","team","account"];
@@ -13,9 +15,9 @@ function navItems(t){
  if(t=="start")return[["Downloads: rapport, PowerPoint, groepsanalyses","start",".head .acts"],["Overzicht per vak en groep","start","table.mx"],["Naar de analyses","start",".go"]];
  if(t=="groepen")return GROEPEN.filter(k=>TABS.some(x=>x[0]==k)).map(k=>[SUBNAAM[k]+(k=="cohort"?": dezelfde leerlingen":k=="dwars"?"":": één groep door de jaren"),k,""]);
  if(t=="school"||t=="ref"){let m;try{m=M[t]()}catch(e){return[]}const L=[];if(m.kpi&&m.kpi.length)L.push(["Kerncijfers",t,".kpi"]);let n=0;
-  for(const p of m.parts){const i=n++;if(p.chart2)n++;if(t=="ref"&&p.h.startsWith("Kerncijfers"))continue;L.push([p.h,t,"h2:"+i])}return L.slice(0,5)}
+  for(const p of m.parts){const i=n++;if(p.chart2)n++;if(t=="ref"&&p.h.startsWith("Kerncijfers"))continue;L.push([NAVLABEL(t,p.h),t,"h2:"+i])}return L.slice(0,5)}
  if(t=="instel"){const L=[],I=TABS.some(x=>x[0]=="instellingen");
-  if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"],["Normen en doelen","instellingen","~Niveaunormen"])}
+  if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"],...(CAN_EDIT?[["Groepsbespreking","instellingen","#gbv"]]:[]),["Normen en doelen","instellingen","~Niveaunormen"])}
   if(TABS.some(x=>x[0]=="team"))L.push(["Team","team",""]);L.push(["Account en privacy","account",""]);return L}
  return[]}
 const navHas=k=>{const n=navItems(k).length;return n>=(k=="ref"?2:3)};

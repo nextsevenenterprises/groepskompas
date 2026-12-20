@@ -53,7 +53,7 @@ async function makePptx(PO={}){
  {const tl=Gs.filter(x=>x.g<8&&tVS(x.a.vs,x.nv)),okn=tl.filter(x=>tVS(x.a.vs,x.nv)=="ok").length,d=dif(A.vs,P?.vs),x1=z0?xN(z0,A):null,n1=z0?nN(z0,v,0):null;
   const s=slide("De school in één oogopslag",`${v}, ${mt} ${j} · groep 3 t/m 7 (groep 8 maakt alleen de B8)`);
   tile(s,.5,1.7,3,"Gem. vaardigheidsscore",f1(A.vs),nv?`norm ${f1(nv).replace(",0","")}`:"gewogen per leerling",tVS(A.vs,nv));
-  tile(s,3.6,1.7,3,z0?`Niveau ${lR(z0)}`:"Aantal leerlingen",z0?pc(x1):String(A.n||"–"),z0?(n1==null?"geen norm":`norm ${MN(z0)} ${pc(n1)}`):"getoetst",z0?tN(x1,z0,n1):"");
+  tile(s,3.6,1.7,3,z0?`Niveau ${lR(z0)}`:"Aantal leerlingen",z0?pc(x1):String(A.n||"–"),z0?(n1==null?"geen norm":`norm ${MN(z0)} ${pc(n1)}`):"in de analyse",z0?tN(x1,z0,n1):"");
   tile(s,6.7,1.7,3,"Verschil met vorig jaar",sg(d),vj?`${vj}: ${f1(P?.vs)}`:"geen vorig jaar",tD(d)=="up"?"ok":tD(d)=="dn"?"no":"");
   tile(s,9.8,1.7,3,"Groepen op norm",tl.length?`${okn} van ${tl.length}`:"–","vaardigheidsscore",tl.length?okn==tl.length?"ok":okn<tl.length/2?"no":"":"");
   const no=tl.filter(x=>tVS(x.a.vs,x.nv)=="no").map(x=>x.g);

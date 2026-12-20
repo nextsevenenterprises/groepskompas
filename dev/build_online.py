@@ -25,6 +25,7 @@ input.copy{width:100%;max-width:640px}
 .hs{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.hs label{font-weight:600;font-size:14px;display:grid;gap:4px}.hs input[type=color]{width:72px;height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}.sw{display:flex;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.sw span{width:40px}
 .demo{background:#fff4e5;border:2px solid var(--or);border-radius:10px;padding:12px 16px;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:#3d2a12}.demo p{margin:0;max-width:760px}
 #versies td,#versies th{text-align:left}
+.gbq{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;display:grid;gap:6px}.gbq label{display:grid;gap:3px;font-weight:600;font-size:14px}.gbq input{min-height:40px;padding:6px 10px;font:inherit;font-weight:400;border:2px solid var(--line);border-radius:8px}.gbth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:center}.gbth .note{grid-column:1/-1}.btn.sm{min-height:32px;padding:2px 10px;font-size:13px}td .xa{display:block;font-size:11px;color:#5b6f6e;white-space:nowrap}@media(max-width:720px){.gbth{grid-template-columns:1fr 1fr}}
 .lvs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.lvs .opt{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}.lvs .opt.on{border-color:var(--teal);background:var(--soft)}.lvs input{width:18px;height:18px;accent-color:var(--teal)}
 nav#nav{overflow:visible;flex-wrap:wrap;position:relative;z-index:30}.tb{position:relative;display:flex;align-items:stretch;flex:none}.tb>a{padding-right:6px!important}.tb>a[aria-current]{border-top-right-radius:0!important}.tbx{background:none;border:0;color:#fff;padding:0 10px 0 2px;min-height:44px;min-width:28px;font-size:14px;cursor:pointer;border-radius:0 8px 0 0}.tb>a[aria-current]+.tbx{background:var(--bg);color:var(--link)}.tbx:focus-visible,.dd button:focus-visible{outline:3px solid var(--or,#f28c28);outline-offset:-3px}
 .dd{display:none;position:absolute;left:0;top:100%;min-width:260px;max-width:min(360px,92vw);background:#fff;border:1px solid var(--line);border-radius:0 10px 10px 10px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:6px;z-index:40}.tb:hover:not(.noh)>.dd,.tb.open>.dd{display:block}.dd button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 12px;min-height:44px;border-radius:7px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}.dd button:hover{background:var(--soft)}.dd button[aria-current]{font-weight:700;color:var(--link)}
@@ -108,7 +109,7 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text() + "\n" + (R / "online/jetamania/dev/nav.js").read_text() + "\n" + (R / "online/jetamania/dev/parallel.js").read_text() + "\n" + (R / "online/jetamania/dev/abonnement.js").read_text() + "\n" + (R / "online/jetamania/dev/schoollogo.js").read_text() + "\n" + (R / "online/jetamania/dev/excl.js").read_text() + "\n" + (R / "online/jetamania/dev/downloads.js").read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text() + "\n" + (R / "online/jetamania/dev/nav.js").read_text() + "\n" + (R / "online/jetamania/dev/parallel.js").read_text() + "\n" + (R / "online/jetamania/dev/abonnement.js").read_text() + "\n" + (R / "online/jetamania/dev/schoollogo.js").read_text() + "\n" + (R / "online/jetamania/dev/excl.js").read_text() + "\n" + (R / "online/jetamania/dev/downloads.js").read_text() + "\n" + (R / "online/jetamania/dev/bespreking.js").read_text())
 # ---------- naam en logo: Groepskompas ----------
 import re as _re
 js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z,dark){const q=z/44,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
@@ -300,7 +301,6 @@ r('if(i.demo===true)b.demo=true;', 'if(i.demo===true)b.demo=true;if(i.lvs=="iep"
 r('[["start","Start"],["school","School"],["groep","Groep door de jaren"],["cohort","Cohort"],["ref","Referentieniveaus"],["invoer","Invoer"],["instellingen","Instellingen"]].filter(', '[["start","Start"],["school","School"],["groep","Groep door de jaren"],["cohort","Cohort"],["dwars","Dwarsdoorsnede"],["ref","Referentieniveaus"],["invoer","Invoer"],["instellingen","Normen en toetsen"]].filter(')
 r('const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account",dwars:"dwarsdoorsnede"}')
 r('parts:[{h:`Groep 6, 7 en 8 in ${j}`,', 'parts:[{h:`Kerncijfers per groep, ${j}`,')
-r('{h:"Percentage 1F of hoger door de jaren",chart:{k:"bars"', '{h:"Percentage 1F, 2F en 1S door de jaren",chart:{k:"bars"')
 r('$("nav").innerHTML=TABS.map(([k,t])=>`<a href="#${HASH[k]||k}"${k==tab?\' aria-current="page"\':""}>${t}</a>`).join("");', '$("nav").innerHTML=navHtml();')
 r('$("m").innerHTML=demoBar()+(', '$("m").innerHTML=demoBar()+segHtml()+(')
 r('draw();const N=$("nav"),A=N.querySelector("[aria-current]");N.scrollLeft=A.offsetLeft-N.offsetLeft-40}', 'draw();afterShow()}')
@@ -320,7 +320,7 @@ r('if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;', 'if(i.lvs=="iep"||i.lvs=="boom"
 
 # ---------- niet meegetelde leerlingen ----------
 r('const ctrl=r=>{const s=r.slice(5,10).reduce((a,b)=>a+(b||0),0),q=r.slice(11,14),t=q.reduce((a,b)=>a+(b||0),0);if(!isN(r[4]))return s||q.some(isN)||isN(r[10])?["no","Klopt niet","Vul het aantal getoetste leerlingen in."]:["",""];return s!==r[4]?["no","Klopt niet",verschil("de niveaus",s,r[4])+". Pas het aantal leerlingen of de niveaus aan."]:q.some(isN)&&t!==r[4]?["no","Klopt niet",verschil("de referentieniveaus",t,r[4])+". Pas de referentieniveaus aan."]:["ok","Klopt"]};',
-  'const xv=(wat,s,r)=>`Bij ${wat} ${lln(Math.abs(s-r[4]))} te ${s>r[4]?"veel":"weinig"} (${s} ingevuld, ${xNoem(r)})`;\nconst ctrl=r=>{const s=r.slice(5,10).reduce((a,b)=>a+(b||0),0),q=r.slice(11,14),t=q.reduce((a,b)=>a+(b||0),0);if(!isN(r[4]))return s||q.some(isN)||isN(r[10])||xOf(r)?["no","Klopt niet","Vul het aantal getoetste leerlingen in."]:["",""];return s!==r[4]?["no","Klopt niet",xv("de niveaus",s,r)+". Pas het aantal leerlingen of de niveaus aan."]:q.some(isN)&&t!==r[4]?["no","Klopt niet",xv("de referentieniveaus",t,r)+". Pas de referentieniveaus aan."]:["ok","Klopt"]};')
+  'const xv=(wat,s,r)=>`Bij ${wat} ${lln(Math.abs(s-r[4]))} te ${s>r[4]?"veel":"weinig"}: ${s} ingevuld, ${xNoem(r)}`;\nconst ctrl=r=>{const s=r.slice(5,10).reduce((a,b)=>a+(b||0),0),q=r.slice(11,14),t=q.reduce((a,b)=>a+(b||0),0);if(!isN(r[4]))return s||q.some(isN)||isN(r[10])||xOf(r)?["no","Klopt niet","Vul het aantal leerlingen in de groep in."]:["",""];return s!==r[4]?["no","Klopt niet",xv("de niveaus",s,r)+". Pas het aantal leerlingen of de niveaus aan."]:q.some(isN)&&t!==r[4]?["no","Klopt niet",xv("de referentieniveaus",t,r)+". Pas de referentieniveaus aan."]:["ok","Klopt"]};')
 r('<th>Groep</th>${HI.map(h=>`<th>${h}</th>`).join("")}<th>Controle</th>', '<th>Groep</th>${HX.map(h=>`<th>${h}</th>`).join("")}<th>Controle</th>')
 r('${HI.map((h,q)=>`<td>${inp(`i-${i}-${q+4}`,r[q+4],`Groep ${r[3]}, ${h}`,q>6&&(r[3]<REFV||vak==DMT)?"disabled":`data-i="${i}" data-q="${q+4}"`)}</td>`).join("")}',
   '${xCells("d",i,r,`Groep ${r[3]}`)}${HI.map((h,q)=>q?`<td>${inp(`i-${i}-${q+4}`,r[q+4],`Groep ${r[3]}, ${h}`,q>6&&(r[3]<REFV||vak==DMT)?"disabled":`data-i="${i}" data-q="${q+4}"`)}</td>`:"").join("")}')
@@ -334,8 +334,8 @@ r('const part={rows:rows.slice(k,k+400),subs:subs.slice(k,k+400)};', 'const part
 r('last.p=last.p||{};subs.forEach(r=>last.p[pkey(r)]=JSON.stringify(r));', 'last.p=last.p||{};subs.forEach(r=>last.p[pkey(r)]=JSON.stringify(r));last.xo=Object.assign({},S.x||{});')
 r('S.d=leeg();(S.p||[]).forEach(r=>{for(let q=4;q<14;q++)r[q]=null});', 'S.d=leeg();S.x={};(S.p||[]).forEach(r=>{for(let q=4;q<14;q++)r[q]=null});')
 
-r('kk,["Aantal leerlingen",E.a.n||"–","getoetst bij eind"]):', 'kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,"Eind",v,[3,4,5,6,7])||"getoetst bij eind"]):')
-r('kk,["Aantal leerlingen",E.a.n||"–","getoetst"]),', 'kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,ms[0],v,[3,4,5,6,7])||"getoetst"]),')
+r('kk,["Aantal leerlingen",E.a.n||"–","getoetst bij eind"]):', 'kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,"Eind",v,[3,4,5,6,7])||"in de analyse bij eind"]):')
+r('kk,["Aantal leerlingen",E.a.n||"–","getoetst"]),', 'kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,ms[0],v,[3,4,5,6,7])||"in de analyse"]),')
 # ---------- downloads: jarenregel (max. 5), schoolkop rechts, keuzes rapport, laatste downloads ----------
 r('const venster=j=>{const i=JAREN.indexOf(j),f=Math.min(FJ(),i);return JAREN.slice(Math.max(f,i-S.k.nj),i+1)};',
   'let PRINTMODE=false; // true tijdens het maken van een download\n'
@@ -348,7 +348,10 @@ r('function makePdf(w){const d=', 'function makePdf(w){return printSync(()=>make
 r('function preview(w,t=""){', 'function preview(w,t){return printSync(()=>preview0(w,t))}\nfunction preview0(w,t=""){')
 r('logEv("rapport-pdf");', 'logEv("rapport-pdf",w=="alles"?rapRec():null);')
 r('const logEv=t=>{try{if(LOADED&&!GATE)api("event",{t}).catch(()=>{})}catch{}};', 'const logEv=(t,x)=>{try{if(LOADED&&!GATE)api("event",{t,...(x||{})}).then(()=>{if(x)dlLoad(1)},()=>{})}catch{}};')
-r('return{g,m,j,a:agg({j,m,v,g}),nv:nVS(v,m,g)}})),Q=nc(v,R)', 'return{g,m,j,a:agg({j,m,v,g}),nv:nVS(v,m,g)}})).filter(x=>!PRINTMODE||x.j>=(printJaren(SJ())[0]||"")),Q=nc(v,R)')
+# ---------- groepsbespreking: eigen bespreekvragen ----------
+r('${huisstijl()}<section id="nn">', '${huisstijl()}${bespreking()}<section id="nn">')
+r('if(i.demo===true)b.demo=true;', 'if(i.demo===true)b.demo=true;if(i.gb&&typeof i.gb=="object"&&Array.isArray(i.gb.q))b.gb={q:i.gb.q,th:Array.isArray(i.gb.th)?i.gb.th:[]};')
+r('kleur:S.i.kleur,lvs:S.i.lvs};', 'kleur:S.i.kleur,lvs:S.i.lvs,par:S.i.par,pg:S.i.pg,gb:S.i.gb};')
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
@@ -365,4 +368,5 @@ html = ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Jet
 html=html.replace('Jetamania','Groepskompas')
 (out / 'inc/app.html').write_text(html)
 print('vervangingen', n_repl, 'js', len(js), 'css', len(css))
+
 
