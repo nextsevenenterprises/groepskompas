@@ -17,6 +17,7 @@ $sid = (int)$u['school_id'];
 require_once __DIR__ . '/inc/schema.php';
 db()->exec(results_sub_sql(db_driver())); // bestaat ook bij installaties van vóór de parallelgroepen
 db()->exec(school_logo_sql(db_driver()));
+db()->exec(results_excl_sql(db_driver())); // niet meegetelde leerlingen
 function school_logo(int $sid): ?string { $r = one('SELECT data FROM school_logo WHERE school_id = ?', [$sid]); return $r ? $r['data'] : null; }
 const SUBS = ['A', 'B', 'C', 'D', 'E', 'F'];
 $uid = (int)$u['id'];
@@ -112,7 +113,28 @@ function results_rows(int $sid): array
     $rows = q('SELECT jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2 FROM results WHERE school_id = ? ORDER BY jaar, meting, vak, groep', [$sid])->fetchAll(PDO::FETCH_NUM);
     foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
     unset($r);
-    return array_merge($rows, sub_rows($sid));
+    return array_merge($rows, sub_rows($sid), array_map(fn($x) => array_merge(['#x'], $x), excl_rows($sid)));
+}
+// niet meegetelde leerlingen: [jaar, meting, vak, groep, letter ('' = leerjaar), aantal]
+function excl_rows(int $sid): array
+{
+    $rows = q('SELECT jaar, meting, vak, groep, sub, n FROM results_excl WHERE school_id = ? ORDER BY jaar, meting, vak, groep, sub', [$sid])->fetchAll(PDO::FETCH_NUM);
+    foreach ($rows as &$r) { $r[3] = (int)$r[3]; $r[5] = (int)$r[5]; }
+    return $rows;
+}
+function clean_excl($x): array
+{
+    if (!is_array($x) || count($x) !== 6) throw new InvalidArgumentException();
+    [$j, $m, $v, $g, $l, $n] = $x;
+    if (!is_string($j) || !valid_year($j) || !in_array($m, METINGEN, true) || !in_array($v, VAKKEN, true) || !in_array($g, [3, 4, 5, 6, 7, 8], true)) throw new InvalidArgumentException();
+    if ($l !== '' && !in_array($l, SUBS, true)) throw new InvalidArgumentException();
+    if (!is_int($n) || $n < 0 || $n > 999) throw new InvalidArgumentException();
+    return [$j, $m, $v, $g, $l, $n];
+}
+function put_excl(int $sid, array $x): void
+{
+    q('DELETE FROM results_excl WHERE school_id = ? AND jaar = ? AND meting = ? AND vak = ? AND groep = ? AND sub = ?', [$sid, $x[0], $x[1], $x[2], $x[3], $x[4]]);
+    if ($x[5] > 0) q('INSERT INTO results_excl (school_id, jaar, meting, vak, groep, sub, n) VALUES (?,?,?,?,?,?,?)', [$sid, $x[0], $x[1], $x[2], $x[3], $x[4], $x[5]]);
 }
 // rijen per groep binnen een leerjaar: zelfde vorm als results, met de letter (A-F) als 15e veld
 function sub_rows(int $sid): array
@@ -136,12 +158,13 @@ function clean_row($r, bool $sub): array
 function snapshot(int $sid, ?int $uid, string $kind, string $note = ''): void
 {
     $rows = results_rows($sid); $data = json_encode($rows, JSON_UNESCAPED_UNICODE);
+    $nrows = count(array_filter($rows, fn($r) => ($r[0] ?? '') !== '#x'));
     $last = one('SELECT id, user_id, kind, created_at FROM versions WHERE school_id = ? ORDER BY id DESC LIMIT 1', [$sid]);
     $recent = $last && $last['kind'] === 'automatisch' && (int)$last['user_id'] === (int)$uid && strtotime($last['created_at']) > time() - VERSION_SESSION_MIN * 60;
     if ($recent && in_array($kind, ['automatisch', 'opgeslagen'], true)) {
-        q('UPDATE versions SET kind = ?, note = ?, nrows = ?, data = ?, created_at = ? WHERE id = ?', [$kind, $note, count($rows), $data, now(), $last['id']]);
+        q('UPDATE versions SET kind = ?, note = ?, nrows = ?, data = ?, created_at = ? WHERE id = ?', [$kind, $note, $nrows, $data, now(), $last['id']]);
     } else {
-        q('INSERT INTO versions (school_id, user_id, kind, note, nrows, data, created_at) VALUES (?,?,?,?,?,?,?)', [$sid, $uid, $kind, $note, count($rows), $data, now()]);
+        q('INSERT INTO versions (school_id, user_id, kind, note, nrows, data, created_at) VALUES (?,?,?,?,?,?,?)', [$sid, $uid, $kind, $note, $nrows, $data, now()]);
     }
     $old = q('SELECT id FROM versions WHERE school_id = ? ORDER BY id DESC LIMIT 1000 OFFSET ' . VERSIONS_KEEP, [$sid])->fetchAll(PDO::FETCH_COLUMN);
     if ($old) q('DELETE FROM versions WHERE id IN (' . implode(',', array_map('intval', $old)) . ')');
@@ -150,7 +173,12 @@ function put_rows(int $sid, int $uid, array $rows): void
 {
     q('DELETE FROM results WHERE school_id = ?', [$sid]);
     q('DELETE FROM results_sub WHERE school_id = ?', [$sid]);
+    q('DELETE FROM results_excl WHERE school_id = ?', [$sid]);
     foreach ($rows as $r) {
+        if (is_array($r) && count($r) === 7 && $r[0] === '#x') {
+            try { put_excl($sid, clean_excl(array_slice($r, 1))); } catch (InvalidArgumentException) {}
+            continue;
+        }
         if (is_array($r) && count($r) === 15) {
             try { [$j, $m, $v, $g, $vals, $l] = clean_row($r, true); } catch (InvalidArgumentException) { continue; }
             if (array_filter($vals, fn($x) => $x !== null))
@@ -203,7 +231,7 @@ try {
             foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
             $who = q('SELECT r.jaar, r.meting, r.vak, r.groep, r.updated_at, u.name, r.updated_by FROM results r LEFT JOIN users u ON u.id = r.updated_by WHERE r.school_id = ?', [$sid])->fetchAll(PDO::FETCH_NUM);
             $meta = array_map(fn($w) => [$w[0] . '|' . $w[1] . '|' . $w[2] . '|' . (int)$w[3], $w[4], $w[6] === null ? 'Groepskompas (voorbeeldgegevens)' : ($w[5] ?? 'verwijderd account')], $who);
-            out(['rows' => $rows, 'subs' => sub_rows($sid), 'logo' => school_logo($sid), 'meta' => $meta, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
+            out(['rows' => $rows, 'subs' => sub_rows($sid), 'x' => excl_rows($sid), 'logo' => school_logo($sid), 'meta' => $meta, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
                 'school' => ['name' => $s['name'], 'dpa' => (bool)$s['dpa_accepted_at'], 'dpa_at' => $s['dpa_accepted_at'], 'dpa_by' => $s['dpa_signatory'], 'dpa_version' => $s['dpa_version']],
                 'me' => ['id' => $uid, 'name' => $u['name'], 'email' => $u['email'], 'role' => $role, 'privacy_ok' => $u['privacy_ack'] === PRIVACY_VERSION]]);
 
@@ -211,8 +239,10 @@ try {
             need('beheerder', 'ib'); need_dpa();
             $rows = is_array($in['rows'] ?? null) ? $in['rows'] : [];
             $subs = is_array($in['subs'] ?? null) ? $in['subs'] : [];
-            if (count($rows) > 400 || count($subs) > 400) fail('Te veel regels in één keer.');
+            $xs = is_array($in['x'] ?? null) ? $in['x'] : [];
+            if (count($rows) > 400 || count($subs) > 400 || count($xs) > 800) fail('Te veel regels in één keer.');
             $cleanSub = array_map(fn($r) => clean_row($r, true), $subs);
+            $cleanX = array_map('clean_excl', $xs);
             $clean = [];
             foreach ($rows as $r) {
                 if (!is_array($r) || count($r) !== 14) throw new InvalidArgumentException();
@@ -236,11 +266,12 @@ try {
                     q('INSERT INTO results_sub (school_id, jaar, meting, vak, groep, sub, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                         array_merge([$sid, $j, $m, $v, $g, $l], $vals, [now(), $uid]));
             }
+            foreach ($cleanX as $x) put_excl($sid, $x);
             if ($settings) {
                 q('UPDATE schools SET settings = ? WHERE id = ?', [json_encode($settings, JSON_UNESCAPED_UNICODE), $sid]);
             }
             db()->commit();
-            if ($cleanSub && !$clean) snapshot($sid, $uid, 'automatisch');
+            if (($cleanSub || $cleanX) && !$clean) snapshot($sid, $uid, 'automatisch');
             if ($clean) { audit($sid, $uid, 'resultaten opgeslagen', count($clean) . ' regel(s)'); snapshot($sid, $uid, 'automatisch'); }
             if ($settings) audit($sid, $uid, 'normen opgeslagen');
             out(['ok' => true]);
@@ -250,6 +281,7 @@ try {
             snapshot($sid, $uid, 'voor wissen', 'stand vóór alle resultaten wissen');
             q('DELETE FROM results WHERE school_id = ?', [$sid]);
             q('DELETE FROM results_sub WHERE school_id = ?', [$sid]);
+            q('DELETE FROM results_excl WHERE school_id = ?', [$sid]);
             audit($sid, $uid, 'alle resultaten gewist');
             out(['ok' => true]);
 
@@ -449,6 +481,7 @@ try {
                 'school' => ['naam' => $s['name'], 'verwerkersovereenkomst' => ['geaccepteerd' => $s['dpa_accepted_at'], 'door' => $s['dpa_signatory'], 'versie' => $s['dpa_version']]],
                 'normen' => $s['settings'] ? json_decode($s['settings'], true) : null,
                 'resultaten' => q('SELECT jaar, meting, vak, groep, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results WHERE school_id = ? ORDER BY jaar, vak, meting, groep', [$sid])->fetchAll(),
+                'niet_meegeteld' => q('SELECT jaar, meting, vak, groep, sub AS groep_letter, n AS aantal_niet_meegeteld FROM results_excl WHERE school_id = ? ORDER BY jaar, vak, meting, groep, sub', [$sid])->fetchAll(),
                 'resultaten_per_groep' => q('SELECT jaar, meting, vak, groep, sub AS groep_letter, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results_sub WHERE school_id = ? ORDER BY jaar, vak, meting, groep, sub', [$sid])->fetchAll(),
                 'gebruikers' => users_of($sid),
                 'schoollogo' => school_logo($sid),
@@ -467,6 +500,7 @@ try {
             db()->beginTransaction();
             q('DELETE FROM audit WHERE school_id = ?', [$sid]);
             q('DELETE FROM school_logo WHERE school_id = ?', [$sid]);
+            q('DELETE FROM results_excl WHERE school_id = ?', [$sid]);
             q('DELETE FROM schools WHERE id = ?', [$sid]);       // accounts, resultaten en uitnodigingen gaan mee
             db()->commit();
             audit(null, null, 'school verwijderd door de school zelf', 'school #' . $sid);

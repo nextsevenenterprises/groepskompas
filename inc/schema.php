@@ -104,6 +104,7 @@ function schema_sql(string $driver): array
     $s[] = 'CREATE INDEX ' . ($my ? '' : 'IF NOT EXISTS ') . 'idx_attempts ON attempts (kind, keyhash, created_at)';
     $s[] = 'CREATE INDEX ' . ($my ? '' : 'IF NOT EXISTS ') . 'idx_audit ON audit (school_id, created_at)';
     $s[] = results_sub_sql($driver);
+    $s[] = results_excl_sql($driver);
     return $s;
 }
 
@@ -178,6 +179,26 @@ function campaign_sql(string $driver): array
             pupils INT NULL
         )$tail",
     ];
+}
+
+// leerlingen die de toets maakten maar niet worden meegeteld (bv. doublures of korter dan een jaar in Nederland).
+// results.aantal / results_sub.aantal = het aantal MEEGETELDE leerlingen; getoetst = aantal + n. sub '' = het hele leerjaar.
+function results_excl_sql(string $driver): string
+{
+    $my = $driver === 'mysql';
+    $fk = $my ? 'INT UNSIGNED' : 'INTEGER';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    return "CREATE TABLE IF NOT EXISTS results_excl (
+        school_id $fk NOT NULL,
+        jaar CHAR(9) NOT NULL,
+        meting VARCHAR(6) NOT NULL,
+        vak VARCHAR(40) NOT NULL,
+        groep TINYINT NOT NULL,
+        sub CHAR(1) NOT NULL DEFAULT '',
+        n SMALLINT NOT NULL,
+        PRIMARY KEY (school_id, jaar, meting, vak, groep, sub),
+        FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+    )$tail";
 }
 
 // resultaten per groep binnen een leerjaar (bv. 4A en 4B); het leerjaartotaal staat in results

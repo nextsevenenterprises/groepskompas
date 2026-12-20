@@ -112,6 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q('DELETE FROM audit WHERE school_id = ?', [$sid]);
             require_once __DIR__ . '/inc/schema.php'; db()->exec(school_logo_sql(db_driver()));
             q('DELETE FROM school_logo WHERE school_id = ?', [$sid]);
+            db()->exec(results_excl_sql(db_driver())); q('DELETE FROM results_excl WHERE school_id = ?', [$sid]);
             q('DELETE FROM schools WHERE id = ?', [$sid]);
             db()->commit();
             audit(null, (int)$u['id'], 'school verwijderd', 'school #' . $sid);

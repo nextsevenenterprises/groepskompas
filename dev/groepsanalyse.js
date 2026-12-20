@@ -11,6 +11,7 @@ const ll=(p,n)=>isN(p)&&n?Math.round(p*n):null;
 function gaText(F){const{g,v,cur,cm,nc,b8}=F,lab=b8?"groep 8 (B8)":"groep "+g,meet=b8?"begintoets (B8)":gem(cm)+"meting";
  // kerncijfers: alleen feiten en een korte duiding van de getallen, geen conclusies; die trekt het team
  const K=[];
+ {const xt=xTekst(F.Y,cm,v,[g]);if(xt)K.push(["Leerlingen",xt+" (de cijfers gaan over de meegetelde leerlingen)"])}
  K.push(["Vaardigheidsscore",`${f1(cur.vs)}${nc?` · norm ${f1(nc).replace(",0","")} (${sg(cur.vs-nc)})`:""}`]);
  if(isN(F.gr))K.push(["Groei midden-eind",`${sg(F.gr)}${isN(F.ex)?` · verwacht ${sg(F.ex)}`:""}`]);
  if(isN(F.ivv))K.push(["Niveau IV en V",`${pc(F.ivv)}${ll(F.ivv,F.n)?` · ongeveer ${ll(F.ivv,F.n)} leerlingen`:""}`]);

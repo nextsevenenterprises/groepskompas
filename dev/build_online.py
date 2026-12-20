@@ -107,7 +107,7 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text() + "\n" + (R / "online/jetamania/dev/nav.js").read_text() + "\n" + (R / "online/jetamania/dev/parallel.js").read_text() + "\n" + (R / "online/jetamania/dev/abonnement.js").read_text() + "\n" + (R / "online/jetamania/dev/schoollogo.js").read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text() + "\n" + (R / "online/jetamania/dev/nav.js").read_text() + "\n" + (R / "online/jetamania/dev/parallel.js").read_text() + "\n" + (R / "online/jetamania/dev/abonnement.js").read_text() + "\n" + (R / "online/jetamania/dev/schoollogo.js").read_text() + "\n" + (R / "online/jetamania/dev/excl.js").read_text())
 # ---------- naam en logo: Groepskompas ----------
 import re as _re
 js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z,dark){const q=z/44,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
@@ -316,6 +316,25 @@ r('S.d=leeg();if(b.id=="wipe")delete S.i.demo;', 'S.d=leeg();(S.p||[]).forEach(r
 r('if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;', 'if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;if(i.par&&typeof i.par=="object"&&!Array.isArray(i.par))b.par=i.par;if(i.pg&&typeof i.pg=="object"&&!Array.isArray(i.pg))b.pg=i.pg;')
 
 
+
+# ---------- niet meegetelde leerlingen ----------
+r('const ctrl=r=>{const s=r.slice(5,10).reduce((a,b)=>a+(b||0),0),q=r.slice(11,14),t=q.reduce((a,b)=>a+(b||0),0);if(!isN(r[4]))return s||q.some(isN)||isN(r[10])?["no","Klopt niet","Vul het aantal getoetste leerlingen in."]:["",""];return s!==r[4]?["no","Klopt niet",verschil("de niveaus",s,r[4])+". Pas het aantal leerlingen of de niveaus aan."]:q.some(isN)&&t!==r[4]?["no","Klopt niet",verschil("de referentieniveaus",t,r[4])+". Pas de referentieniveaus aan."]:["ok","Klopt"]};',
+  'const xv=(wat,s,r)=>`Bij ${wat} ${lln(Math.abs(s-r[4]))} te ${s>r[4]?"veel":"weinig"} (${s} ingevuld, ${xNoem(r)})`;\nconst ctrl=r=>{const s=r.slice(5,10).reduce((a,b)=>a+(b||0),0),q=r.slice(11,14),t=q.reduce((a,b)=>a+(b||0),0);if(!isN(r[4]))return s||q.some(isN)||isN(r[10])||xOf(r)?["no","Klopt niet","Vul het aantal getoetste leerlingen in."]:["",""];return s!==r[4]?["no","Klopt niet",xv("de niveaus",s,r)+". Pas het aantal leerlingen of de niveaus aan."]:q.some(isN)&&t!==r[4]?["no","Klopt niet",xv("de referentieniveaus",t,r)+". Pas de referentieniveaus aan."]:["ok","Klopt"]};')
+r('<th>Groep</th>${HI.map(h=>`<th>${h}</th>`).join("")}<th>Controle</th>', '<th>Groep</th>${HX.map(h=>`<th>${h}</th>`).join("")}<th>Controle</th>')
+r('${HI.map((h,q)=>`<td>${inp(`i-${i}-${q+4}`,r[q+4],`Groep ${r[3]}, ${h}`,q>6&&(r[3]<REFV||vak==DMT)?"disabled":`data-i="${i}" data-q="${q+4}"`)}</td>`).join("")}',
+  '${xCells("d",i,r,`Groep ${r[3]}`)}${HI.map((h,q)=>q?`<td>${inp(`i-${i}-${q+4}`,r[q+4],`Groep ${r[3]}, ${h}`,q>6&&(r[3]<REFV||vak==DMT)?"disabled":`data-i="${i}" data-q="${q+4}"`)}</td>`:"").join("")}')
+r('<tr class="fout" id="f-${i}"${ctrl(r)[2]?"":" hidden"}><td colspan="${HI.length+2}">', '<tr class="fout" id="f-${i}"${ctrl(r)[2]?"":" hidden"}><td colspan="${HI.length+3}">')
+r('<p class="note">Niveau I is het hoogst, niveau V het laagst.', '${xUitleg}<p class="note">Niveau I is het hoogst, niveau V het laagst.')
+r('S.p=Array.isArray(d.subs)?d.subs:[];', 'S.p=Array.isArray(d.subs)?d.subs:[];S.x=Object.fromEntries((Array.isArray(d.x)?d.x:[]).filter(x=>Array.isArray(x)&&x.length==6).map(x=>[x.slice(0,5).join("|"),+x[5]]));')
+r(',p:Object.fromEntries((S.p||[]).map(r=>[pkey(r),JSON.stringify(r)]))}', ',p:Object.fromEntries((S.p||[]).map(r=>[pkey(r),JSON.stringify(r)])),xo:Object.assign({},S.x||{})}')
+r('subs=(S.p||[]).filter(r=>(last.p||{})[pkey(r)]!==JSON.stringify(r)),i=JSON.stringify(S.i),body={rows};if(i!==last.i)body.settings=S.i;if(!rows.length&&!subs.length&&!body.settings){',
+  'subs=(S.p||[]).filter(r=>(last.p||{})[pkey(r)]!==JSON.stringify(r)),xs=xDiff(),i=JSON.stringify(S.i),body={rows};if(i!==last.i)body.settings=S.i;if(!rows.length&&!subs.length&&!xs.length&&!body.settings){')
+r('const part={rows:rows.slice(k,k+400),subs:subs.slice(k,k+400)};', 'const part={rows:rows.slice(k,k+400),subs:subs.slice(k,k+400),x:k?[]:xs};')
+r('last.p=last.p||{};subs.forEach(r=>last.p[pkey(r)]=JSON.stringify(r));', 'last.p=last.p||{};subs.forEach(r=>last.p[pkey(r)]=JSON.stringify(r));last.xo=Object.assign({},S.x||{});')
+r('S.d=leeg();(S.p||[]).forEach(r=>{for(let q=4;q<14;q++)r[q]=null});', 'S.d=leeg();S.x={};(S.p||[]).forEach(r=>{for(let q=4;q<14;q++)r[q]=null});')
+
+r('kk,["Aantal leerlingen",E.a.n||"–","getoetst bij eind"]):', 'kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,"Eind",v,[3,4,5,6,7])||"getoetst bij eind"]):')
+r('kk,["Aantal leerlingen",E.a.n||"–","getoetst"]),', 'kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,ms[0],v,[3,4,5,6,7])||"getoetst"]),')
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
