@@ -18,8 +18,34 @@ require_once __DIR__ . '/inc/schema.php';
 db()->exec(results_sub_sql(db_driver())); // bestaat ook bij installaties van vóór de parallelgroepen
 db()->exec(school_logo_sql(db_driver()));
 db()->exec(results_excl_sql(db_driver())); // niet meegetelde leerlingen
+db()->exec(dl_recent_sql(db_driver()));     // laatste downloads (instellingen, geen documenten)
 function school_logo(int $sid): ?string { $r = one('SELECT data FROM school_logo WHERE school_id = ?', [$sid]); return $r ? $r['data'] : null; }
 const SUBS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const DL_KEEP = 20;
+// welke downloads een rol zelf kan maken; de lijst 'Laatste downloads' toont alleen die soorten
+const DL_KINDS = ['beheerder' => ['rapport-pdf', 'groepsanalyse-pdf', 'teambespreking-pptx'], 'ib' => ['rapport-pdf', 'groepsanalyse-pdf', 'teambespreking-pptx'], 'leerkracht' => ['rapport-pdf', 'groepsanalyse-pdf', 'teambespreking-pptx']];
+// instellingen van een download: alleen korte, platte waarden (vak, meting, jaar, keuzes); geen leerlinggegevens
+function clean_dl_settings($s): ?string
+{
+    if (!is_array($s) || count($s) > 20) return null;
+    $o = [];
+    foreach ($s as $k => $v) {
+        if (!is_string($k) || !preg_match('/^[a-z]{1,12}$/', $k)) return null;
+        if (is_array($v)) {
+            if (count($v) > 12) return null;
+            $w = [];
+            foreach ($v as $k2 => $x) {
+                if (!is_string($k2) || !preg_match('/^[a-z]{1,12}$/', $k2) || !(is_bool($x) || is_int($x))) return null;
+                $w[$k2] = is_bool($x) ? $x : (int)$x;
+            }
+            $o[$k] = $w;
+        } elseif (is_string($v)) { if (mb_strlen($v) > 40) return null; $o[$k] = $v; }
+        elseif (is_int($v) || is_bool($v) || $v === null) $o[$k] = $v;
+        else return null;
+    }
+    $j = json_encode($o, JSON_UNESCAPED_UNICODE);
+    return strlen($j) <= 1500 ? $j : null;
+}
 $uid = (int)$u['id'];
 $role = $u['role'];
 $a = (string)($_GET['a'] ?? '');
@@ -442,7 +468,25 @@ try {
             $t = (string)($in['t'] ?? '');
             if (!in_array($t, ['rapport-pdf', 'groepsanalyse-pdf', 'teambespreking-pptx'], true)) fail('Onbekend.');
             audit($sid, $uid, 'download', $t);
+            if (isset($in['s'])) {
+                $set = clean_dl_settings($in['s']);
+                $sum = trim(preg_replace('/\s+/u', ' ', (string)($in['sum'] ?? '')));
+                if ($set !== null && $sum !== '') {
+                    q('INSERT INTO dl_recent (school_id, user_id, kind, settings, summary, created_at) VALUES (?,?,?,?,?,?)', [$sid, $uid, $t, $set, mb_substr($sum, 0, 240), now()]);
+                    $old = q('SELECT id FROM dl_recent WHERE school_id = ? ORDER BY id DESC LIMIT 1000 OFFSET ' . DL_KEEP, [$sid])->fetchAll();
+                    foreach ($old as $o) q('DELETE FROM dl_recent WHERE id = ?', [(int)$o['id']]);
+                }
+            }
             out(['ok' => true]);
+
+        case 'downloads':
+            $kinds = DL_KINDS[$role] ?? [];
+            if (!$kinds) out(['downloads' => []]);
+            $ph = implode(',', array_fill(0, count($kinds), '?'));
+            $n = max(1, min(DL_KEEP, (int)($_GET['n'] ?? 5)));
+            $rows = q("SELECT d.id, d.kind, d.settings, d.summary, d.created_at, u.name FROM dl_recent d LEFT JOIN users u ON u.id = d.user_id WHERE d.school_id = ? AND d.kind IN ($ph) ORDER BY d.id DESC LIMIT $n", array_merge([$sid], $kinds))->fetchAll();
+            foreach ($rows as &$r) $r['settings'] = json_decode($r['settings'], true);
+            out(['downloads' => $rows]);
 
         case 'log':
             need('beheerder');
@@ -485,6 +529,7 @@ try {
                 'resultaten_per_groep' => q('SELECT jaar, meting, vak, groep, sub AS groep_letter, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results_sub WHERE school_id = ? ORDER BY jaar, vak, meting, groep, sub', [$sid])->fetchAll(),
                 'gebruikers' => users_of($sid),
                 'schoollogo' => school_logo($sid),
+                'laatste_downloads' => q('SELECT d.created_at, d.kind AS soort, d.summary AS omschrijving, d.settings AS instellingen, u.email FROM dl_recent d LEFT JOIN users u ON u.id = d.user_id WHERE d.school_id = ? ORDER BY d.id', [$sid])->fetchAll(),
                 'versies' => q('SELECT v.created_at, v.kind, v.note, v.nrows, u.email FROM versions v LEFT JOIN users u ON u.id = v.user_id WHERE v.school_id = ? ORDER BY v.id', [$sid])->fetchAll(),
                 'logboek' => q('SELECT a.created_at, a.action, a.detail, u.email FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.school_id = ? ORDER BY a.id', [$sid])->fetchAll(),
             ];
@@ -501,6 +546,7 @@ try {
             q('DELETE FROM audit WHERE school_id = ?', [$sid]);
             q('DELETE FROM school_logo WHERE school_id = ?', [$sid]);
             q('DELETE FROM results_excl WHERE school_id = ?', [$sid]);
+            q('DELETE FROM dl_recent WHERE school_id = ?', [$sid]);
             q('DELETE FROM schools WHERE id = ?', [$sid]);       // accounts, resultaten en uitnodigingen gaan mee
             db()->commit();
             audit(null, null, 'school verwijderd door de school zelf', 'school #' . $sid);

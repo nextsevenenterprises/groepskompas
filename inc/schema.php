@@ -105,6 +105,7 @@ function schema_sql(string $driver): array
     $s[] = 'CREATE INDEX ' . ($my ? '' : 'IF NOT EXISTS ') . 'idx_audit ON audit (school_id, created_at)';
     $s[] = results_sub_sql($driver);
     $s[] = results_excl_sql($driver);
+    $s[] = dl_recent_sql($driver);
     return $s;
 }
 
@@ -251,5 +252,24 @@ function school_logo_sql(string $driver): string
         data $txt NOT NULL,
         updated_at DATETIME NOT NULL,
         updated_by INT NULL
+    )$tail";
+}
+
+// laatste downloads per school: alleen de instellingen en een korte omschrijving, nooit het document zelf (max. 20 per school)
+function dl_recent_sql(string $driver): string
+{
+    $my = $driver === 'mysql';
+    $id = $my ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $fk = $my ? 'INT UNSIGNED' : 'INTEGER';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    return "CREATE TABLE IF NOT EXISTS dl_recent (
+        id $id,
+        school_id $fk NOT NULL,
+        user_id $fk NULL,
+        kind VARCHAR(24) NOT NULL,
+        settings TEXT NOT NULL,
+        summary VARCHAR(240) NOT NULL,
+        created_at DATETIME NOT NULL,
+        FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
     )$tail";
 }

@@ -52,7 +52,7 @@ PK.pnj=()=>sel("pnj","Vergelijk met",[0,1,2,3,4,5,6,7,8,9,10].map(n=>[n,n==0?"Al
 const PKL=["#007c80","#f28c28","#5a3fa0","#2d8a3e","#b03a6e","#4a5f5e"];
 const licht=h=>{const n=parseInt(h.slice(1),16),m=x=>Math.round(x+(255-x)*.55);return"#"+[n>>16,n>>8&255,n&255].map(x=>m(x).toString(16).padStart(2,"0")).join("")};
 M.dwars=function(){const{vak:v,gr:g}=S.k,beide=g!=8&&S.k.pmet=="beide",ms=g==8?["Midden"]:beide?MET:[MET.includes(S.k.pmet)?S.k.pmet:S.k.met],
-  Jsel=SJ(),ji=JAREN.indexOf(Jsel),nj=Math.max(0,Math.min(10,+S.k.pnj||0)),W=JAREN.slice(Math.max(Math.min(FJ(),ji),ji-nj),ji+1),gn0=gn(g,ms[0]);
+  Jsel=SJ(),ji=JAREN.indexOf(Jsel),nj=Math.max(0,Math.min(10,+S.k.pnj||0)),W=PRINTMODE?printJaren(Jsel):JAREN.slice(Math.max(Math.min(FJ(),ji),ji-nj),ji+1),gn0=gn(g,ms[0]);
  const mnaam=m=>g==8?"begintoets (B8)":gem(m)+"meting",mk=m=>m=="Midden"?"M":"E",T="Dwarsdoorsnede: parallelgroepen vergelijken";
  const nmax=Math.max(1,...W.map(j=>npar(j,g))),L=LET.slice(0,nmax).split("");
  const B=[];for(const j of W){if(npar(j,g)<2)continue;for(const m of ms)for(const r of subsOf(j,m,v,g)){if(leegR(r))continue;B.push({j,m,l:r[14],naam:pname(g,r[14]),a:aggR([r]),nv:nVS(v,m,g)})}}

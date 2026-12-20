@@ -2,8 +2,12 @@
 let SLOGO=null; // {d: data-URL, r: breedte/hoogte}
 function setSLogo(d){SLOGO=null;if(!d)return;const i=new Image();i.onload=()=>{SLOGO={d,r:i.naturalWidth/i.naturalHeight||1};
  if(document.getElementById("slp"))show()};i.src=d}
+// kop rechts in elke PDF-pagina: schoollogo (max. 10 mm hoog, verhouding blijft) rechts uitgelijnd boven de schoolnaam, daaronder de datum
+function schoolHead(g,xr,y){const dt=new Date().toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"});
+ if(SLOGO&&g.img){schoolLogo(g,xr,y-4.6,10);g.text(S.i.school,xr,y+9.6,3.8,g.ink,1,"end");g.text(dt,xr,y+14,3.2,g.mut,0,"end")}
+ else{g.text(S.i.school,xr,y+6.5,3.8,g.ink,1,"end");g.text(dt,xr,y+12,3.2,g.mut,0,"end")}}
 function schoolLogo(g,xr,y,h){if(!SLOGO||!g.img)return;const w=Math.min(h*SLOGO.r,h*3);g.img(SLOGO.d,xr-w,y+(h-w/SLOGO.r)/2,w,w/SLOGO.r)}
-function logoBlock(){return`<div class="slb" id="slp"><h3>Logo van de school</h3><p class="note">Komt naast de schoolnaam in de app, de PDF-rapporten, de groepsanalyses en de PowerPoint. Het logo van Groepskompas blijft daarnaast staan. PNG of JPG.</p>
+function logoBlock(){return`<div class="slb" id="slp"><h3>Logo van de school</h3><p class="note">Komt boven de schoolnaam in de PDF-rapporten, de groepsanalyses en de PowerPoint. Het logo van Groepskompas blijft daarnaast staan. PNG of JPG.</p>
 <div class="slrow">${SLOGO?`<img src="${SLOGO.d}" alt="Huidig logo van de school" class="slprev">`:`<span class="slleeg">Nog geen logo</span>`}
 ${IS_ADMIN?`<label class="btn" for="sl-file">${SLOGO?"Ander logo kiezen":"Logo uploaden"}</label><input type="file" id="sl-file" accept="image/png,image/jpeg" class="vh">${SLOGO?`<button class="btn" id="sl-del">Logo verwijderen</button>`:""}`:`<span class="note">Alleen de directie kan het logo wijzigen.</span>`}
 <span id="sl-out" class="out" aria-live="polite"></span></div></div>`}

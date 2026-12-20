@@ -52,12 +52,17 @@ function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
   for(let r=0;r<nr;r++){x=X;cw.forEach(w=>{g.path([[x,y],[x+w-.6,y],[x+w-.6,y+6.8],[x,y+6.8],[x,y]],"#cfdede",.25);x+=w});y+=7.4}}
  // paginanummers over het geheel
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);g.rect(X+120,285.5,W-120,4.5,"#ffffff");g.text(`Pagina ${i} van ${n}`,X+W,288.5,2.6,g.mut,0,"end")}}
-async function exportGa(btn,which){const old=btn.textContent;btn.disabled=true;btn.textContent="PDF wordt gemaakt…";
- try{if(!window.jspdf)throw new Error("De PDF-module is niet geladen.");const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),groups=which=="all"?GR:[S.k.gr];
-  d.setProperties({title:"Groepsanalyse Groepskompas"});gaPages(d,groups);logEv("groepsanalyse-pdf");
-  const data=d.output("blob"),filename=`Groepskompas_groepsanalyse_${which=="all"?"alle_groepen":"groep_"+S.k.gr}_${S.k.vak}_${SJ()}.pdf`.replace(/[()]/g,"").replace(/ /g,"_");
+// P = {vak, jaar, which, gr} bij 'Opnieuw downloaden'; zonder P de huidige keuze. Grafieken door de jaren: max. 5 schooljaren (printJaren).
+async function exportGa(btn,which,P){const old=btn.textContent;btn.disabled=true;btn.textContent="PDF wordt gemaakt…";const k0={vak:S.k.vak,jaar:S.k.jaar,gr:S.k.gr};
+ try{if(!window.jspdf)throw new Error("De PDF-module is niet geladen.");
+  if(P){if(VAK.includes(P.vak))S.k.vak=P.vak;if(JAREN.includes(P.jaar))S.k.jaar=P.jaar;if(GR.includes(+P.gr))S.k.gr=+P.gr}
+  const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),groups=which=="all"?GR:[S.k.gr];
+  d.setProperties({title:"Groepsanalyse Groepskompas"});printSync(()=>gaPages(d,groups));
+  const s={vak:S.k.vak,jaar:SJ(),which,gr:S.k.gr},filename=`Groepskompas_groepsanalyse_${which=="all"?"alle_groepen":"groep_"+S.k.gr}_${S.k.vak}_${SJ()}.pdf`.replace(/[()]/g,"").replace(/ /g,"_");
+  Object.assign(S.k,k0);logEv("groepsanalyse-pdf",{s,sum:`${which=="all"?"Alle groepen":s.gr==8?"Groep 8 (B8)":"Groep "+s.gr}, ${s.vak}`+(jarenSom(s.jaar)||" · "+s.jaar)});
+  const data=d.output("blob");
   if(!dlReady){const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
   else{if(dl===undefined)await dlReady;if(!dl)throw new Error("Opslaan kan niet in deze weergave.");await dl.save({filename,data})}}
- catch(e){alert("De groepsanalyse is niet gemaakt: "+e.message)}finally{btn.disabled=false;btn.textContent=old}}
+ catch(e){alert("De groepsanalyse is niet gemaakt: "+e.message)}finally{Object.assign(S.k,k0);btn.disabled=false;btn.textContent=old}}
 $("m").addEventListener("click",e=>{const b=e.target.closest("button[data-ga]");if(b)exportGa(b,b.dataset.ga)});
 window.__t.gaPages=gaPages;window.__t.gaText=g=>gaText(gaFacts(g));

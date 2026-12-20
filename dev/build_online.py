@@ -46,6 +46,7 @@ tr.sub td:first-child{padding-left:18px}tr.ptot td{background:var(--soft);font-w
 .fbbox .check{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.fbbox .check input{width:20px;height:20px;flex:none;margin-top:2px}.fbact{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 tr.fout td{color:var(--no);font-weight:600;font-size:14px;padding:0 8px 10px;text-align:left}
 '''
+css += '.dlr{margin-top:28px}.dll{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}.dll li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}.dll li>div{flex:1 1 320px;line-height:1.45}.kvset{border:0;padding:0;margin:10px 0}.kvset .check b{font-weight:600}'
 (out / 'assets/app.css').write_text(css)
 
 js = re.findall(r'<script>\n(\{\n// ---------- gegevens.*?)</script>', src, re.S)[0]
@@ -107,7 +108,7 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text() + "\n" + (R / "online/jetamania/dev/nav.js").read_text() + "\n" + (R / "online/jetamania/dev/parallel.js").read_text() + "\n" + (R / "online/jetamania/dev/abonnement.js").read_text() + "\n" + (R / "online/jetamania/dev/schoollogo.js").read_text() + "\n" + (R / "online/jetamania/dev/excl.js").read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text() + "\n" + (R / "online/jetamania/dev/nav.js").read_text() + "\n" + (R / "online/jetamania/dev/parallel.js").read_text() + "\n" + (R / "online/jetamania/dev/abonnement.js").read_text() + "\n" + (R / "online/jetamania/dev/schoollogo.js").read_text() + "\n" + (R / "online/jetamania/dev/excl.js").read_text() + "\n" + (R / "online/jetamania/dev/downloads.js").read_text())
 # ---------- naam en logo: Groepskompas ----------
 import re as _re
 js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z,dark){const q=z/44,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
@@ -335,6 +336,19 @@ r('S.d=leeg();(S.p||[]).forEach(r=>{for(let q=4;q<14;q++)r[q]=null});', 'S.d=lee
 
 r('kk,["Aantal leerlingen",E.a.n||"–","getoetst bij eind"]):', 'kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,"Eind",v,[3,4,5,6,7])||"getoetst bij eind"]):')
 r('kk,["Aantal leerlingen",E.a.n||"–","getoetst"]),', 'kk,["Aantal leerlingen",E.a.n||"–",xTekst(j,ms[0],v,[3,4,5,6,7])||"getoetst"]),')
+# ---------- downloads: jarenregel (max. 5), schoolkop rechts, keuzes rapport, laatste downloads ----------
+r('const venster=j=>{const i=JAREN.indexOf(j),f=Math.min(FJ(),i);return JAREN.slice(Math.max(f,i-S.k.nj),i+1)};',
+  'let PRINTMODE=false; // true tijdens het maken van een download\n'
+  'const PRINTMAX=5,printJaren=j=>{const i=JAREN.indexOf(j),f=Math.min(FJ(),i);return i<0?[]:JAREN.slice(Math.max(f,i-PRINTMAX+1),i+1)},printSync=fn=>{const o=PRINTMODE;PRINTMODE=true;try{return fn()}finally{PRINTMODE=o}};\n'
+  'const venster=j=>{if(PRINTMODE)return printJaren(j);const i=JAREN.indexOf(j),f=Math.min(FJ(),i);return JAREN.slice(Math.max(f,i-S.k.nj),i+1)};')
+r('schoolLogo(g,X+W-Math.max(g.w(S.i.school,3.8,1),g.w("30 september 2026",3.2))-3,y-.5,12);g.text(S.i.school,X+W,y+6.5,3.8,g.ink,1,"end");g.text(new Date().toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"}),X+W,y+12,3.2,g.mut,0,"end");',
+  'schoolHead(g,X+W,y);')
+r('const models=w=>(w=="alles"?', 'const models=w=>w=="alles"?rapModels():models0(w),models0=w=>(w=="alles"?')
+r('function makePdf(w){const d=', 'function makePdf(w){return printSync(()=>makePdf0(w))}\nfunction makePdf0(w){const d=')
+r('function preview(w,t=""){', 'function preview(w,t){return printSync(()=>preview0(w,t))}\nfunction preview0(w,t=""){')
+r('logEv("rapport-pdf");', 'logEv("rapport-pdf",w=="alles"?rapRec():null);')
+r('const logEv=t=>{try{if(LOADED&&!GATE)api("event",{t}).catch(()=>{})}catch{}};', 'const logEv=(t,x)=>{try{if(LOADED&&!GATE)api("event",{t,...(x||{})}).then(()=>{if(x)dlLoad(1)},()=>{})}catch{}};')
+r('return{g,m,j,a:agg({j,m,v,g}),nv:nVS(v,m,g)}})),Q=nc(v,R)', 'return{g,m,j,a:agg({j,m,v,g}),nv:nVS(v,m,g)}})).filter(x=>!PRINTMODE||x.j>=(printJaren(SJ())[0]||"")),Q=nc(v,R)')
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]

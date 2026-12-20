@@ -82,3 +82,4 @@ tr.sub td:first-child{padding-left:18px}tr.ptot td{background:var(--soft);font-w
 .fbl{font-weight:600;display:block;margin-bottom:4px}#fb-msg{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .fbbox .check{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.fbbox .check input{width:20px;height:20px;flex:none;margin-top:2px}.fbact{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 tr.fout td{color:var(--no);font-weight:600;font-size:14px;padding:0 8px 10px;text-align:left}
+.dlr{margin-top:28px}.dll{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}.dll li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}.dll li>div{flex:1 1 320px;line-height:1.45}.kvset{border:0;padding:0;margin:10px 0}.kvset .check b{font-weight:600}
