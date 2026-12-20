@@ -3,7 +3,7 @@
 // Alleen directie en IB (de rest ziet Instellingen niet; de server weigert opslaan voor leerkrachten).
 // {volgende meting} wordt bij het printen ingevuld: "eindmeting", "volgende middenmeting" of bij groep 8 "doorstroomtoets".
 // Opslag: S.i.gb = {v:2, r:[4 koppen, "" = standaard], q?:[{s,rub,q,h,tab,th,rows}]}; zonder q gelden de standaardvragen.
-const GB_RUB=["Signaleren","Verklaren","Onderwijskeuzes","Concreet maken: wie, wat, wanneer?"];
+const GB_RUB=["Signaleren","Verklaren","Onderwijskeuzes","Concretiseren"];
 const GB_DEF=[
  {s:0,rub:0,q:"Wat valt op?",h:"Wat herken je in de cijfers, en wat verrast je?",tab:false,th:[],rows:0},
  {s:1,rub:1,q:"Hoe verklaren we dit?",h:"Denk aan aanbod, leertijd, instructie en de groep zelf.",tab:false,th:[],rows:0},
