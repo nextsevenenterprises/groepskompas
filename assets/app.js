@@ -326,8 +326,10 @@ async function act(b,a){const id=+b.dataset.id,v=i=>($(i)?.value||"").trim();
  }catch(e){const o={dpa:"dpa-out",pw:"pw-out",sname:"sn-out",delschool:"del-out",ulink:"u-out",udel:"u-out",toggle:"u-out",invite:"t-out"}[a];if(o&&$(o)){$(o).innerHTML="";const p=document.createElement("p");p.className="out no";p.textContent=e.message;$(o).append(p)}else alert(e.message)}}
 $("m").addEventListener("change",async e=>{const t=e.target;if(!t.dataset.urole)return;try{await api("user_update",{id:+t.dataset.urole,role:t.value});TEAM=null;show()}catch(err){const o=$("u-out");o.innerHTML="";const p=document.createElement("p");p.className="out no";p.textContent=err.message;o.append(p);TEAM=null;setTimeout(show,2500)}});
 
-// ---------- PowerPoint voor de teambespreking ----------
-// Hoofdstukken (te kiezen): school, groepen (naast elkaar en door de jaren), dwarsdoorsnede, referentieniveaus, bespreekvragen.
+// ---------- PowerPoint voor de schoolbespreking (knop: Teambespreking) ----------
+// Opbouw: titeldia, alle vakken in één oogopslag, dan per vak een hoofdstuk (scheidingsdia, trend van de school,
+// scheidingsdia "groepen vergelijken", groepen naast elkaar, in cijfers, niveaus, groei, dwarsdoorsnede, referentieniveaus,
+// groepen door de jaren) en tot slot de vragen van de schoolbespreking. Per onderdeel aan of uit te zetten.
 // Tussen de hoofdstukken een scheidingsdia in de stijl van de titeldia. Grafieken door de jaren: alle schooljaren met gegevens, maximaal de laatste 5 (printJaren).
 const PX={d:"007c80",t:"00a6a6",l:"9ed9d9",lo:"f9b872",o:"f28c28",ink:"12302f",mut:"4c6867",ok:"1e7a3c",okb:"dcf2e3",no:"b3261e",nob:"fbe0de",line:"d3e4e3",soft:"eaf6f6"};
 const NIVC=[PX.d,PX.t,PX.l,PX.lo,PX.o],FONT="Calibri";
@@ -336,12 +338,11 @@ function logoPng(){return new Promise(ok=>{const g=svgCtx();logo(g,0,0,100,1);co
 const r1=x=>isN(x)?Math.round(x*10)/10:null,p0=x=>isN(x)?Math.round(x*1000)/10:null;
 async function makePptx(PO={}){
  await loadPptx();Object.assign(PX,{d:C.d.slice(1),t:C.t.slice(1),l:C.l.slice(1),lo:C.lo.slice(1),o:C.o.slice(1),soft:C.s.slice(1)});NIVC.splice(0,5,PX.d,PX.t,PX.l,PX.lo,PX.o);
- const v=VAK.includes(PO.vak)?PO.vak:S.k.vak,m=MET.includes(PO.met)?PO.met:S.k.met,j=JAREN.includes(PO.jaar)?PO.jaar:S.k.jaar,o={...PPT_DEF,...(PO.o||{})},school=S.i.school||"School",vj=JAREN[JAREN.indexOf(j)-1],W=printJaren(j),LG=GR.filter(g=>g<8),z0=S.i.nn[0];
+ const VV=pptVakken(PO),m=MET.includes(PO.met)?PO.met:S.k.met,j=JAREN.includes(PO.jaar)?PO.jaar:S.k.jaar,o={...PPT_DEF,...(PO.o||{})},school=S.i.school||"School",vj=JAREN[JAREN.indexOf(j)-1],W=printJaren(j),LG=GR.filter(g=>g<8),z0=S.i.nn[0];
  const gm=g=>g==8?"Midden":m,gl=g=>g==8?"Groep 8 (B8)":"Groep "+g,mt=gem(m)+"meting";
- const A=agg({j,m,v}),P=vj?agg({j:vj,m,v}):null,nv=nVS(v,m),Gs=GR.map(g=>({g,a:agg({j,m:gm(g),v,g}),p:vj?agg({j:vj,m:gm(g),v,g}):null,nv:nVS(v,gm(g),g)}));
- const pp=new PptxGenJS();pp.layout="LAYOUT_WIDE";pp.author="Groepskompas";pp.company=school;pp.title=`Schoolbespreking ${v}, ${mt} ${j}`;
+ const pp=new PptxGenJS();pp.layout="LAYOUT_WIDE";pp.author="Groepskompas";pp.company=school;pp.title=`Schoolbespreking ${mt} ${j}`;
  pp.theme={headFontFace:FONT,bodyFontFace:FONT};
- const LOGO=await logoPng(),foot=`Groepskompas · ${school} · ${v}, ${mt} ${j}`;
+ const LOGO=await logoPng(),foot=`Groepskompas · ${school} · schoolbespreking, ${mt} ${j}`;
  pp.defineSlideMaster({title:"G",background:{color:"FFFFFF"},objects:[{rect:{x:0,y:0,w:13.333,h:.12,fill:{color:PX.d}}},{text:{text:foot,options:{x:.5,y:7.02,w:9,h:.3,fontSize:10,color:PX.mut,fontFace:FONT}}},...(SLOGO?[{image:{data:SLOGO.d,x:12.83-Math.min(.4*SLOGO.r,1.6),y:.24,w:Math.min(.4*SLOGO.r,1.6),h:Math.min(.4*SLOGO.r,1.6)/SLOGO.r}}]:[]),{text:{text:school,options:{x:8.83,y:SLOGO?.24+Math.min(.4*SLOGO.r,1.6)/SLOGO.r+.04:.3,w:4,h:.3,fontSize:11,bold:true,color:PX.ink,fontFace:FONT,align:"right",margin:0}}}],slideNumber:{x:12.3,y:7.02,w:.6,h:.3,fontSize:10,color:PX.mut,fontFace:FONT,align:"right"}});
  const slide=(t,sub)=>{const s=pp.addSlide({masterName:"G"});s.addText(t,{x:.5,y:.3,w:8.6,h:.7,fontSize:28,bold:true,color:PX.ink,fontFace:FONT,fit:"shrink"});if(sub)s.addText(sub,{x:.5,y:.95,w:9.4,h:.45,fontSize:15,color:PX.mut,fontFace:FONT});return s};
  const ax={catAxisLabelFontSize:12,valAxisLabelFontSize:11,catAxisLabelColor:PX.mut,valAxisLabelColor:PX.mut,valGridLine:{color:"E5EEEE",size:.75},catAxisLineShow:false,valAxisLineShow:false,legendFontSize:12,legendColor:PX.ink,legendFontFace:FONT,catAxisLabelFontFace:FONT,valAxisLabelFontFace:FONT};
@@ -358,35 +359,37 @@ async function makePptx(PO={}){
   s.addText("Groepskompas",{x:2,y:.8,w:5.5,h:.5,fontSize:20,bold:true,color:"FFFFFF",fontFace:FONT});s.addText("Groepsresultaten in één oogopslag",{x:2,y:1.25,w:5.5,h:.4,fontSize:14,color:"DDF2F2",fontFace:FONT});
   let y=.75;if(SLOGO){const h=.95,w=Math.min(h*SLOGO.r,2.85),hh=w/SLOGO.r;s.addShape("roundRect",{x:12.63-w-.3,y:.55,w:w+.3,h:hh+.3,fill:{color:"FFFFFF"},line:{color:"FFFFFF"},rectRadius:.1});s.addImage({data:SLOGO.d,x:12.63-w-.15,y:.7,w,h:hh});y=.55+hh+.4}
   s.addText(school,{x:7.6,y,w:5.03,h:.45,fontSize:18,bold:true,color:"FFFFFF",fontFace:FONT,align:"right",margin:0})};
- const DG=o.dwars?pptDwarsGr(j,v,m):[],g3r=GR.filter(g=>g>=REFV),hasRef=v!==DMT&&g3r.some(g=>agg({j,m:gm(g),v,g}).ref.n);
- const H=[o.school&&["school",`De school in één oogopslag – ${v}, ${mt} ${j}`,"Het totaalbeeld van groep 3 tot en met 7, en hoe de school zich door de jaren ontwikkelt."],
-  o.groepen&&["groepen","Groepen door de jaren – hoe ontwikkelen de groepen zich?","Alle groepen naast elkaar in "+j+", en per groep de vorige schooljaren (elk jaar andere leerlingen)."],
-  DG.length&&["dwars","Dwarsdoorsnede – parallelgroepen vergeleken",`De groepen van ${lijst(DG.map(g=>"groep "+g))} naast elkaar.`],
-  o.ref&&hasRef&&["ref","Referentieniveaus – 1F, 2F en 1S","Groep 6, 7 en 8 tegen de eigen doelen. Groep 8: begintoets (B8)."],
-  o.vragen&&["vragen","Bespreekvragen","Van data naar morgen in de klas: wat zien we, wat verklaart het en wat doen we?"]].filter(Boolean);
- const sep=k=>{const i=H.findIndex(x=>x[0]==k);if(i<0||H.length<2)return;const s=pp.addSlide();kop(s);
-  s.addText(`Deel ${i+1} van ${H.length}`,{x:.7,y:2.75,w:12,h:.5,fontSize:18,color:"DDF2F2",fontFace:FONT});
-  s.addText(H[i][1],{x:.7,y:3.25,w:11.9,h:1.5,fontSize:38,bold:true,color:"FFFFFF",fontFace:FONT,valign:"top",fit:"shrink"});
-  s.addText(H[i][2],{x:.7,y:4.85,w:11.9,h:.9,fontSize:20,color:"FFFFFF",fontFace:FONT,valign:"top"});
-  s.addText(`${v}, ${mt} ${j} · ${datum}`,{x:.7,y:6.4,w:12,h:.4,fontSize:14,color:"DDF2F2",fontFace:FONT})};
+ // scheidingsdia in de stijl van de titeldia
+ const sepS=(boven,titel,sub,onder)=>{const s=pp.addSlide();kop(s);
+  s.addText(boven,{x:.7,y:2.75,w:12,h:.5,fontSize:18,color:"DDF2F2",fontFace:FONT});
+  s.addText(titel,{x:.7,y:3.25,w:11.9,h:1.5,fontSize:38,bold:true,color:"FFFFFF",fontFace:FONT,valign:"top",fit:"shrink"});
+  if(sub)s.addText(sub,{x:.7,y:4.85,w:11.9,h:.9,fontSize:20,color:"FFFFFF",fontFace:FONT,valign:"top"});
+  s.addText(onder,{x:.7,y:6.4,w:12,h:.4,fontSize:14,color:"DDF2F2",fontFace:FONT})};
+ const NV=VV.length+(o.vragen?1:0),sepV=()=>{if(NV>1)sepS(`Deel ${NV} van ${NV}`,"Bespreekvragen","Van data naar morgen in de klas: wat zien we, wat verklaart het en wat doen we?",`${mt} ${j} · ${datum}`)};
  // 1. titel
  {const s=pp.addSlide();kop(s);
-  s.addText("Schoolbespreking",{x:.7,y:2.7,w:12,h:.6,fontSize:24,color:"DDF2F2",fontFace:FONT});
-  s.addText(v,{x:.7,y:3.3,w:12,h:1.1,fontSize:48,bold:true,color:"FFFFFF",fontFace:FONT});
-  s.addText(`${m}meting ${j}`,{x:.7,y:4.4,w:12,h:.6,fontSize:26,color:"FFFFFF",fontFace:FONT});
-  if(H.length>1)s.addText("In deze bespreking: "+H.map((x,i)=>`${i+1}. ${x[1].split(" – ")[0]}`).join("   "),{x:.7,y:5.3,w:12,h:.5,fontSize:15,color:"DDF2F2",fontFace:FONT});
+  s.addText("Schoolbespreking",{x:.7,y:2.7,w:12,h:1.1,fontSize:48,bold:true,color:"FFFFFF",fontFace:FONT});
+  s.addText(`${m}meting ${j}`,{x:.7,y:3.8,w:12,h:.6,fontSize:26,color:"FFFFFF",fontFace:FONT});
+  s.addText("In deze bespreking: "+[...VV,...(o.vragen?["bespreekvragen"]:[])].map((x,i)=>`${i+1}. ${x}`).join("   "),{x:.7,y:5.1,w:12,h:.8,fontSize:15,color:"DDF2F2",fontFace:FONT,valign:"top"});
   s.addText(datum,{x:.7,y:6.3,w:12,h:.4,fontSize:14,color:"DDF2F2",fontFace:FONT})}
- if(o.school){sep("school");
- // 2. school in één oogopslag
- {const tl=Gs.filter(x=>x.g<8&&tVS(x.a.vs,x.nv)),okn=tl.filter(x=>tVS(x.a.vs,x.nv)=="ok").length,d=dif(A.vs,P?.vs),x1=z0?xN(z0,A):null,n1=z0?nN(z0,v,0):null;
-  const s=slide("De school in één oogopslag",`${v}, ${mt} ${j} · groep 3 t/m 7 (groep 8 maakt alleen de B8)`);
-  tile(s,.5,1.7,3,"Gem. vaardigheidsscore",f1(A.vs),nv?`norm ${f1(nv).replace(",0","")}`:"gewogen per leerling",tVS(A.vs,nv));
-  tile(s,3.6,1.7,3,z0?`Niveau ${lR(z0)}`:"Aantal leerlingen",z0?pc(x1):String(A.n||"–"),z0?(n1==null?"geen norm":`norm ${MN(z0)} ${pc(n1)}`):"in de analyse",z0?tN(x1,z0,n1):"");
-  tile(s,6.7,1.7,3,"Verschil met vorig jaar",sg(d),vj?`${vj}: ${f1(P?.vs)}`:"geen vorig jaar",tD(d)=="up"?"ok":tD(d)=="dn"?"no":"");
-  tile(s,9.8,1.7,3,"Groepen op norm",tl.length?`${okn} van ${tl.length}`:"–","vaardigheidsscore",tl.length?okn==tl.length?"ok":okn<tl.length/2?"no":"":"");
-  const no=tl.filter(x=>tVS(x.a.vs,x.nv)=="no").map(x=>x.g);
-  s.addText([{text:"Wat zien we?",options:{bold:true,breakLine:true,fontSize:18,color:PX.d}},{text:`Het schoolgemiddelde is ${f1(A.vs)}${nv?` (norm ${f1(nv).replace(",0","")})`:""}${isN(d)?`, ${d>=0?"hoger":"lager"} dan vorig jaar (${sg(d)})`:""}. `+(tl.length?`${okn} van de ${tl.length} groepen halen de norm voor de vaardigheidsscore${no.length?`; aandacht voor groep ${lijst(no)}`:""}.`:""),options:{fontSize:16,color:PX.ink}}],{x:.5,y:4,w:12.3,h:1.6,fontFace:FONT,valign:"top"});
-  s.addNotes(`Start met het totaalbeeld. Schoolgemiddelde ${f1(A.vs)}, ${A.n||0} leerlingen in groep 3 t/m 7. Vraag het team: wat valt jullie als eerste op?`)}
+ // 2. alle vakken in één oogopslag
+ {const Z=z0,s=slide("In één oogopslag: alle vakken",`${m}meting ${j} · schoolgemiddelde groep 3 t/m 7; referentieniveaus: groep 8 (B8)`);
+  const hd=["Vak","Leerlingen","Gem. VS","Norm VS","Vorig jaar",...(Z?[`Niv. ${lR(Z)}`]:[]),"Groepen op norm","2F / 1S groep 8"].map(t=>cell(t,{b:1,c:"FFFFFF",f:PX.d,a:"center"}));
+  const rows=VV.map(v=>{const A=agg({j,m,v}),P=vj?agg({j:vj,m,v}):null,nv=nVS(v,m),t=tVS(A.vs,nv),d=dif(A.vs,P?.vs);
+   const tl=LG.map(g=>tVS(agg({j,m,v,g}).vs,nVS(v,m,g))).filter(Boolean),okn=tl.filter(x=>x=="ok").length,tg=tl.length?okn==tl.length?"ok":okn<tl.length/2?"no":"":"";
+   const r8=v!==DMT?agg({j,m:"Midden",v,g:8}).ref:null,d8=v!==DMT?S.i.sig[v][8][1]||null:null,t8=r8&&r8.n?tP(r8.p2,d8):"";
+   const x1=Z?xN(Z,A):null,n1=Z?nN(Z,v,0):null,tz=Z?tN(x1,Z,n1):"";
+   return[cell(v,{a:"left",b:1}),cell(A.n||"–"),cell(f1(A.vs)+mk(t),{...tc(t),b:1}),cell(nv?f1(nv).replace(",0",""):"–"),cell(sg(d),{c:tD(d)=="up"?PX.ok:tD(d)=="dn"?PX.no:PX.ink}),...(Z?[cell(pc(x1)+mk(tz),tc(tz))]:[]),cell(tl.length?`${okn} van ${tl.length}`+mk(tg):"–",tc(tg)),cell(r8&&r8.n?pc(r8.p2)+mk(t8):"–",tc(t8))]});
+  const cw=[3,1.2,1.5,1.1,1.2,...(Z?[1.3]:[]),1.6,1.6],k=12.3/cw.reduce((a,b)=>a+b,0);
+  s.addTable([hd,...rows],{x:.5,y:1.6,w:12.3,colW:cw.map(x=>x*k),rowH:.6,border:{type:"solid",color:PX.line,pt:.75},fontFace:FONT});
+  s.addText(`Gem. VS: gewogen gemiddelde vaardigheidsscore van groep 3 t/m 7, met de norm van de school. Vorig jaar = verschil met ${vj||"het vorige schooljaar"}. Groepen op norm: groep 3 t/m 7. ✓ norm of doel gehaald, ✗ niet gehaald.`,{x:.5,y:5.7,w:12.3,h:.8,fontSize:12,color:PX.mut,fontFace:FONT,valign:"top"});
+  s.addNotes("Begin met het totaalbeeld over alle vakken: waar staan we goed, waar is aandacht nodig? Daarna per vak de trend en de groepen.")}
+ // 3. per vak een hoofdstuk: scheidingsdia, trend van de school, dan de groepen van dit schooljaar vergelijken
+ for(const[vi,v]of VV.entries()){
+ const A=agg({j,m,v}),P=vj?agg({j:vj,m,v}):null,nv=nVS(v,m),Gs=GR.map(g=>({g,a:agg({j,m:gm(g),v,g}),p:vj?agg({j:vj,m:gm(g),v,g}):null,nv:nVS(v,gm(g),g)}));
+ const DG=o.dwars?pptDwarsGr(j,v,m):[],g3r=GR.filter(g=>g>=REFV),hasRef=v!==DMT&&g3r.some(g=>agg({j,m:gm(g),v,g}).ref.n);
+ sepS(`Deel ${vi+1} van ${NV}`,v,"Eerst de trend van de school, daarna de groepen van dit schooljaar naast elkaar.",`${v}, ${mt} ${j} · ${datum}`);
+ if(o.school){
  // 3. schoolgemiddelde door de jaren
  {const J=W.map(y=>({y,a:agg({j:y,m,v})})),s=slide("Schoolgemiddelde door de jaren",`${v}, ${mt}, gewogen gemiddelde vaardigheidsscore`);
   const data=[{type:pp.ChartType.line,data:[{name:"Schoolgemiddelde",labels:W,values:J.map(x=>r1(x.a.vs))}],options:{chartColors:[PX.d],lineSize:4,lineDataSymbol:"circle",lineDataSymbolSize:10,showValue:true,dataLabelFormatCode:"0.0",dataLabelPosition:"t",dataLabelFontSize:13,dataLabelColor:PX.ink}}];
@@ -399,7 +402,8 @@ async function makePptx(PO={}){
   s.addChart(pp.ChartType.bar,NLG.map((n,i)=>({name:n,labels:W,values:J.map(a=>p0(a.niv[i]))})),{x:.5,y:1.5,w:12.3,h:5.3,...ax,barDir:"bar",barGrouping:"percentStacked",chartColors:NIVC,showLegend:true,legendPos:"b",showValue:true,dataLabelFormatCode:'0"%"',dataLabelFontSize:11,dataLabelColor:"FFFFFF",valAxisHidden:true,catAxisOrientation:"maxMin",barGapWidthPct:40});
   s.addNotes(z0?`Norm: ${MN(z0)} ${pc(nN(z0,v,0))} van de leerlingen op niveau ${lR(z0)}.`:"Niveau I is het hoogst, niveau V het laagst.")}
  }
- if(o.groepen){sep("groepen");
+ if(o.groepen||DG.length||(o.ref&&hasRef))sepS(`${v} · ${mt} ${j}`,`Groepen vergelijken – schooljaar ${j}`,"De groepen van dit schooljaar naast elkaar: elke groep tegen de eigen norm.",datum);
+ if(o.groepen){
  // 5. groepen naast elkaar
  {const s=slide("De groepen naast elkaar",`${v}, ${mt} ${j} · gemiddelde vaardigheidsscore per groep`),lab=Gs.map(x=>x.g==8?"Gr 8 (B8)":"Gr "+x.g);
   s.addChart([{type:pp.ChartType.bar,data:[{name:"Gem. vaardigheidsscore",labels:lab,values:Gs.map(x=>r1(x.a.vs))}],options:{chartColors:[PX.t],barGapWidthPct:60,showValue:true,dataLabelFormatCode:"0.0",dataLabelFontSize:13,dataLabelColor:PX.ink,dataLabelPosition:"outEnd"}},
@@ -426,18 +430,8 @@ async function makePptx(PO={}){
   s.addText("Verwacht = verschil tussen de eind- en middennorm van de groep.",{x:9,y:5,w:3.8,h:.8,fontSize:11,color:PX.mut,fontFace:FONT});
   s.addNotes("Hier zie je wat het onderwijs in de tweede helft van het jaar heeft opgeleverd, bij dezelfde leerlingen.")}}
  }
- // 10. per groep door de jaren (hoort bij het hoofdstuk groepen)
- if(o.groepen)for(const g of GR){const mm=gm(g),L=W.map(y=>({y,a:agg({j:y,m:mm,v,g})}));if(!L.some(x=>isN(x.a.vs)))continue;const nvg=nVS(v,mm,g),cur=L.at(-1).a,t=tVS(cur.vs,nvg),okj=L.filter(x=>tVS(x.a.vs,nvg)=="ok").length,tt=L.filter(x=>tVS(x.a.vs,nvg)).length;
-  const s=slide(`${gl(g)} door de jaren`,`${v}, ${g==8?"begintoets (B8)":mt} · elk jaar andere leerlingen`);
-  const data=[{type:pp.ChartType.line,data:[{name:gl(g),labels:W,values:L.map(x=>r1(x.a.vs))}],options:{chartColors:[g==8||m=="Midden"?PX.o:PX.d],lineSize:4,lineDataSymbol:"circle",lineDataSymbolSize:10,showValue:true,dataLabelFormatCode:"0.0",dataLabelPosition:"t",dataLabelFontSize:13}}];
-  if(nvg)data.push({type:pp.ChartType.line,data:[{name:"Norm "+nvg,labels:W,values:W.map(()=>nvg)}],options:{chartColors:[PX.mut],lineSize:2,lineDash:"dash",lineDataSymbol:"none"}});
-  const vals=L.map(x=>x.a.vs).filter(isN).concat(nvg?[nvg]:[]);
-  s.addChart(data,{x:.5,y:1.5,w:8.6,h:5.3,...ax,showLegend:true,legendPos:"b",valAxisMinVal:Math.floor(Math.min(...vals)/5)*5-5,valAxisMaxVal:Math.ceil(Math.max(...vals)/5)*5+5,valAxisLabelFormatCode:"0"});
-  tile(s,9.4,1.6,3.4,`${gl(g)}, ${j}`,f1(cur.vs),nvg?`norm ${nvg}`:"geen norm",t);
-  tile(s,9.4,3.7,3.4,"Norm gehaald",tt?`${okj} van ${tt}`:"–","schooljaren","");
-  s.addText(z0?`Niveau ${lR(z0)}: ${pc(xN(z0,cur))}`:"",{x:9.4,y:5.8,w:3.4,h:.5,fontSize:14,color:PX.ink,fontFace:FONT})}
  // dwarsdoorsnede: per leerjaar met parallelgroepen de groepen naast elkaar, door de jaren (max. 5)
- if(DG.length){sep("dwars");for(const g of DG){const mm=gm(g),Y=W.filter(y=>npar(y,g)>1&&subsOf(y,mm,v,g).some(r=>!leegR(r)));if(!Y.length)continue;
+ if(DG.length){for(const g of DG){const mm=gm(g),Y=W.filter(y=>npar(y,g)>1&&subsOf(y,mm,v,g).some(r=>!leegR(r)));if(!Y.length)continue;
   const L=[...new Set(Y.flatMap(y=>subsOf(y,mm,v,g).filter(r=>!leegR(r)).map(r=>r[14])))].sort(),cel=(y,l)=>{const r=subsOf(y,mm,v,g).find(r=>r[14]==l&&!leegR(r));return r?aggR([r]):null};
   const nvg=nVS(v,mm,g),lastJ=Y.at(-1),wat=g==8?"begintoets (B8)":mt,s=slide(`Dwarsdoorsnede groep ${g}`,`${v}, ${wat} · ${Y.length>1?Y[0]+" t/m "+lastJ:lastJ} · elke groep heeft andere leerlingen`);
   const kl=PKL.map(c=>c.slice(1));
@@ -452,25 +446,39 @@ async function makePptx(PO={}){
   s.addText(`Cijfers van ${lastJ}${nvg?", norm "+f1(nvg).replace(",0",""):""}. Kijk ook naar het aantal leerlingen en de verdeling over de niveaus.`,{x:8.4,y:5.6,w:4.4,h:1,fontSize:11,color:PX.mut,fontFace:FONT,valign:"top"});
   s.addNotes("Verschillen tussen parallelgroepen: ligt het aan de aanpak, de groepssamenstelling of de leerkracht? Wat kunnen de groepen van elkaar leren?")}}
  // 9. referentieniveaus
- if(o.ref&&hasRef){sep("ref");const g3=GR.filter(g=>g>=REFV),R=g3.map(g=>({g,r:agg({j,m:gm(g),v,g}).ref})),hoog=v===VAK[1]?"1S":"2F",D1=g=>S.i.sig[v][g][0]||null,D2=g=>S.i.sig[v][g][1]||null;
+ if(o.ref&&hasRef){const g3=GR.filter(g=>g>=REFV),R=g3.map(g=>({g,r:agg({j,m:gm(g),v,g}).ref})),hoog=v===VAK[1]?"1S":"2F",D1=g=>S.i.sig[v][g][0]||null,D2=g=>S.i.sig[v][g][1]||null;
   if(R.some(x=>x.r.n)){const s=slide("Referentieniveaus groep 6, 7 en 8",`${v}, ${mt} ${j} · groep 8: begintoets (B8)`),lab=R.map(x=>gl(x.g));
    s.addChart(pp.ChartType.bar,[{name:hoog,labels:lab,values:R.map(x=>p0(x.r.p2))},{name:"1F",labels:lab,values:R.map(x=>x.r.n?p0(x.r.b/x.r.n):null)},{name:"Nog niet 1F",labels:lab,values:R.map(x=>p0(x.r.pa))}],{x:.5,y:1.5,w:7.4,h:4.6,...ax,barDir:"bar",barGrouping:"percentStacked",chartColors:[PX.d,PX.l,PX.o],showLegend:true,legendPos:"b",showValue:true,dataLabelFormatCode:'0"%"',dataLabelFontSize:12,valAxisHidden:true,catAxisOrientation:"maxMin",barGapWidthPct:40});
    const H=cell;s.addTable([[H("Groep",{b:1,c:"FFFFFF",f:PX.d,a:"left"}),H("1F of hoger",{b:1,c:"FFFFFF",f:PX.d}),H("Doel",{b:1,c:"FFFFFF",f:PX.d}),H(hoog,{b:1,c:"FFFFFF",f:PX.d}),H("Doel",{b:1,c:"FFFFFF",f:PX.d})],...R.map(({g,r})=>{const t1=tP(r.p1,D1(g)),t2=tP(r.p2,D2(g));return[H(gl(g),{a:"left"}),H(pc(r.p1)+mk(t1),tc(t1)),H(pc(D1(g))),H(pc(r.p2)+mk(t2),tc(t2)),H(pc(D2(g)))]})],{x:8.2,y:1.7,w:4.6,colW:[1.4,1,.7,.8,.7],rowH:.45,border:{type:"solid",color:PX.line,pt:.75}});
    s.addText("Doel: het eigen doel van de school per groep. Landelijke ambitie eind groep 8: 85% 1F en 65% 1S/2F. Groep 8: begintoets (B8).",{x:8.2,y:4,w:4.6,h:1.4,fontSize:11,color:PX.mut,fontFace:FONT});
    const Wr=W,Hr=Wr.map(y=>g3.map(g=>agg({j:y,m:gm(g),v,g}).ref));
    s.addNotes(`Door de jaren (${hoog}): `+g3.map((g,i)=>`groep ${g}: ${Hr.map(r=>pc(r[i].p2)).join(", ")}`).join("; ")+".")}}
+ // 10. per groep door de jaren (hoort bij het hoofdstuk groepen)
+ if(o.groepen)for(const g of GR){const mm=gm(g),L=W.map(y=>({y,a:agg({j:y,m:mm,v,g})}));if(!L.some(x=>isN(x.a.vs)))continue;const nvg=nVS(v,mm,g),cur=L.at(-1).a,t=tVS(cur.vs,nvg),okj=L.filter(x=>tVS(x.a.vs,nvg)=="ok").length,tt=L.filter(x=>tVS(x.a.vs,nvg)).length;
+  const s=slide(`${gl(g)} door de jaren`,`${v}, ${g==8?"begintoets (B8)":mt} · elk jaar andere leerlingen`);
+  const data=[{type:pp.ChartType.line,data:[{name:gl(g),labels:W,values:L.map(x=>r1(x.a.vs))}],options:{chartColors:[g==8||m=="Midden"?PX.o:PX.d],lineSize:4,lineDataSymbol:"circle",lineDataSymbolSize:10,showValue:true,dataLabelFormatCode:"0.0",dataLabelPosition:"t",dataLabelFontSize:13}}];
+  if(nvg)data.push({type:pp.ChartType.line,data:[{name:"Norm "+nvg,labels:W,values:W.map(()=>nvg)}],options:{chartColors:[PX.mut],lineSize:2,lineDash:"dash",lineDataSymbol:"none"}});
+  const vals=L.map(x=>x.a.vs).filter(isN).concat(nvg?[nvg]:[]);
+  s.addChart(data,{x:.5,y:1.5,w:8.6,h:5.3,...ax,showLegend:true,legendPos:"b",valAxisMinVal:Math.floor(Math.min(...vals)/5)*5-5,valAxisMaxVal:Math.ceil(Math.max(...vals)/5)*5+5,valAxisLabelFormatCode:"0"});
+  tile(s,9.4,1.6,3.4,`${gl(g)}, ${j}`,f1(cur.vs),nvg?`norm ${nvg}`:"geen norm",t);
+  tile(s,9.4,3.7,3.4,"Norm gehaald",tt?`${okj} van ${tt}`:"–","schooljaren","");
+  s.addText(z0?`Niveau ${lR(z0)}: ${pc(xN(z0,cur))}`:"",{x:9.4,y:5.8,w:3.4,h:.5,fontSize:14,color:PX.ink,fontFace:FONT})}
+ }
  // 11. bespreekvragen
- if(o.vragen){sep("vragen");let n=0;
+ if(o.vragen){sepV();let n=0;
   for(const r of sbQuestions()){const s=slide(r.h,r.hv),fs=r.q.length>4?18:20,T=[];
    r.q.forEach((x,i)=>{const last=i==r.q.length-1;n++;T.push({text:`${n}. ${x.q}`,options:{breakLine:!!x.h||!last,paraSpaceAfter:x.h?2:12}});
     if(x.h)T.push({text:x.h,options:{fontSize:fs-5,color:PX.mut,breakLine:!last,paraSpaceAfter:12}})});
    s.addText(T,{x:.7,y:1.6,w:11.8,h:5,fontSize:fs,color:PX.ink,fontFace:FONT,valign:"top"})}}
  return pp};
 const PPT_DEF={school:true,groepen:true,dwars:true,ref:true,vragen:true};
-// P = {vak, met, jaar, o:{school,groepen,dwars,ref,vragen}}; zonder P: de huidige keuze op het scherm
+// vakken in de PowerPoint: P.vakken (in de volgorde van VAK); oude instellingen met één vak (P.vak) geven alle vakken,
+// want de PowerPoint is nu een schoolbespreking over alle vakken
+function pptVakken(P){const L=Array.isArray(P&&P.vakken)?VAK.filter(v=>P.vakken.includes(v)):[];return L.length?L:[...VAK]}
+// P = {vakken, met, jaar, o:{school,groepen,dwars,ref,vragen}}; zonder P: alle vakken en de huidige meting en het huidige schooljaar
 async function exportPptx(btn,P){const old=btn.textContent;btn.disabled=true;btn.textContent="PowerPoint wordt gemaakt…";
- P={vak:S.k.vak,met:S.k.met,jaar:S.k.jaar,o:{...PPT_DEF},...(P||{})};
- try{const pp=await makePptx(P),data=await pp.write({outputType:"blob"});logEv("teambespreking-pptx",{s:P,sum:pptSom(P)});const filename=`Groepskompas_teambespreking_${P.jaar}_${P.vak}_${P.met}.pptx`.replace(/[()]/g,"").replace(/ /g,"_");
+ P={met:S.k.met,jaar:S.k.jaar,o:{...PPT_DEF},...(P||{})};P.vakken=pptVakken(P);delete P.vak;
+ try{const pp=await makePptx(P),data=await pp.write({outputType:"blob"});logEv("teambespreking-pptx",{s:P,sum:pptSom(P)});const filename=`Groepskompas_schoolbespreking_${P.jaar}_${gem(P.met)}meting.pptx`.replace(/[()]/g,"").replace(/ /g,"_");
   if(!dlReady){const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
   else{if(dl===undefined)await dlReady;if(!dl)throw new Error("Opslaan kan niet in deze weergave.");await dl.save({filename,data})}}
  catch(e){alert("De PowerPoint is niet gemaakt: "+e.message)}finally{btn.disabled=false;btn.textContent=old}}
@@ -878,33 +886,37 @@ function rapModels0(o){const k0={...S.k},out=[];
 function rapSom(s){const o=s.o,d=[o.school&&"school",o.groep&&"alle groepen door de jaren",o.cohort&&"cohorten",o.dwars&&"dwarsdoorsnede",o.ref&&s.vak!==DMT&&"referentieniveaus"].filter(Boolean);
  return`${s.vak}, ${metSom(s.met,s.mb)} ${s.jaar}: ${d.join(", ")||"school"}`+jarenSom(s.jaar)}
 function rapRec(){const o=RAPP||keuze("rapport",RDEF),s={vak:S.k.vak,met:S.k.met,jaar:S.k.jaar,mb:!!S.k.mb,o:{...o}};return{s,sum:rapSom(s)}}
-function pptSom(P){const o=P.o,d=[o.school&&"school",o.groepen&&"groepen",o.dwars&&pptDwarsGr(P.jaar,P.vak,P.met).length&&"dwarsdoorsnede",o.ref&&P.vak!==DMT&&"referentieniveaus",o.vragen&&"bespreekvragen"].filter(Boolean);
- return`${P.vak}, ${gem(P.met)}meting ${P.jaar}: ${d.join(", ")}`+jarenSom(P.jaar)}
+function pptSom(P){const o=P.o,V=pptVakken(P),d=[o.school&&"trend van de school",o.groepen&&"groepen",o.dwars&&V.some(v=>pptDwarsGr(P.jaar,v,P.met).length)&&"dwarsdoorsnede",o.ref&&V.some(v=>v!==DMT)&&"referentieniveaus",o.vragen&&"bespreekvragen"].filter(Boolean);
+ return`${V.length==VAK.length?"Alle vakken":V.join(", ")}, ${gem(P.met)}meting ${P.jaar}: ${d.join(", ")}`+jarenSom(P.jaar)}
 // rapport maken met vaste instellingen (ook bij 'Opnieuw downloaden'); S.k is direct daarna weer zoals het was
 function rapMaak(s){const k0={vak:S.k.vak,met:S.k.met,jaar:S.k.jaar,mb:S.k.mb};
  if(s){if(VAK.includes(s.vak))S.k.vak=s.vak;if(MET.includes(s.met))S.k.met=s.met;if(JAREN.includes(s.jaar))S.k.jaar=s.jaar;S.k.mb=!!s.mb}
  RAPP={...RDEF,...(s?.o||keuze("rapport",RDEF))};let p;try{p=exp("alles")}finally{Object.assign(S.k,k0);RAPP=null}return p}
 // ---------- keuzevenster ----------
 function kvClose(){document.getElementById("kv")?.remove()}
-function kvOpen(w){kvClose();const isR=w=="rapport",DG=isR?dwarsGr():pptDwarsGr(S.k.jaar,S.k.vak,S.k.met),J=printJaren(S.k.jaar);
- const def=isR?RDEF:PPT_DEF,o=keuze(isR?"rapport":"ppt",def),ref=S.k.vak!==DMT;
+function kvOpen(w){kvClose();const isR=w=="rapport",DG=isR?dwarsGr():[...new Set(VAK.flatMap(v=>pptDwarsGr(S.k.jaar,v,S.k.met)))].sort((a,b)=>a-b),J=printJaren(S.k.jaar);
+ const def=isR?RDEF:PPT_DEF,o=keuze(isR?"rapport":"ppt",def),ref=isR?S.k.vak!==DMT:true;
+ let pv=null;if(!isR){try{pv=JSON.parse(localStorage.getItem(kKey("ppt-vak"))||"null")}catch(e){}}const pvak=Array.isArray(pv)&&pv.some(v=>VAK.includes(v))?pv:[...VAK];
  const opt=isR?[["school","School in één oogopslag","schoolgemiddelde door de jaren en alle groepen van dit schooljaar naast elkaar"],["groep","Groep door de jaren: alle groepen","groep 3 tot en met 8, elk met de vorige schooljaren"],["cohort","Cohort: alle groepen","dezelfde leerlingen volgen, voor elke huidige groep"],...(DG.length?[["dwars","Dwarsdoorsnede: alle leerjaren met parallelgroepen",DG.map(g=>"groep "+g).join(", ")]]:[]),...(ref?[["ref","Referentieniveaus","groep 6, 7 en 8: 1F, 2F en 1S"]]:[])]
-  :[["school","School","totaalbeeld en de school door de jaren"],["groepen","Groepen door de jaren en groepen vergeleken","alle groepen naast elkaar en per groep de vorige schooljaren"],...(DG.length?[["dwars","Dwarsdoorsnede","parallelgroepen vergeleken: "+DG.map(g=>"groep "+g).join(", ")]]:[]),...(ref?[["ref","Referentieniveaus","1F, 2F en 1S in groep 6, 7 en 8"]]:[]),["vragen","Bespreekvragen","van data naar morgen in de klas"]];
+  :[["school","Trend van de school","per vak het schoolgemiddelde en de niveaus door de jaren"],["groepen","Groepen vergelijken","per vak alle groepen van dit schooljaar naast elkaar en per groep de vorige schooljaren"],...(DG.length?[["dwars","Dwarsdoorsnede","parallelgroepen vergeleken: "+DG.map(g=>"groep "+g).join(", ")]]:[]),["ref","Referentieniveaus","1F, 2F en 1S in groep 6, 7 en 8 (niet bij technisch lezen)"],["vragen","Bespreekvragen","de vragen van de schoolbespreking (Normen)"]];
  const wrap=document.createElement("div");wrap.className="fbwrap";wrap.id="kv";
  wrap.innerHTML=`<div class="fbbox" role="dialog" aria-modal="true" aria-labelledby="kv-t"><h2 id="kv-t">${isR?"Volledig rapport (PDF)":"Teambespreking (PowerPoint)"}</h2>
-<p class="note">${esc(S.k.vak)}, ${isR?metSom(S.k.met,S.k.mb):gem(S.k.met)+"meting"} ${esc(S.k.jaar)}. Grafieken door de jaren: ${J.length>1?`${J[0]} tot en met ${J.at(-1)}`:J[0]||S.k.jaar} (alle schooljaren met gegevens, maximaal 5).</p>
+<p class="note">${isR?esc(S.k.vak)+", "+metSom(S.k.met,S.k.mb):"Schoolbespreking over de gekozen vakken,"} ${esc(S.k.jaar)}. Grafieken door de jaren: ${J.length>1?`${J[0]} tot en met ${J.at(-1)}`:J[0]||S.k.jaar} (alle schooljaren met gegevens, maximaal 5).</p>
+${isR?"":`<fieldset class="kvset kvrow"><legend class="fbl">Meting</legend>${MET.map(mm=>`<label class="check"><input type="radio" name="kv-met" value="${mm}"${mm==S.k.met?" checked":""}><span><b>${gem(mm)}meting</b></span></label>`).join("")}<span class="note">Groep 8 heeft altijd de begintoets (B8).</span></fieldset>
+<fieldset class="kvset kvrow"><legend class="fbl">Vakken</legend>${VAK.map(v=>`<label class="check"><input type="checkbox" data-kvv="${esc(v)}"${pvak.includes(v)?" checked":""}><span><b>${esc(v)}</b></span></label>`).join("")}</fieldset>`}
 <fieldset class="kvset"><legend class="fbl">Wat wil je ${isR?"in het rapport":"in de PowerPoint"}?</legend>${opt.map(([k,t,u])=>`<label class="check"><input type="checkbox" data-kv="${k}"${o[k]?" checked":""}><span><b>${t}</b><br><span class="note">${esc(u)}</span></span></label>`).join("")}</fieldset>
-${isR?`<p class="note">Groepen, cohorten en de dwarsdoorsnede gaan altijd over alle groepen of over geen enkele.</p>`:`<p class="note">Tussen de onderdelen komt een scheidingsdia, zodat je ziet waar een nieuw deel begint.</p>`}
+${isR?`<p class="note">Groepen, cohorten en de dwarsdoorsnede gaan altijd over alle groepen of over geen enkele.</p>`:`<p class="note">Eerst alle vakken in één oogopslag, daarna per vak een eigen deel met een scheidingsdia.</p>`}
 <p id="kv-out" class="out" role="status"></p>
 <div class="fbact"><button class="btn p" id="kv-go" type="button">${isR?"Download PDF":"Download PowerPoint"}</button>${isR?`<button class="btn" id="kv-pv" type="button">Voorbeeld</button>`:""}<button class="btn" id="kv-x" type="button">Annuleren</button></div></div>`;
  document.body.append(wrap);const get=()=>{const r={...def};for(const k in def){const c=wrap.querySelector(`[data-kv="${k}"]`);r[k]=c?c.checked:o[k]}return r};
- const chk=()=>{const any=[...wrap.querySelectorAll("[data-kv]")].some(c=>c.checked);$("kv-go").disabled=!any;$("kv-out").textContent=any?"":"Kies minstens één onderdeel."};chk();
+ const vks=()=>VAK.filter(v=>wrap.querySelector(`[data-kvv="${CSS.escape(v)}"]`)?.checked),mtg=()=>wrap.querySelector('input[name="kv-met"]:checked')?.value||S.k.met;
+ const chk=()=>{const any=[...wrap.querySelectorAll("[data-kv]")].some(c=>c.checked),vv=isR||vks().length>0;$("kv-go").disabled=!any||!vv;$("kv-out").textContent=!vv?"Kies minstens één vak.":any?"":"Kies minstens één onderdeel."};chk();
  wrap.addEventListener("change",chk);wrap.addEventListener("click",e=>{if(e.target==wrap)kvClose()});wrap.addEventListener("keydown",e=>{if(e.key=="Escape")kvClose()});
  $("kv-x").onclick=kvClose;
  if(isR)$("kv-pv").onclick=()=>{const o2=get();keuzeBewaar("rapport",o2);kvClose();RAPP=o2;try{preview("alles")}finally{RAPP=null}};
  $("kv-go").onclick=async()=>{const o2=get();keuzeBewaar(isR?"rapport":"ppt",o2);
   if(isR){kvClose();RAPP=o2;try{await exp("alles")}finally{RAPP=null}}
-  else{const b=$("kv-go");await exportPptx(b,{vak:S.k.vak,met:S.k.met,jaar:S.k.jaar,o:o2});kvClose()}};
+  else{const b=$("kv-go"),V=vks();try{localStorage.setItem(kKey("ppt-vak"),JSON.stringify(V))}catch(e){}await exportPptx(b,{vakken:V,met:mtg(),jaar:S.k.jaar,o:o2});kvClose()}};
  wrap.querySelector("input,button")?.focus()}
 document.addEventListener("click",e=>{const b=e.target.closest('#m button[data-x="alles"],#m button[data-ppt]');if(!b)return;e.preventDefault();e.stopPropagation();kvOpen(b.dataset.ppt?"ppt":"rapport")},true);
 // ---------- laatste downloads (Start) ----------
@@ -917,7 +929,7 @@ function dlBlock(){dlLoad();if(!DLS||!DLS.length)return`<section class="dlr"><h2
 document.addEventListener("click",async e=>{const b=e.target.closest("button[data-dlr]");if(!b)return;const d=DLS?.[+b.dataset.dlr];if(!d)return;const s=d.settings||{};
  if(d.kind=="rapport-pdf"){const old=b.textContent;b.disabled=true;b.textContent="Bezig…";try{await rapMaak(s)}finally{b.disabled=false;b.textContent=old}}
  else if(d.kind=="groepsanalyse-pdf")await exportGa(b,s.which=="all"?"all":"one",s);
- else if(d.kind=="teambespreking-pptx")await exportPptx(b,{vak:s.vak,met:s.met,jaar:s.jaar,o:{...PPT_DEF,...(s.o||{})}})});
+ else if(d.kind=="teambespreking-pptx")await exportPptx(b,{vakken:s.vakken,met:s.met,jaar:s.jaar,o:{...PPT_DEF,...(s.o||{})}})});
 window.__t.rapModels=rapModels;window.__t.DLS=()=>DLS;window.__t.setSLogo=setSLogo;window.__t.makePdf2=w=>makePdf(w);window.__t.venster=j=>venster(j);window.__t.printJaren=printJaren;window.__t.cohorten=cohorten;
 
 // ---------- Groepsbespreking: bespreekformulier van de groepsanalyse (pagina 2) instellen ----------
@@ -1024,7 +1036,7 @@ const SB_DEF=[
  {s:4,rub:1,q:"Worden onze kwaliteitskaarten in alle groepen op dezelfde manier uitgevoerd?",h:""},
  {s:5,rub:1,q:"Krijgt de brede basisgroep voldoende instructie, oefentijd en feedback?",h:""},
  {s:6,rub:1,q:"Worden sterke leerlingen voldoende verdiepend en uitdagend bediend?",h:""},
- {s:7,rub:1,q:"Welke ondersteuning krijgen de zwakste leerlingen nu?",h:"Laten de resultaten nog dezelfde ondersteuningsbehoeften zien als waar nu op wordt ingezet?"},
+ {s:7,rub:1,q:"Laten de resultaten nog dezelfde ondersteuningsbehoeften zien als waar nu op wordt ingezet?",h:"Kijk naar de ondersteuning die de zwakste leerlingen nu krijgen."},
  {s:8,rub:2,q:"Wat moet er in het basisaanbod voor de hele school veranderen voor de komende periode?",h:""},
  {s:9,rub:2,q:"Welke groepen leerlingen hebben aanvullende ondersteuning of verrijking nodig?",h:""},
  {s:10,rub:2,q:"Welke kwaliteitskaarten moeten worden bijgewerkt, of welke nieuwe zijn er nodig?",h:""},

@@ -8,7 +8,7 @@ const SB_DEF=[
  {s:4,rub:1,q:"Worden onze kwaliteitskaarten in alle groepen op dezelfde manier uitgevoerd?",h:""},
  {s:5,rub:1,q:"Krijgt de brede basisgroep voldoende instructie, oefentijd en feedback?",h:""},
  {s:6,rub:1,q:"Worden sterke leerlingen voldoende verdiepend en uitdagend bediend?",h:""},
- {s:7,rub:1,q:"Welke ondersteuning krijgen de zwakste leerlingen nu?",h:"Laten de resultaten nog dezelfde ondersteuningsbehoeften zien als waar nu op wordt ingezet?"},
+ {s:7,rub:1,q:"Laten de resultaten nog dezelfde ondersteuningsbehoeften zien als waar nu op wordt ingezet?",h:"Kijk naar de ondersteuning die de zwakste leerlingen nu krijgen."},
  {s:8,rub:2,q:"Wat moet er in het basisaanbod voor de hele school veranderen voor de komende periode?",h:""},
  {s:9,rub:2,q:"Welke groepen leerlingen hebben aanvullende ondersteuning of verrijking nodig?",h:""},
  {s:10,rub:2,q:"Welke kwaliteitskaarten moeten worden bijgewerkt, of welke nieuwe zijn er nodig?",h:""},

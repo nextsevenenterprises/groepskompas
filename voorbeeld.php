@@ -10,7 +10,7 @@ $camp = campaign_scan();
 
 const VOORBEELDEN = [
     'groepsanalyses' => ['voorbeeld-groepsanalyses.pdf', 'Groepsanalyses (PDF)', 'application/pdf', 'Per groep de cijfers en een invulblad voor de groepsbespreking.'],
-    'teambespreking' => ['voorbeeld-teambespreking.pptx', 'Teambespreking (PowerPoint)', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'Van het schoolbeeld naar de verschillen tussen groepen, met bespreekvragen.'],
+    'teambespreking' => ['voorbeeld-teambespreking.pptx', 'Teambespreking (PowerPoint)', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'Alle vakken: per vak de trend van de school en de groepen naast elkaar, met de vragen voor de schoolbespreking.'],
     'rapport' => ['voorbeeld-rapport.pdf', 'Volledig rapport (PDF)', 'application/pdf', 'Alle analyses voor één vak op A4.'],
 ];
 const LEAD_DAYS = 30; // zo lang werkt de persoonlijke downloadlink

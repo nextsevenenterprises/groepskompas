@@ -29,5 +29,5 @@ def teaser(src, dst, sharp, blur_pages, title):
     s.save(OUT / dst, save_all=True, append_images=rest, resolution=110)
     print(dst, 1 + len(rest), 'pagina\'s')
 teaser(SRC / 'voorbeeld-groepsanalyses.pdf', 'proef-groepsanalyses.pdf', 2, [3, 4], 'Het volledige voorbeeld ontvangen?')
-teaser(pathlib.Path('/tmp/teaser/voorbeeld-teambespreking.pdf'), 'proef-teambespreking.pdf', 2, [3, 5], 'Alle 26 dia\'s ontvangen?')
+teaser(pathlib.Path('/tmp/teaser/voorbeeld-teambespreking.pdf'), 'proef-teambespreking.pdf', 2, [3, 5], 'Alle 74 dia\'s ontvangen?')
 teaser(SRC / 'voorbeeld-rapport.pdf', 'proef-rapport.pdf', 1, [2, 3], 'Het volledige rapport ontvangen?')

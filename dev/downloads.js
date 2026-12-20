@@ -25,33 +25,37 @@ function rapModels0(o){const k0={...S.k},out=[];
 function rapSom(s){const o=s.o,d=[o.school&&"school",o.groep&&"alle groepen door de jaren",o.cohort&&"cohorten",o.dwars&&"dwarsdoorsnede",o.ref&&s.vak!==DMT&&"referentieniveaus"].filter(Boolean);
  return`${s.vak}, ${metSom(s.met,s.mb)} ${s.jaar}: ${d.join(", ")||"school"}`+jarenSom(s.jaar)}
 function rapRec(){const o=RAPP||keuze("rapport",RDEF),s={vak:S.k.vak,met:S.k.met,jaar:S.k.jaar,mb:!!S.k.mb,o:{...o}};return{s,sum:rapSom(s)}}
-function pptSom(P){const o=P.o,d=[o.school&&"school",o.groepen&&"groepen",o.dwars&&pptDwarsGr(P.jaar,P.vak,P.met).length&&"dwarsdoorsnede",o.ref&&P.vak!==DMT&&"referentieniveaus",o.vragen&&"bespreekvragen"].filter(Boolean);
- return`${P.vak}, ${gem(P.met)}meting ${P.jaar}: ${d.join(", ")}`+jarenSom(P.jaar)}
+function pptSom(P){const o=P.o,V=pptVakken(P),d=[o.school&&"trend van de school",o.groepen&&"groepen",o.dwars&&V.some(v=>pptDwarsGr(P.jaar,v,P.met).length)&&"dwarsdoorsnede",o.ref&&V.some(v=>v!==DMT)&&"referentieniveaus",o.vragen&&"bespreekvragen"].filter(Boolean);
+ return`${V.length==VAK.length?"Alle vakken":V.join(", ")}, ${gem(P.met)}meting ${P.jaar}: ${d.join(", ")}`+jarenSom(P.jaar)}
 // rapport maken met vaste instellingen (ook bij 'Opnieuw downloaden'); S.k is direct daarna weer zoals het was
 function rapMaak(s){const k0={vak:S.k.vak,met:S.k.met,jaar:S.k.jaar,mb:S.k.mb};
  if(s){if(VAK.includes(s.vak))S.k.vak=s.vak;if(MET.includes(s.met))S.k.met=s.met;if(JAREN.includes(s.jaar))S.k.jaar=s.jaar;S.k.mb=!!s.mb}
  RAPP={...RDEF,...(s?.o||keuze("rapport",RDEF))};let p;try{p=exp("alles")}finally{Object.assign(S.k,k0);RAPP=null}return p}
 // ---------- keuzevenster ----------
 function kvClose(){document.getElementById("kv")?.remove()}
-function kvOpen(w){kvClose();const isR=w=="rapport",DG=isR?dwarsGr():pptDwarsGr(S.k.jaar,S.k.vak,S.k.met),J=printJaren(S.k.jaar);
- const def=isR?RDEF:PPT_DEF,o=keuze(isR?"rapport":"ppt",def),ref=S.k.vak!==DMT;
+function kvOpen(w){kvClose();const isR=w=="rapport",DG=isR?dwarsGr():[...new Set(VAK.flatMap(v=>pptDwarsGr(S.k.jaar,v,S.k.met)))].sort((a,b)=>a-b),J=printJaren(S.k.jaar);
+ const def=isR?RDEF:PPT_DEF,o=keuze(isR?"rapport":"ppt",def),ref=isR?S.k.vak!==DMT:true;
+ let pv=null;if(!isR){try{pv=JSON.parse(localStorage.getItem(kKey("ppt-vak"))||"null")}catch(e){}}const pvak=Array.isArray(pv)&&pv.some(v=>VAK.includes(v))?pv:[...VAK];
  const opt=isR?[["school","School in één oogopslag","schoolgemiddelde door de jaren en alle groepen van dit schooljaar naast elkaar"],["groep","Groep door de jaren: alle groepen","groep 3 tot en met 8, elk met de vorige schooljaren"],["cohort","Cohort: alle groepen","dezelfde leerlingen volgen, voor elke huidige groep"],...(DG.length?[["dwars","Dwarsdoorsnede: alle leerjaren met parallelgroepen",DG.map(g=>"groep "+g).join(", ")]]:[]),...(ref?[["ref","Referentieniveaus","groep 6, 7 en 8: 1F, 2F en 1S"]]:[])]
-  :[["school","School","totaalbeeld en de school door de jaren"],["groepen","Groepen door de jaren en groepen vergeleken","alle groepen naast elkaar en per groep de vorige schooljaren"],...(DG.length?[["dwars","Dwarsdoorsnede","parallelgroepen vergeleken: "+DG.map(g=>"groep "+g).join(", ")]]:[]),...(ref?[["ref","Referentieniveaus","1F, 2F en 1S in groep 6, 7 en 8"]]:[]),["vragen","Bespreekvragen","van data naar morgen in de klas"]];
+  :[["school","Trend van de school","per vak het schoolgemiddelde en de niveaus door de jaren"],["groepen","Groepen vergelijken","per vak alle groepen van dit schooljaar naast elkaar en per groep de vorige schooljaren"],...(DG.length?[["dwars","Dwarsdoorsnede","parallelgroepen vergeleken: "+DG.map(g=>"groep "+g).join(", ")]]:[]),["ref","Referentieniveaus","1F, 2F en 1S in groep 6, 7 en 8 (niet bij technisch lezen)"],["vragen","Bespreekvragen","de vragen van de schoolbespreking (Normen)"]];
  const wrap=document.createElement("div");wrap.className="fbwrap";wrap.id="kv";
  wrap.innerHTML=`<div class="fbbox" role="dialog" aria-modal="true" aria-labelledby="kv-t"><h2 id="kv-t">${isR?"Volledig rapport (PDF)":"Teambespreking (PowerPoint)"}</h2>
-<p class="note">${esc(S.k.vak)}, ${isR?metSom(S.k.met,S.k.mb):gem(S.k.met)+"meting"} ${esc(S.k.jaar)}. Grafieken door de jaren: ${J.length>1?`${J[0]} tot en met ${J.at(-1)}`:J[0]||S.k.jaar} (alle schooljaren met gegevens, maximaal 5).</p>
+<p class="note">${isR?esc(S.k.vak)+", "+metSom(S.k.met,S.k.mb):"Schoolbespreking over de gekozen vakken,"} ${esc(S.k.jaar)}. Grafieken door de jaren: ${J.length>1?`${J[0]} tot en met ${J.at(-1)}`:J[0]||S.k.jaar} (alle schooljaren met gegevens, maximaal 5).</p>
+${isR?"":`<fieldset class="kvset kvrow"><legend class="fbl">Meting</legend>${MET.map(mm=>`<label class="check"><input type="radio" name="kv-met" value="${mm}"${mm==S.k.met?" checked":""}><span><b>${gem(mm)}meting</b></span></label>`).join("")}<span class="note">Groep 8 heeft altijd de begintoets (B8).</span></fieldset>
+<fieldset class="kvset kvrow"><legend class="fbl">Vakken</legend>${VAK.map(v=>`<label class="check"><input type="checkbox" data-kvv="${esc(v)}"${pvak.includes(v)?" checked":""}><span><b>${esc(v)}</b></span></label>`).join("")}</fieldset>`}
 <fieldset class="kvset"><legend class="fbl">Wat wil je ${isR?"in het rapport":"in de PowerPoint"}?</legend>${opt.map(([k,t,u])=>`<label class="check"><input type="checkbox" data-kv="${k}"${o[k]?" checked":""}><span><b>${t}</b><br><span class="note">${esc(u)}</span></span></label>`).join("")}</fieldset>
-${isR?`<p class="note">Groepen, cohorten en de dwarsdoorsnede gaan altijd over alle groepen of over geen enkele.</p>`:`<p class="note">Tussen de onderdelen komt een scheidingsdia, zodat je ziet waar een nieuw deel begint.</p>`}
+${isR?`<p class="note">Groepen, cohorten en de dwarsdoorsnede gaan altijd over alle groepen of over geen enkele.</p>`:`<p class="note">Eerst alle vakken in één oogopslag, daarna per vak een eigen deel met een scheidingsdia.</p>`}
 <p id="kv-out" class="out" role="status"></p>
 <div class="fbact"><button class="btn p" id="kv-go" type="button">${isR?"Download PDF":"Download PowerPoint"}</button>${isR?`<button class="btn" id="kv-pv" type="button">Voorbeeld</button>`:""}<button class="btn" id="kv-x" type="button">Annuleren</button></div></div>`;
  document.body.append(wrap);const get=()=>{const r={...def};for(const k in def){const c=wrap.querySelector(`[data-kv="${k}"]`);r[k]=c?c.checked:o[k]}return r};
- const chk=()=>{const any=[...wrap.querySelectorAll("[data-kv]")].some(c=>c.checked);$("kv-go").disabled=!any;$("kv-out").textContent=any?"":"Kies minstens één onderdeel."};chk();
+ const vks=()=>VAK.filter(v=>wrap.querySelector(`[data-kvv="${CSS.escape(v)}"]`)?.checked),mtg=()=>wrap.querySelector('input[name="kv-met"]:checked')?.value||S.k.met;
+ const chk=()=>{const any=[...wrap.querySelectorAll("[data-kv]")].some(c=>c.checked),vv=isR||vks().length>0;$("kv-go").disabled=!any||!vv;$("kv-out").textContent=!vv?"Kies minstens één vak.":any?"":"Kies minstens één onderdeel."};chk();
  wrap.addEventListener("change",chk);wrap.addEventListener("click",e=>{if(e.target==wrap)kvClose()});wrap.addEventListener("keydown",e=>{if(e.key=="Escape")kvClose()});
  $("kv-x").onclick=kvClose;
  if(isR)$("kv-pv").onclick=()=>{const o2=get();keuzeBewaar("rapport",o2);kvClose();RAPP=o2;try{preview("alles")}finally{RAPP=null}};
  $("kv-go").onclick=async()=>{const o2=get();keuzeBewaar(isR?"rapport":"ppt",o2);
   if(isR){kvClose();RAPP=o2;try{await exp("alles")}finally{RAPP=null}}
-  else{const b=$("kv-go");await exportPptx(b,{vak:S.k.vak,met:S.k.met,jaar:S.k.jaar,o:o2});kvClose()}};
+  else{const b=$("kv-go"),V=vks();try{localStorage.setItem(kKey("ppt-vak"),JSON.stringify(V))}catch(e){}await exportPptx(b,{vakken:V,met:mtg(),jaar:S.k.jaar,o:o2});kvClose()}};
  wrap.querySelector("input,button")?.focus()}
 document.addEventListener("click",e=>{const b=e.target.closest('#m button[data-x="alles"],#m button[data-ppt]');if(!b)return;e.preventDefault();e.stopPropagation();kvOpen(b.dataset.ppt?"ppt":"rapport")},true);
 // ---------- laatste downloads (Start) ----------
@@ -64,5 +68,5 @@ function dlBlock(){dlLoad();if(!DLS||!DLS.length)return`<section class="dlr"><h2
 document.addEventListener("click",async e=>{const b=e.target.closest("button[data-dlr]");if(!b)return;const d=DLS?.[+b.dataset.dlr];if(!d)return;const s=d.settings||{};
  if(d.kind=="rapport-pdf"){const old=b.textContent;b.disabled=true;b.textContent="Bezig…";try{await rapMaak(s)}finally{b.disabled=false;b.textContent=old}}
  else if(d.kind=="groepsanalyse-pdf")await exportGa(b,s.which=="all"?"all":"one",s);
- else if(d.kind=="teambespreking-pptx")await exportPptx(b,{vak:s.vak,met:s.met,jaar:s.jaar,o:{...PPT_DEF,...(s.o||{})}})});
+ else if(d.kind=="teambespreking-pptx")await exportPptx(b,{vakken:s.vakken,met:s.met,jaar:s.jaar,o:{...PPT_DEF,...(s.o||{})}})});
 window.__t.rapModels=rapModels;window.__t.DLS=()=>DLS;window.__t.setSLogo=setSLogo;window.__t.makePdf2=w=>makePdf(w);window.__t.venster=j=>venster(j);window.__t.printJaren=printJaren;window.__t.cohorten=cohorten;
