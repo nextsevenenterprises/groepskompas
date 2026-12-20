@@ -176,8 +176,8 @@ function clean_settings($s): array
         $per = [0, 0, 0, 0]; $q = [];
         foreach (array_slice(array_values($sb['q']), 0, 40) as $x) {
             if (!is_array($x) || count($q) >= 16) continue;
-            $si = isset($x['s']) && is_int($x['s']) && $x['s'] >= 0 && $x['s'] <= 4 ? $x['s'] : -1;
-            $ru = $si >= 0 ? [0, 0, 1, 1, 1][$si] : max(0, min(3, (int)($x['rub'] ?? 0)));
+            $si = isset($x['s']) && is_int($x['s']) && $x['s'] >= 0 && $x['s'] <= 7 ? $x['s'] : -1;
+            $ru = $si >= 0 ? [0, 0, 1, 1, 1, 2, 2, 2][$si] : max(0, min(3, (int)($x['rub'] ?? 0)));
             if ($per[$ru] >= 5) continue;
             $qt = $txt($x['q'] ?? '', 160);
             if ($qt === '') continue;
