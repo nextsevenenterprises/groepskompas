@@ -20,7 +20,7 @@ function navItems(t){
  if(t=="instel"){const L=[],I=TABS.some(x=>x[0]=="instellingen");
   if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"])}
   if(TABS.some(x=>x[0]=="team"))L.push(["Team","team",""]);L.push(["Account en privacy","account",""]);return L}
- if(t=="normen")return[["Normen en doelen","normen","~Niveaunormen"],["Groepsbespreking","normen","#gbv"]];
+ if(t=="normen")return[["Normen en doelen","normen","~Niveaunormen"],["Groepsbespreking","normen","#gbv"],["Schoolbespreking","normen","#sbv"]];
  return[]}
 const navHas=k=>{const n=navItems(k).length;return n>=(k=="ref"||k=="normen"?2:3)};
 function navHtml(){const cur=topOf(tab);return TOP().map(([k,t])=>{if((k=="instel"||k=="normen")&&!CAN_EDIT)return`<div class="tb slot"><span class="tbl" aria-disabled="true" title="${SLOT}"><span aria-hidden="true">🔒</span> ${t}<span class="sr"> (${SLOT})</span></span></div>`;const def=k=="groepen"?gsub():k=="instel"?isub():k;

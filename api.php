@@ -170,6 +170,22 @@ function clean_settings($s): array
         }
         if (isset($out['q']) || array_filter($r)) $o['gb'] = $out;
     }
+    // schoolbespreking: vaste rubrieken, eigen vragen {q:[{s,rub,q,h}]}; hoogstens 5 per rubriek en 16 in totaal
+    $sb = is_array($s['sb'] ?? null) ? $s['sb'] : [];
+    if (is_array($sb['q'] ?? null)) {
+        $per = [0, 0, 0, 0]; $q = [];
+        foreach (array_slice(array_values($sb['q']), 0, 40) as $x) {
+            if (!is_array($x) || count($q) >= 16) continue;
+            $si = isset($x['s']) && is_int($x['s']) && $x['s'] >= 0 && $x['s'] <= 1 ? $x['s'] : -1;
+            $ru = $si >= 0 ? 0 : max(0, min(3, (int)($x['rub'] ?? 0)));
+            if ($per[$ru] >= 5) continue;
+            $qt = $txt($x['q'] ?? '', 160);
+            if ($qt === '') continue;
+            $per[$ru]++;
+            $q[] = ['s' => $si, 'rub' => $ru, 'q' => $qt, 'h' => $txt($x['h'] ?? '', 200)];
+        }
+        $o['sb'] = ['q' => $q];
+    }
     return $o;
 }
 // ---------- versies van de resultaten ----------
