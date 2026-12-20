@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($camp && !$camp['lead_id']) q('UPDATE campaign_codes SET lead_id = ?, lead_at = ? WHERE id = ?', [(int)db()->lastInsertId(), now(), $camp['id']]);
         $link = url('voorbeeld.php?t=' . $tok);
         send_mail($email, 'Je voorbeelden van Groepskompas',
-            "Hallo" . ($name !== '' ? " $name" : '') . ",\n\nBedankt voor je interesse in Groepskompas. Via deze link download je de volledige voorbeelden (groepsanalyses, teambespreking en rapport) van een fictieve school:\n\n$link\n\nDe link werkt " . LEAD_DAYS . " dagen.\n\nGroepskompas is nu nog kostenvrij voor scholen. Wil je het met je eigen school gebruiken? Meld je school aan via " . url('aanmelden.php') . "\n\nMet vriendelijke groet,\nGroepskompas · " . (defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') . "\n");
+            "Hallo" . ($name !== '' ? " $name" : '') . ",\n\nBedankt voor je interesse in Groepskompas. Via deze link download je de volledige voorbeelden (groepsanalyses, teambespreking en rapport) van een fictieve school:\n\n$link\n\nDe link werkt " . LEAD_DAYS . " dagen.\n\nDe eerste meting met Groepskompas is gratis. Wil je het met je eigen school gebruiken? Meld je school aan via " . url('aanmelden.php') . "\n\nMet vriendelijke groet,\nGroepskompas · " . (defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') . "\n");
         header('Location: ' . $link . '&nieuw=1');
         exit;
     }

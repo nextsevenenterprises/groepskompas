@@ -13,7 +13,7 @@ $mail = 'aanmelden.php';
 ?><!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Groepskompas · Groepsresultaten in één oogopslag</title>
-<meta name="description" content="Groepskompas: toetsresultaten (Cito, IEP of Boom) van je school op groepsniveau in één oogopslag. Eigen normen, groei door de jaren, teambespreking en groepsanalyses. Nu nog kostenvrij.">
+<meta name="description" content="Groepskompas: toetsresultaten (Cito, IEP of Boom) van je school op groepsniveau in één oogopslag. Eigen normen, groei door de jaren, teambespreking en groepsanalyses. De eerste meting is gratis.">
 <link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/site.css?v=<?= h(APP_VERSION) ?>"></head>
 <body>
 <header class="top"><div class="wrap nav"><span class="brand"><img src="assets/logo.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></span>
@@ -21,7 +21,7 @@ $mail = 'aanmelden.php';
 <?php if ($camp): ?><div class="wrap"><p class="camp" role="status">Welkom<?= $camp['school_label'] !== '' ? ' ' . h($camp['school_label']) : '' ?>! Met je persoonlijke code <b><?= h($camp['code']) ?></b> meld je je school direct aan. <a class="btn or" href="aanmelden.php">School aanmelden</a></p></div><?php endif; ?>
 <?php $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); if ($fl): ?><div class="wrap"><p class="flash" role="status"><?= h($fl) ?></p></div><?php endif; ?>
 <div class="wrap hero"><div>
-<p class="free">Nu nog kostenvrij</p>
+<p class="free">Eerste meting gratis</p>
 <p class="eyebrow">Voor schoolleiders en intern begeleiders</p>
 <p class="pain">Na de LVS-toetsen weer uren kwijt aan tabellen?</p>
 <h1>Van Cito-uitslag naar teambespreking</h1>
