@@ -103,6 +103,7 @@ function schema_sql(string $driver): array
     )$tail";
     $s[] = 'CREATE INDEX ' . ($my ? '' : 'IF NOT EXISTS ') . 'idx_attempts ON attempts (kind, keyhash, created_at)';
     $s[] = 'CREATE INDEX ' . ($my ? '' : 'IF NOT EXISTS ') . 'idx_audit ON audit (school_id, created_at)';
+    $s[] = results_sub_sql($driver);
     return $s;
 }
 
@@ -177,4 +178,27 @@ function campaign_sql(string $driver): array
             pupils INT NULL
         )$tail",
     ];
+}
+
+// resultaten per groep binnen een leerjaar (bv. 4A en 4B); het leerjaartotaal staat in results
+function results_sub_sql(string $driver): string
+{
+    $my = $driver === 'mysql';
+    $fk = $my ? 'INT UNSIGNED' : 'INTEGER';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    return "CREATE TABLE IF NOT EXISTS results_sub (
+        school_id $fk NOT NULL,
+        jaar CHAR(9) NOT NULL,
+        meting VARCHAR(6) NOT NULL,
+        vak VARCHAR(40) NOT NULL,
+        groep TINYINT NOT NULL,
+        sub CHAR(1) NOT NULL,
+        aantal SMALLINT NULL, n1 SMALLINT NULL, n2 SMALLINT NULL, n3 SMALLINT NULL, n4 SMALLINT NULL, n5 SMALLINT NULL,
+        vs DECIMAL(6,1) NULL,
+        r0 SMALLINT NULL, r1 SMALLINT NULL, r2 SMALLINT NULL,
+        updated_at DATETIME NOT NULL,
+        updated_by $fk NULL,
+        PRIMARY KEY (school_id, jaar, meting, vak, groep, sub),
+        FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+    )$tail";
 }

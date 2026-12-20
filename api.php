@@ -14,6 +14,9 @@ $u = current_user();
 if (!$u) fail('Je bent niet (meer) ingelogd.', 401);
 if ($u['role'] === 'super' || !$u['school_id']) fail('Dit account heeft geen school.', 403);
 $sid = (int)$u['school_id'];
+require_once __DIR__ . '/inc/schema.php';
+db()->exec(results_sub_sql(db_driver())); // bestaat ook bij installaties van vóór de parallelgroepen
+const SUBS = ['A', 'B', 'C', 'D', 'E', 'F'];
 $uid = (int)$u['id'];
 $role = $u['role'];
 $a = (string)($_GET['a'] ?? '');
@@ -80,6 +83,12 @@ function clean_settings($s): array
     if (!empty($s['demo'])) $o['demo'] = true;
     // leerlingvolgsysteem: cito (standaard, niet opgeslagen), iep of boom
     if (in_array($s['lvs'] ?? null, ['iep', 'boom'], true)) $o['lvs'] = $s['lvs'];
+    // aantal groepen per leerjaar, per schooljaar (alleen als het er meer dan één zijn)
+    $par = is_array($s['par'] ?? null) ? $s['par'] : [];
+    foreach (array_slice($par, 0, 40, true) as $j => $gs) {
+        if (!is_string($j) || !valid_year($j) || !is_array($gs)) continue;
+        foreach ($gs as $g => $n) if (in_array((int)$g, [3, 4, 5, 6, 7, 8], true) && is_int($n) && $n >= 2 && $n <= 6) $o['par'][$j][(string)(int)$g] = $n;
+    }
     return $o;
 }
 // ---------- versies van de resultaten ----------
@@ -87,7 +96,26 @@ function results_rows(int $sid): array
 {
     $rows = q('SELECT jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2 FROM results WHERE school_id = ? ORDER BY jaar, meting, vak, groep', [$sid])->fetchAll(PDO::FETCH_NUM);
     foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
+    unset($r);
+    return array_merge($rows, sub_rows($sid));
+}
+// rijen per groep binnen een leerjaar: zelfde vorm als results, met de letter (A-F) als 15e veld
+function sub_rows(int $sid): array
+{
+    $rows = q('SELECT jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2, sub FROM results_sub WHERE school_id = ? ORDER BY jaar, meting, vak, groep, sub', [$sid])->fetchAll(PDO::FETCH_NUM);
+    foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
     return $rows;
+}
+// controleert één rij; geeft [jaar, meting, vak, groep, waarden, letter] terug
+function clean_row($r, bool $sub): array
+{
+    if (!is_array($r) || count($r) !== ($sub ? 15 : 14)) throw new InvalidArgumentException();
+    [$j, $m, $v, $g] = $r;
+    if (!is_string($j) || !valid_year($j) || !in_array($m, METINGEN, true) || !in_array($v, VAKKEN, true) || !in_array($g, [3, 4, 5, 6, 7, 8], true)) throw new InvalidArgumentException();
+    if ($sub && !in_array($r[14], SUBS, true)) throw new InvalidArgumentException();
+    $vals = [];
+    for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], 999.9) : int_or_null($r[$i], 999);
+    return [$j, $m, $v, $g, $vals, $sub ? $r[14] : ''];
 }
 // Legt de huidige stand vast. Een automatische versie van dezelfde persoon van minder dan 30 minuten geleden wordt bijgewerkt in plaats van een nieuwe te maken.
 function snapshot(int $sid, ?int $uid, string $kind, string $note = ''): void
@@ -106,7 +134,15 @@ function snapshot(int $sid, ?int $uid, string $kind, string $note = ''): void
 function put_rows(int $sid, int $uid, array $rows): void
 {
     q('DELETE FROM results WHERE school_id = ?', [$sid]);
+    q('DELETE FROM results_sub WHERE school_id = ?', [$sid]);
     foreach ($rows as $r) {
+        if (is_array($r) && count($r) === 15) {
+            try { [$j, $m, $v, $g, $vals, $l] = clean_row($r, true); } catch (InvalidArgumentException) { continue; }
+            if (array_filter($vals, fn($x) => $x !== null))
+                q('INSERT INTO results_sub (school_id, jaar, meting, vak, groep, sub, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    array_merge([$sid, $j, $m, $v, $g, $l], $vals, [now(), $uid]));
+            continue;
+        }
         if (!is_array($r) || count($r) !== 14 || !valid_year((string)$r[0]) || !in_array($r[1], METINGEN, true) || !in_array($r[2], VAKKEN, true) || !in_array((int)$r[3], [3, 4, 5, 6, 7, 8], true)) continue;
         $vals = []; for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], 999.9) : int_or_null($r[$i], 999);
         if (!array_filter($vals, fn($x) => $x !== null)) continue;
@@ -152,14 +188,16 @@ try {
             foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
             $who = q('SELECT r.jaar, r.meting, r.vak, r.groep, r.updated_at, u.name, r.updated_by FROM results r LEFT JOIN users u ON u.id = r.updated_by WHERE r.school_id = ?', [$sid])->fetchAll(PDO::FETCH_NUM);
             $meta = array_map(fn($w) => [$w[0] . '|' . $w[1] . '|' . $w[2] . '|' . (int)$w[3], $w[4], $w[6] === null ? 'Groepskompas (voorbeeldgegevens)' : ($w[5] ?? 'verwijderd account')], $who);
-            out(['rows' => $rows, 'meta' => $meta, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
+            out(['rows' => $rows, 'subs' => sub_rows($sid), 'meta' => $meta, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
                 'school' => ['name' => $s['name'], 'dpa' => (bool)$s['dpa_accepted_at'], 'dpa_at' => $s['dpa_accepted_at'], 'dpa_by' => $s['dpa_signatory'], 'dpa_version' => $s['dpa_version']],
                 'me' => ['id' => $uid, 'name' => $u['name'], 'email' => $u['email'], 'role' => $role, 'privacy_ok' => $u['privacy_ack'] === PRIVACY_VERSION]]);
 
         case 'save':
             need('beheerder', 'ib'); need_dpa();
             $rows = is_array($in['rows'] ?? null) ? $in['rows'] : [];
-            if (count($rows) > 400) fail('Te veel regels in één keer.');
+            $subs = is_array($in['subs'] ?? null) ? $in['subs'] : [];
+            if (count($rows) > 400 || count($subs) > 400) fail('Te veel regels in één keer.');
+            $cleanSub = array_map(fn($r) => clean_row($r, true), $subs);
             $clean = [];
             foreach ($rows as $r) {
                 if (!is_array($r) || count($r) !== 14) throw new InvalidArgumentException();
@@ -177,10 +215,17 @@ try {
                     q('INSERT INTO results (school_id, jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                         array_merge([$sid, $j, $m, $v, $g], $vals, [now(), $uid]));
             }
+            foreach ($cleanSub as [$j, $m, $v, $g, $vals, $l]) {
+                q('DELETE FROM results_sub WHERE school_id = ? AND jaar = ? AND meting = ? AND vak = ? AND groep = ? AND sub = ?', [$sid, $j, $m, $v, $g, $l]);
+                if (array_filter($vals, fn($x) => $x !== null))
+                    q('INSERT INTO results_sub (school_id, jaar, meting, vak, groep, sub, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        array_merge([$sid, $j, $m, $v, $g, $l], $vals, [now(), $uid]));
+            }
             if ($settings) {
                 q('UPDATE schools SET settings = ? WHERE id = ?', [json_encode($settings, JSON_UNESCAPED_UNICODE), $sid]);
             }
             db()->commit();
+            if ($cleanSub && !$clean) snapshot($sid, $uid, 'automatisch');
             if ($clean) { audit($sid, $uid, 'resultaten opgeslagen', count($clean) . ' regel(s)'); snapshot($sid, $uid, 'automatisch'); }
             if ($settings) audit($sid, $uid, 'normen opgeslagen');
             out(['ok' => true]);
@@ -189,6 +234,7 @@ try {
             need('beheerder', 'ib'); need_dpa();
             snapshot($sid, $uid, 'voor wissen', 'stand vóór alle resultaten wissen');
             q('DELETE FROM results WHERE school_id = ?', [$sid]);
+            q('DELETE FROM results_sub WHERE school_id = ?', [$sid]);
             audit($sid, $uid, 'alle resultaten gewist');
             out(['ok' => true]);
 
@@ -344,6 +390,7 @@ try {
                 'school' => ['naam' => $s['name'], 'verwerkersovereenkomst' => ['geaccepteerd' => $s['dpa_accepted_at'], 'door' => $s['dpa_signatory'], 'versie' => $s['dpa_version']]],
                 'normen' => $s['settings'] ? json_decode($s['settings'], true) : null,
                 'resultaten' => q('SELECT jaar, meting, vak, groep, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results WHERE school_id = ? ORDER BY jaar, vak, meting, groep', [$sid])->fetchAll(),
+                'resultaten_per_groep' => q('SELECT jaar, meting, vak, groep, sub AS groep_letter, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results_sub WHERE school_id = ? ORDER BY jaar, vak, meting, groep, sub', [$sid])->fetchAll(),
                 'gebruikers' => users_of($sid),
                 'versies' => q('SELECT v.created_at, v.kind, v.note, v.nrows, u.email FROM versions v LEFT JOIN users u ON u.id = v.user_id WHERE v.school_id = ? ORDER BY v.id', [$sid])->fetchAll(),
                 'logboek' => q('SELECT a.created_at, a.action, a.detail, u.email FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.school_id = ? ORDER BY a.id', [$sid])->fetchAll(),

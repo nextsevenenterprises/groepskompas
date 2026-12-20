@@ -24,7 +24,7 @@ let PEND=null;
 function navGo(k,s){navClose();PEND=s||null;if(k!=tab){location.hash=hrefOf(k)}else if(PEND){navScroll()}else scrollTo(0,0)}
 function navScroll(){const s=PEND;PEND=null;if(!s)return;const m=$("m");let el=null;
  if(s.startsWith("h2:"))el=m.querySelectorAll("section h2")[+s.slice(3)];else if(s[0]=="~")el=[...m.querySelectorAll("h2")].find(h=>h.textContent.trim().startsWith(s.slice(1)));else el=m.querySelector(s);
- if(el){el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});const f=el.matches("h2,h1")?el:el.querySelector("h2,h1,button,input,select,a");if(f){if(!f.matches("button,input,select,a"))f.tabIndex=-1;f.focus({preventScroll:true})}}}
+ if(el){if(el.tagName=="DETAILS")el.open=true;el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});const f=el.matches("h2,h1")?el:el.querySelector("h2,h1,button,input,select,a");if(f){if(!f.matches("button,input,select,a"))f.tabIndex=-1;f.focus({preventScroll:true})}}}
 function afterShow(){if(GROEPEN.includes(tab)&&S.k.gsub!==tab){S.k.gsub=tab;save()}if(PEND)setTimeout(navScroll,30)}
 // subnavigatie bovenaan Groepen en Instellingen
 function segHtml(){const set=GROEPEN.includes(tab)?GROEPEN:INSTEL.includes(tab)?INSTEL:null;if(!set)return"";const ks=set.filter(k=>TABS.some(t=>t[0]==k));if(ks.length<2)return"";
