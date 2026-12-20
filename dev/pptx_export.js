@@ -3,7 +3,7 @@
 const PX={d:"007c80",t:"00a6a6",l:"9ed9d9",lo:"f9b872",o:"f28c28",ink:"12302f",mut:"4c6867",ok:"1e7a3c",okb:"dcf2e3",no:"b3261e",nob:"fbe0de",line:"d3e4e3",soft:"eaf6f6"};
 const NIVC=[PX.d,PX.t,PX.l,PX.lo,PX.o],FONT="Calibri";
 function loadPptx(){if(window.PptxGenJS)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement("script");s.src="assets/pptxgen.bundle.js";s.onload=ok;s.onerror=()=>no(new Error("De PowerPoint-module kon niet worden geladen."));document.head.append(s)})}
-function logoPng(){return new Promise(ok=>{const g=svgCtx();logo(g,0,0,100);const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=200;c.getContext("2d").drawImage(img,0,0,200,200);ok(c.toDataURL("image/png"))};img.onerror=()=>ok(null);img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${g.o}</svg>`)})}
+function logoPng(){return new Promise(ok=>{const g=svgCtx();logo(g,0,0,100,1);const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=200;c.getContext("2d").drawImage(img,0,0,200,200);ok(c.toDataURL("image/png"))};img.onerror=()=>ok(null);img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${g.o}</svg>`)})}
 const r1=x=>isN(x)?Math.round(x*10)/10:null,p0=x=>isN(x)?Math.round(x*1000)/10:null;
 async function makePptx(){
  await loadPptx();Object.assign(PX,{d:C.d.slice(1),t:C.t.slice(1),l:C.l.slice(1),lo:C.lo.slice(1),o:C.o.slice(1),soft:C.s.slice(1)});NIVC.splice(0,5,PX.d,PX.t,PX.l,PX.lo,PX.o);
@@ -13,7 +13,7 @@ async function makePptx(){
  const pp=new PptxGenJS();pp.layout="LAYOUT_WIDE";pp.author="Groepskompas";pp.company=school;pp.title=`Schoolbespreking ${v}, ${mt} ${j}`;
  pp.theme={headFontFace:FONT,bodyFontFace:FONT};
  const LOGO=await logoPng(),foot=`Groepskompas · ${school} · ${v}, ${mt} ${j}`;
- pp.defineSlideMaster({title:"G",background:{color:"FFFFFF"},objects:[{rect:{x:0,y:0,w:13.333,h:.12,fill:{color:PX.d}}},{text:{text:foot,options:{x:.5,y:7.02,w:9,h:.3,fontSize:10,color:PX.mut,fontFace:FONT}}}],slideNumber:{x:12.3,y:7.02,w:.6,h:.3,fontSize:10,color:PX.mut,fontFace:FONT,align:"right"}});
+ pp.defineSlideMaster({title:"G",background:{color:"FFFFFF"},objects:[{rect:{x:0,y:0,w:13.333,h:.12,fill:{color:PX.d}}},{text:{text:foot,options:{x:.5,y:7.02,w:9,h:.3,fontSize:10,color:PX.mut,fontFace:FONT}}},...(SLOGO?[{image:{data:SLOGO.d,x:11.9-Math.min(.42*SLOGO.r,1.4),y:6.98,w:Math.min(.42*SLOGO.r,1.4),h:Math.min(.42*SLOGO.r,1.4)/SLOGO.r}}]:[])],slideNumber:{x:12.3,y:7.02,w:.6,h:.3,fontSize:10,color:PX.mut,fontFace:FONT,align:"right"}});
  const slide=(t,sub)=>{const s=pp.addSlide({masterName:"G"});s.addText(t,{x:.5,y:.3,w:12.3,h:.7,fontSize:28,bold:true,color:PX.ink,fontFace:FONT});if(sub)s.addText(sub,{x:.5,y:.95,w:12.3,h:.45,fontSize:15,color:PX.mut,fontFace:FONT});return s};
  const ax={catAxisLabelFontSize:12,valAxisLabelFontSize:11,catAxisLabelColor:PX.mut,valAxisLabelColor:PX.mut,valGridLine:{color:"E5EEEE",size:.75},catAxisLineShow:false,valAxisLineShow:false,legendFontSize:12,legendColor:PX.ink,legendFontFace:FONT,catAxisLabelFontFace:FONT,valAxisLabelFontFace:FONT};
  const tile=(s,x,y,w,label,val,sub,t)=>{s.addShape(pp.ShapeType.roundRect,{x,y,w,h:1.9,fill:{color:t=="ok"?PX.okb:t=="no"?PX.nob:PX.soft},line:{color:t=="ok"?PX.okb:t=="no"?PX.nob:PX.soft},rectRadius:.12});
@@ -24,7 +24,7 @@ async function makePptx(){
  const tc=t=>t=="ok"?{c:PX.ok,f:PX.okb}:t=="no"?{c:PX.no,f:PX.nob}:{};
  const mk=t=>t=="ok"?" ✓":t=="no"?" ✗":"";
  // 1. titel
- {const s=pp.addSlide();s.background={color:PX.d};if(LOGO)s.addImage({data:LOGO,x:.7,y:.7,w:1.1,h:1.1});
+ {const s=pp.addSlide();s.background={color:PX.d};if(LOGO)s.addImage({data:LOGO,x:.7,y:.7,w:1.1,h:1.1});if(SLOGO){const h=1.1,w=Math.min(h*SLOGO.r,3),hh=w/SLOGO.r;s.addShape("roundRect",{x:12.63-w-.3,y:.55,w:w+.3,h:hh+.3,fill:{color:"FFFFFF"},line:{color:"FFFFFF"},rectRadius:.1});s.addImage({data:SLOGO.d,x:12.63-w-.15,y:.7,w,h:hh})}
   s.addText("Groepskompas",{x:2,y:.8,w:8,h:.5,fontSize:20,bold:true,color:"FFFFFF",fontFace:FONT});s.addText("Groepsresultaten in één oogopslag",{x:2,y:1.25,w:8,h:.4,fontSize:14,color:"DDF2F2",fontFace:FONT});
   s.addText("Schoolbespreking",{x:.7,y:2.7,w:12,h:.6,fontSize:24,color:"DDF2F2",fontFace:FONT});
   s.addText(v,{x:.7,y:3.3,w:12,h:1.1,fontSize:48,bold:true,color:"FFFFFF",fontFace:FONT});

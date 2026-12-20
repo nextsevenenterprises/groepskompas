@@ -31,6 +31,12 @@ nav#nav{overflow:visible;flex-wrap:wrap;position:relative;z-index:30}.tb{positio
 @media(max-width:600px){.dd{left:auto;right:auto;min-width:230px}}
 .pbox{margin:0 0 16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}.pbox summary{cursor:pointer;min-height:28px;padding:4px 0}.pbox .note{margin:8px 0}.prow{display:flex;flex-wrap:wrap;gap:12px}.prow label{display:grid;gap:4px;font-weight:600;font-size:14px}.prow select{min-height:40px}
 tr.sub td:first-child{padding-left:18px}tr.ptot td{background:var(--soft);font-weight:600}tr.ptot td .note{font-weight:400}
+.appfoot{max-width:1200px;margin:32px auto 0;padding:16px 24px 28px;border-top:1px solid var(--line);font-size:14px;color:var(--muted,#4a5f5e);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.appfoot .lnk{background:none;border:0;padding:6px 4px;min-height:36px;color:var(--teal);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+#abo .abo-n .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}#abo .abo-n label{font-weight:600}#abo input#abo-n{width:120px;min-height:44px;padding:6px 10px;font:inherit;border:2px solid var(--line);border-radius:8px}.abo-som{font-size:17px;margin:14px 0}#tip .copy{width:100%;min-height:44px;padding:8px 10px;font:inherit;border:2px solid var(--line);border-radius:8px;margin:4px 0 8px}
+#slogo{height:22px;max-width:80px;object-fit:contain;background:#fff;border-radius:4px;padding:2px 3px;margin-right:6px;vertical-align:middle}.slb{margin-top:18px}.slrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.slprev{max-height:70px;max-width:200px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}.slleeg{display:inline-flex;align-items:center;justify-content:center;width:120px;height:60px;border:2px dashed var(--line);border-radius:8px;font-size:13px;color:var(--muted,#4a5f5e)}.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}label.btn{cursor:pointer}
+.segsel{display:none}.pnote{margin:4px 0 12px}.pgl{display:grid;gap:12px 24px;margin:10px 0;grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}@media(max-width:600px){.pgl{grid-template-columns:1fr}}.pgr{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.pgr>label{font-weight:600;display:grid;gap:4px}.pgr select,.pgn input{min-height:44px;padding:6px 10px;font:inherit;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.pgn{display:flex;flex-wrap:wrap;gap:8px}.pgn input{width:150px}.vhl span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){.top{flex-wrap:wrap;row-gap:8px}.user{width:100%;justify-content:flex-end}.user button,.user .fbb{min-height:40px;padding:6px 12px}}
+@media(max-width:720px){#nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}.tbx,.dd{display:none!important}.tb>a{padding-right:14px!important;min-height:44px;display:flex;align-items:center}.seg{display:none}.segsel{display:grid;gap:4px;font-weight:600;margin:0 0 14px}.segsel select{min-height:44px;font:inherit;padding:6px 10px;border:2px solid var(--line);border-radius:8px}}
 #fb-open{min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid #fff;background:#fff;color:var(--teal);font-weight:600}
 .fbwrap{position:fixed;inset:0;background:rgba(10,30,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .fbbox{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}.fbbox h2{margin-top:0}
@@ -100,19 +106,29 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text() + "\n" + (R / "online/jetamania/dev/nav.js").read_text() + "\n" + (R / "online/jetamania/dev/parallel.js").read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text() + "\n" + (R / "online/jetamania/dev/nav.js").read_text() + "\n" + (R / "online/jetamania/dev/parallel.js").read_text() + "\n" + (R / "online/jetamania/dev/abonnement.js").read_text() + "\n" + (R / "online/jetamania/dev/schoollogo.js").read_text())
 # ---------- naam en logo: Groepskompas ----------
 import re as _re
-js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z){const q=z/100,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
- g.rect(x,y,z,z,"#ffffff",22*q);g.rect(x+4*q,y+4*q,92*q,92*q,C.t,19*q);
- const ring=[];for(let i=0;i<=96;i++){const t=2*Math.PI*i/96;ring.push([50+31*Math.cos(t),50+31*Math.sin(t)])}
- g.path(P(ring),"#ffffff",7*q);
- g.path(P([[50,50],[64,36]]),"#f9b872",11*q);g.path(P([[50,50],[38,62]]),"#ffffff",11*q);
- g.dot(x+50*q,y+50*q,5*q,C.t);g.dot(x+70*q,y+19*q,7*q,C.o)}""", js, count=1, flags=_re.S)
+js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z,dark){const q=z/44,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
+ // kompas in een cirkel, vaste kleuren van Groepskompas (licht: teal cirkel; dark: witte cirkel voor op teal)
+ const bg=dark?"#ffffff":"#007c80",rc=dark?"#007c80":"#ffffff",s1=dark?"#007c80":"#ffffff",s2=dark?"#005a5d":"#cfe7e6";
+ g.dot(x+22*q,y+22*q,20*q,bg);
+ const ring=[];for(let i=0;i<=96;i++){const t=2*Math.PI*i/96;ring.push([22+15*Math.cos(t),22+15*Math.sin(t)])}
+ g.path(P(ring),rc,2*q);
+ g.tri(P([[22,8],[27,22],[22,22]]),"#f28c28");g.tri(P([[22,8],[17,22],[22,22]]),"#d9731a");
+ g.tri(P([[22,36],[17,22],[22,22]]),s1);g.tri(P([[22,36],[27,22],[22,22]]),s2);
+ if(dark)g.dot(x+22*q,y+22*q,2.2*q,"#ffffff")}""", js, count=1, flags=_re.S)
 for a,b in [("Jetamania Cito-analyse","Groepskompas"),('"Cito-analyse"','"Groepsresultaten in één oogopslag"'),("Jetamania","Groepskompas"),("jetamania-keuzes-","groepskompas-keuzes-")]:
     js=js.replace(a,b)
 assert "Jetamania" not in js and "Cito-analyse" not in js and "ring.push" in js
 
+r(' dot(x,y,r,f){this.o+=', ' tri(p,f){this.o+=`<polygon points="${p.map(q=>n2(q[0])+","+n2(q[1])).join(" ")}" fill="${f}"/>`},\n dot(x,y,r,f){this.o+=')
+r(' dot(x,y,r,f){d.setFillColor(f);d.circle(x,y,r,"F")},', ' dot(x,y,r,f){d.setFillColor(f);d.circle(x,y,r,"F")},\n tri(p,f){d.setFillColor(f);d.triangle(p[0][0],p[0][1],p[1][0],p[1][1],p[2][0],p[2][1],"F")},')
+r('{const g=svgCtx();logo(g,0,0,100);$("logo").innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="Logo Groepskompas">${g.o}</svg>`}', '{const g=svgCtx();logo(g,0,0,44,1);$("logo").innerHTML=`<svg viewBox="0 0 44 44" role="img" aria-label="Logo Groepskompas">${g.o}</svg>`}')
+r(' tri(p,f){this.o+=', ' img(h,x,y,w,hh){this.o+=`<image href="${h}" x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(hh)}" preserveAspectRatio="xMidYMid meet"/>`},\n tri(p,f){this.o+=')
+r(' tri(p,f){d.setFillColor(f);', ' img(h,x,y,w,hh){try{d.addImage(h,h.startsWith("data:image/png")?"PNG":"JPEG",x,y,w,hh)}catch(e){}},\n tri(p,f){d.setFillColor(f);')
+r('g.text(S.i.school,X+W,y+6.5,3.8,g.ink,1,"end");', 'schoolLogo(g,X+W-Math.max(g.w(S.i.school,3.8,1),g.w("30 september 2026",3.2))-3,y-.5,12);g.text(S.i.school,X+W,y+6.5,3.8,g.ink,1,"end");')
+r('dot:nul,text:nul,w:(...a)=>g.w(...a)}', 'dot:nul,tri:nul,img:nul,text:nul,w:(...a)=>g.w(...a)}')
 # ---------- groep 8: alleen de begintoets (B8) ----------
 # B8 staat op de plek van de middenmeting: telt mee bij midden, niet bij eind, en valt weg bij de vergelijking midden-eind.
 r('function agg(f){const R=S.d.filter(r=>(!f.j||r[0]===f.j)&&r[1]===f.m&&r[2]===f.v&&(!f.g||r[3]===f.g));',
@@ -198,13 +214,13 @@ r('const acts=w=>`<div class="acts"><button class="btn p" data-x="${w}">Download
 r('<button class="btn p" data-ppt="1">Teambespreking (PowerPoint)</button>', '<button class="btn p" data-ppt="1">Teambespreking (PowerPoint)</button><button class="btn p" data-ga="all">Groepsanalyses (PDF)</button>')
 # ---------- huisstijl: eigen kleuren per school (standaard: Groepskompas) ----------
 # het logo van Groepskompas houdt altijd zijn eigen kleuren
-_a=js.index('function logo(g,x,y,z){'); _b=js.index('\nconst legend',_a); _lg=js[_a:_b]
+_a=js.index('function logo(g,x,y,z,dark){'); _b=js.index('\nconst legend',_a); _lg=js[_a:_b]
 js=js[:_a]+_lg.replace('C.t','"#00a6a6"').replace('C.o','"#f28c28"')+js[_b:]
 r('const C={d:"#007c80",t:"#00a6a6",l:"#9ed9d9",lo:"#f9b872",o:"#f28c28"},', 'const C={d:"#007c80",t:"#00a6a6",l:"#9ed9d9",lo:"#f9b872",o:"#f28c28",s:"#e6f6f5"},')
 js=js.replace('"#e6f6f5"','C.s')
 js=js.replace('o:"#f28c28",s:C.s}','o:"#f28c28",s:"#e6f6f5"}',1)
 r('S.i={...fresh().i,school:S.i.school}', 'S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur}')
-r('SCHOOL=d.school;S.i=mig(d.settings);', 'SCHOOL=d.school;S.i=mig(d.settings);applyTheme();')
+r('SCHOOL=d.school;S.i=mig(d.settings);', 'SCHOOL=d.school;S.i=mig(d.settings);applyTheme();setSLogo(d.logo);')
 r('<section id="nn"><h2>Niveaunormen</h2>', '${huisstijl()}<section id="nn"><h2>Niveaunormen</h2>')
 
 # ---------- invoer: duidelijke controlemelding ----------
@@ -273,7 +289,7 @@ r('S.d=leeg();if(b.id=="reset"){', 'S.d=leeg();if(b.id=="wipe")delete S.i.demo;i
 
 # ---------- toetsaanbieder: Cito (standaard), IEP of Boom ----------
 r('if(b.id=="reseti")S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur};else{', 'if(b.id=="reseti"){S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur,lvs:S.i.lvs};if(lvs()!="cito")S.i.vs=vsLeeg()}else{')
-r('${huisstijl()}<section id="nn">', '${toetsen()}${huisstijl()}<section id="nn">')
+r('${huisstijl()}<section id="nn">', '${IS_ADMIN?aboHtml():""}${parBox()}${toetsen()}${huisstijl()}<section id="nn">')
 r('Vul per groep de aantallen en de gemiddelde vaardigheidsscore in. Alles wordt automatisch opgeslagen.', 'Vul per groep de aantallen en de gemiddelde vaardigheidsscore uit ${lvsN()} in. Alles wordt automatisch opgeslagen.')
 r('<h2>Norm: minimale gemiddelde vaardigheidsscore</h2>', '<h2>Norm: minimale gemiddelde vaardigheidsscore (schaal van ${lvsK()})</h2>${lvs()!="cito"&&vsNul(S.i.vs)?`<p class="note">Nog geen normen ingevuld. Vul de normen voor de vaardigheidsscore van ${lvsK()} in; tot die tijd toetst Groepskompas alleen de niveaus en referentieniveaus.</p>`:""}')
 r('if(i.demo===true)b.demo=true;', 'if(i.demo===true)b.demo=true;if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;')
@@ -287,14 +303,14 @@ r('draw();const N=$("nav"),A=N.querySelector("[aria-current]");N.scrollLeft=A.of
 
 # ---------- meerdere groepen per leerjaar (4A, 4B): rijen per groep in S.p, totaal in S.d ----------
 r('${S.d.map((r,i)=>r[0]==jaar&&r[1]==met&&r[2]==vak&&!(r[3]==8&&met=="Eind")?', '${S.d.map((r,i)=>r[0]==jaar&&r[1]==met&&r[2]==vak&&!(r[3]==8&&met=="Eind")?npar(jaar,r[3])>1?parRows(r,i):')
-r('${pick(["jaar","met","vak"])}${wieLaatst()}', '${pick(["jaar","met","vak"])}${wieLaatst()}${parBox()}')
+r('${pick(["jaar","met","vak"])}${wieLaatst()}', '${pick(["jaar","met","vak"])}${wieLaatst()}${parHint()}')
 r('for(const r of d.rows){const k=rkey(r);if(k in ix)S.d[ix[k]]=r}', 'for(const r of d.rows){const k=rkey(r);if(k in ix)S.d[ix[k]]=r}S.p=Array.isArray(d.subs)?d.subs:[];')
 r('last={rows:Object.fromEntries(S.d.map(r=>[rkey(r),JSON.stringify(r)])),i:JSON.stringify(S.i)}', 'last={rows:Object.fromEntries(S.d.map(r=>[rkey(r),JSON.stringify(r)])),i:JSON.stringify(S.i),p:Object.fromEntries((S.p||[]).map(r=>[pkey(r),JSON.stringify(r)]))}')
 r('const rows=S.d.filter(r=>last.rows[rkey(r)]!==JSON.stringify(r)),i=JSON.stringify(S.i),body={rows};if(i!==last.i)body.settings=S.i;if(!rows.length&&!body.settings){', 'const rows=S.d.filter(r=>last.rows[rkey(r)]!==JSON.stringify(r)),subs=(S.p||[]).filter(r=>(last.p||{})[pkey(r)]!==JSON.stringify(r)),i=JSON.stringify(S.i),body={rows};if(i!==last.i)body.settings=S.i;if(!rows.length&&!subs.length&&!body.settings){')
 r('for(let k=0;k<Math.max(rows.length,1);k+=400){const part={rows:rows.slice(k,k+400)};', 'for(let k=0;k<Math.max(rows.length,subs.length,1);k+=400){const part={rows:rows.slice(k,k+400),subs:subs.slice(k,k+400)};')
 r('rows.forEach(r=>{last.rows[rkey(r)]=JSON.stringify(r);WHO[rkey(r)]=[nuTxt(),ME.name]});', 'rows.forEach(r=>{last.rows[rkey(r)]=JSON.stringify(r);WHO[rkey(r)]=[nuTxt(),ME.name]});last.p=last.p||{};subs.forEach(r=>last.p[pkey(r)]=JSON.stringify(r));')
 r('S.d=leeg();if(b.id=="wipe")delete S.i.demo;', 'S.d=leeg();(S.p||[]).forEach(r=>{for(let q=4;q<14;q++)r[q]=null});if(b.id=="wipe")delete S.i.demo;')
-r('if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;', 'if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;if(i.par&&typeof i.par=="object"&&!Array.isArray(i.par))b.par=i.par;')
+r('if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;', 'if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;if(i.par&&typeof i.par=="object"&&!Array.isArray(i.par))b.par=i.par;if(i.pg&&typeof i.pg=="object"&&!Array.isArray(i.pg))b.pg=i.pg;')
 
 
 (out / 'assets/app.js').write_text(js)
@@ -304,6 +320,8 @@ body = re.sub(r'<style>.*?</style>', '', body, flags=re.S)
 body = body.replace('<div class="brand"><b>Jetamania</b><span>Cito-analyse</span></div></div>',
   '<div class="brand"><b>Jetamania</b><span>{{SCHOOL}}</span></div><div class="user"><span><a href="#account" class="me" title="Account en privacy"><b>{{NAME}}</b></a>{{ROLE}}<br><i id="st"></i></span><button type="button" id="fb-open" class="fbb">Feedback</button><form method="post" action="uitloggen.php"><input type="hidden" name="csrf" value="{{CSRF}}"><button>Uitloggen</button></form></div></div>')
 body = body.replace('Prototype met fictieve gegevens. Voer hier geen echte leerlinggegevens in.', 'Vul alleen groepsgegevens in: geen namen of andere gegevens van leerlingen.')
+assert body.count('</main></div>')==1
+body = body.replace('</main></div>', '</main><footer class="appfoot"><span>Bevalt Groepskompas?</span> <button type="button" id="tip-open" class="lnk">Tip een collega</button></footer></div>')
 assert '{{NAME}}' in body and 'groepsgegevens' in body
 html = ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Jetamania · {{SCHOOL}}</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
         '<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/app.css?v={{V}}"></head><body>' + body +

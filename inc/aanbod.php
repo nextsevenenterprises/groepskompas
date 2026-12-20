@@ -7,12 +7,14 @@ declare(strict_types=1);
 const AANBOD_DEADLINE = '2027-03-01';   // aanmelden vóór deze datum
 const AANBOD_FREE_UNTIL = '2027-04-30'; // de middenmeting van 2027 is gratis tot en met deze datum
 const CANCEL_BEFORE = '2027-05-01';     // kosteloos opzeggen kan tot deze datum
+const PRICE_PER_PUPIL = 1.00; // euro per leerling in groep 3 t/m 8 per schooljaar, excl. btw
+const VAT_PCT = 21;
 const CODE_CHARS = 'ACDEFGHJKMNPQRTUVWXY34679'; // zonder verwarrende tekens (0/O, 1/I/L, 2/Z, 5/S, 8/B)
 const FOLLOWUP = ['nieuw' => 'Nieuw', 'nabellen' => 'Nabellen', 'gebeld' => 'Gebeld', 'tweede brief' => 'Tweede brief', 'geen interesse' => 'Geen interesse'];
 
 function aanbod_tekst(): string
 {
-    return 'Meld je school aan vóór 1 maart 2027. De middenmeting van 2027 is gratis. Daarna € 1 per leerling per schooljaar (excl. btw), gefactureerd vóór de eindmeting. Opzeggen kan kosteloos tot 1 mei 2027 met één mail.';
+    return 'Meld je school aan vóór 1 maart 2027. De middenmeting van 2027 is gratis. Daarna € 1 per leerling in groep 3 t/m 8 per schooljaar (excl. btw), gefactureerd vóór de eindmeting. Opzeggen kan kosteloos tot 1 mei 2027 met één mail.';
 }
 
 function campaign_tables(): void

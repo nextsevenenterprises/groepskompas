@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             [$sid, 'proef', $crow ? $code : null, now(), AANBOD_FREE_UNTIL, CANCEL_BEFORE, $name . ' (' . AANMELD_ROLLEN[$role] . ', ' . $email . ')', $pupils === '' ? null : (int)$pupils]);
         if ($crow) q('UPDATE campaign_codes SET school_id = ?, registered_at = ? WHERE id = ?', [$sid, now(), $crow['id']]);
         db()->commit();
+        if (preg_match('/^[a-f0-9]{8}$/', (string)($_SESSION['via'] ?? ''))) { referral_table(); q('INSERT INTO referrals (via, kind, school_id, created_at) VALUES (?,?,?,?)', [$_SESSION['via'], 'aanmelding', $sid, now()]); }
         audit($sid, null, 'school aangemeld', ($crow ? $code . ' · ' : '') . AANMELD_ROLLEN[$role]);
         $link = url('uitnodiging.php?token=' . $t);
         send_mail($email, 'Bevestig de aanmelding van ' . $school . ' bij Groepskompas',
@@ -63,7 +64,7 @@ $opt = fn(array $a, string $sel) => implode('', array_map(fn($k) => '<option val
 ?><!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>School aanmelden · Groepskompas</title><link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/site.css?v=<?= h(APP_VERSION) ?>"></head>
-<body><header class="top small-top"><div class="wrap nav"><a class="brand" href="./"><img src="assets/logo.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></a><a class="btn light" href="login.php">Inloggen</a></div></header>
+<body><header class="top small-top"><div class="wrap nav"><a class="brand" href="./"><img src="assets/logo-op-teal.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></a><a class="btn light" href="login.php">Inloggen</a></div></header>
 <main><section class="wrap narrow">
 <?php if ($done): ?>
 <h1>Check je mail</h1>
@@ -79,7 +80,7 @@ $opt = fn(array $a, string $sel) => implode('', array_map(fn($k) => '<option val
 <div class="row"><label>Je naam *<input name="name" required maxlength="120" autocomplete="name" value="<?= h($v('name')) ?>"></label>
 <label>E-mailadres *<input name="email" type="email" required autocomplete="email" value="<?= h($v('email')) ?>"></label></div>
 <div class="row"><label>Je rol *<select name="role" required><option value="">Kies…</option><?= $opt(AANMELD_ROLLEN, $v('role')) ?></select></label>
-<label>Aantal leerlingen (groep 1 t/m 8)<input name="pupils" inputmode="numeric" maxlength="4" value="<?= h($v('pupils')) ?>"></label></div>
+<label>Aantal leerlingen in groep 3 t/m 8<input name="pupils" inputmode="numeric" maxlength="4" value="<?= h($v('pupils')) ?>"></label></div>
 <label>Code uit de brief (als je die hebt)<input name="code" maxlength="10" autocomplete="off" value="<?= h($v('code', $camp['code'] ?? '')) ?>" placeholder="GK-XXXX"></label>
 <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
 <label class="check"><input type="checkbox" name="bevoegd" value="1" required<?= !empty($_POST['bevoegd']) ? ' checked' : '' ?>> Ik ben bevoegd om de school aan te melden, of doe dit met akkoord van de directie. *</label>

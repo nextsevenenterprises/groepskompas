@@ -69,7 +69,7 @@ header('Referrer-Policy: no-referrer');
 ?><!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Voorbeelden · Groepskompas</title><link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/site.css?v=<?= h(APP_VERSION) ?>"></head>
-<body><header class="top small-top"><div class="wrap nav"><a class="brand" href="./"><img src="assets/logo.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></a><a class="btn light" href="login.php">Inloggen</a></div></header>
+<body><header class="top small-top"><div class="wrap nav"><a class="brand" href="./"><img src="assets/logo-op-teal.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></a><a class="btn light" href="login.php">Inloggen</a></div></header>
 <main><section class="wrap narrow">
 <?php if ($lead): ?>
 <h1>Je voorbeelden</h1>

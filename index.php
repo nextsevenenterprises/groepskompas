@@ -11,7 +11,8 @@ $boot = json_encode([
     'user' => ['id' => (int)$u['id'], 'name' => $u['name'], 'email' => $u['email'], 'role' => $u['role']],
     'school' => ['name' => $u['school_name']],
     'csrf' => csrf(),
-    'contact' => PRIVACY_CONTACT,
+    'contact' => defined('CONTACT_EMAIL') ? CONTACT_EMAIL : PRIVACY_CONTACT,
+    'tip' => url('') . '?via=' . via_code((int)$u['school_id']), // verwijslink naar de openbare homepage
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
 echo strtr(file_get_contents(__DIR__ . '/inc/app.html'), [
     '{{BOOT}}' => $boot,

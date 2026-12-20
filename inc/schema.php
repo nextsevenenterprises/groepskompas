@@ -202,3 +202,33 @@ function results_sub_sql(string $driver): string
         FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
     )$tail";
 }
+
+// aanbevelingen: bezoeken en aanmeldingen via de verwijslink van een school (alleen tellingen)
+function referrals_sql(string $driver): string
+{
+    $my = $driver === 'mysql';
+    $id = $my ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    return "CREATE TABLE IF NOT EXISTS referrals (
+        id $id,
+        via CHAR(8) NOT NULL,
+        kind VARCHAR(12) NOT NULL,
+        school_id INT NULL,
+        created_at DATETIME NOT NULL
+    )$tail";
+}
+
+// logo van de school (klein, al verkleind in de browser), als data-URL in de database: niet als bestand op de webserver
+function school_logo_sql(string $driver): string
+{
+    $my = $driver === 'mysql';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    $txt = $my ? 'MEDIUMTEXT' : 'TEXT';
+    return "CREATE TABLE IF NOT EXISTS school_logo (
+        school_id INT NOT NULL PRIMARY KEY,
+        mime VARCHAR(20) NOT NULL,
+        data $txt NOT NULL,
+        updated_at DATETIME NOT NULL,
+        updated_by INT NULL
+    )$tail";
+}

@@ -1,7 +1,7 @@
 # Maakt proefversies van de voorbeelden: eerste pagina scherp, daarna een paar pagina's vervaagd met een uitnodiging.
 import subprocess, sys, pathlib
 from PIL import Image, ImageFilter, ImageDraw, ImageFont
-SRC = pathlib.Path('/home/claude/groepskompas/assets/site')
+SRC = pathlib.Path('/home/claude/online/jetamania/inc/voorbeelden')  # downloads uit de demo (OBS De Demo)
 OUT = pathlib.Path('/home/claude/online/jetamania/assets/site')
 FONT = '/home/claude/online/jetamania/assets/fonts/'
 def font(sz, bold=False):

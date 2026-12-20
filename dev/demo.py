@@ -7,20 +7,27 @@ for w in (400, 600, 700):
     css = css.replace(f'url(fonts/fira-sans-latin-{w}-normal.woff2)', f'url(data:font/woff2;base64,{b})')
 html = (J / 'inc/app.html').read_text()
 data = [d if not (d[1] == 'Eind' and d[3] == 8) else d[:4] + [None] * 10 for d in json.loads(pathlib.Path('/home/claude/data.json').read_text())]
-boot = {"user": {"id": 1, "name": "Demo Directeur", "email": "directie@demoschool.nl", "role": "beheerder"}, "school": {"name": "OBS De Demo"}, "csrf": "demo", "contact": "privacy@xseven.nl"}
+boot = {"user": {"id": 1, "name": "Demo Directeur", "email": "directie@demoschool.nl", "role": "beheerder"}, "school": {"name": "OBS De Demo"}, "csrf": "demo", "contact": "privacy@xseven.nl", "tip": "https://xseven.nl/groepskompas/"}
 mock = r'''<script>
 // Demo: nep-server in de browser, er wordt niets opgeslagen.
 (function(){const D=__DATA__,NU=new Date(),CY=NU.getMonth()>=7?NU.getFullYear():NU.getFullYear()-1,sh=CY-2026;
 const rows=D.map(r=>{const y=+r[0].slice(0,4)+sh;return[`${y}-${y+1}`,...r.slice(1)]});
 const team={users:[{id:1,name:"Demo Directeur",email:"directie@demoschool.nl",role:"beheerder",active:1,last_login_at:"2026-12-18 09:12:00"},{id:2,name:"Ilse de IB'er",email:"ib@demoschool.nl",role:"ib",active:1,last_login_at:"2026-12-17 15:40:00"},{id:3,name:"Meester Tom",email:"tom@demoschool.nl",role:"leerkracht",active:1,last_login_at:"2026-12-16 08:05:00"}],invites:[{id:9,email:"juf.sanne@demoschool.nl",role:"leerkracht",expires_at:"2026-12-24 10:00:00"}]};
 const log=[{created_at:"2026-12-18 09:12:00",name:"Demo Directeur",action:"inloggen",detail:""},{created_at:"2026-12-17 15:41:00",name:"Ilse de IB'er",action:"resultaten opgeslagen",detail:"12 regels"},{created_at:"2026-12-15 11:00:00",name:"Demo Directeur",action:"verwerkersovereenkomst geaccepteerd",detail:"VWO-4.0/2026-12"}];
+// groep 4 en 6 hebben twee groepen met eigen namen; de leerjaartotalen worden netjes verdeeld
+const PG={"4":["4 de Kikkers","4 de Visjes"],"6":["6A","6B"]},subs=[];
+rows.forEach((r,ri)=>{if(!PG[r[3]]||r[4]==null)return;const n=r[4],a=Math.floor(n/2),b=n-a,sp=x=>{if(x==null)return[null,null];const xa=Math.round(x*a/n);return[xa,x-xa]};
+ const d=((ri*7)%5-2)*1.3,va=r[10]==null?null:Math.round((r[10]+d)*10)/10,vb=r[10]==null?null:Math.round(((r[10]*n-va*a)/b)*10)/10;
+ const A=[r[0],r[1],r[2],r[3],a],B=[r[0],r[1],r[2],r[3],b];const la=[5,6,7,8,9].map(i=>r[i]==null?null:Math.round(r[i]*a/n));if(la.every(x=>x!=null)){let df=a-la.reduce((t,x)=>t+x,0),k=0;while(df!=0&&k<50){const i=k%5;if(df>0){la[i]++;df--}else if(la[i]>0&&la[i]>0&&r[5+i]-la[i]<(r[5+i])){la[i]--;df++}k++}}for(let i=5;i<10;i++){const p=la[i-5];A.push(p);B.push(r[i]==null||p==null?null:r[i]-p)}A.push(va);B.push(vb);for(let i=11;i<14;i++){const[p,q]=sp(r[i]);A.push(p);B.push(q)}
+ subs.push([...A,"A"],[...B,"B"])});
 const NM=["Ilse de IB'er","Demo Directeur"],meta=rows.map((r,i)=>[r.slice(0,4).join("|"),`${r[0].slice(5)}-0${r[1]=="Midden"?2:6}-1${i%9} 1${i%8}:2${i%6}:00`,NM[i%2]]);
 const vers=[{id:5,created_at:"2026-12-17 15:41:00",kind:"automatisch",note:"",nrows:276,name:"Ilse de IB'er"},{id:4,created_at:"2026-12-15 11:05:00",kind:"opgeslagen",note:"",nrows:270,name:"Demo Directeur"},{id:3,created_at:"2026-07-02 16:10:00",kind:"automatisch",note:"",nrows:252,name:"Ilse de IB'er"},{id:2,created_at:"2026-02-10 15:00:00",kind:"opgeslagen",note:"",nrows:230,name:"Ilse de IB'er"},{id:1,created_at:"2026-02-09 18:00:00",kind:"automatisch",note:"",nrows:226,name:"Demo Directeur"}];
-const ans=a=>a=="versions"?{versions:vers}:a=="state"?{rows,meta,settings:null,school:{name:"OBS De Demo",dpa:true,dpa_at:"2026-12-15 11:00:00",dpa_by:"D. Directeur, directeur",dpa_version:"VWO-4.0/2026-12"},me:{privacy_ok:true}}:a=="team"?team:a=="log"?{log}:a=="invite"?{link:"https://xseven.nl/groepskompas/uitnodiging.php?token=demo",mailed:true}:a=="user_link"?{link:"https://xseven.nl/groepskompas/wachtwoord-herstel.php?token=demo"}:{ok:true};
-const of=window.fetch;window.fetch=(u,o)=>{const m=String(u).match(/api\.php\?a=(\w+)/);if(!m)return of(u,o);return new Promise(r=>setTimeout(()=>r(new Response(JSON.stringify(ans(m[1])),{status:200,headers:{"Content-Type":"application/json"}})),150))};
+let ABO={plan:"proef",free_until:"2027-04-30",cancel_before:"2027-05-01",pupils:186,price:1,vat:21,invoices:[]};
+const ans=(a,b)=>a=="logo_save"?{logo:b&&b.data}:a=="logo_delete"?{ok:true}:a=="abonnement"?ABO:a=="abonnement_save"?(ABO={...ABO,pupils:+(b&&b.pupils)||ABO.pupils}):a=="versions"?{versions:vers}:a=="state"?{rows,subs,logo:__LOGO__,meta,settings:{pg:PG},school:{name:"OBS De Demo",dpa:true,dpa_at:"2026-12-15 11:00:00",dpa_by:"D. Directeur, directeur",dpa_version:"VWO-4.0/2026-12"},me:{privacy_ok:true}}:a=="team"?team:a=="log"?{log}:a=="invite"?{link:"https://xseven.nl/groepskompas/uitnodiging.php?token=demo",mailed:true}:a=="user_link"?{link:"https://xseven.nl/groepskompas/wachtwoord-herstel.php?token=demo"}:{ok:true};
+const of=window.fetch;window.fetch=(u,o)=>{const m=String(u).match(/api\.php\?a=(\w+)/);if(!m)return of(u,o);return new Promise(r=>setTimeout(()=>r(new Response(JSON.stringify(ans(m[1],(()=>{try{return JSON.parse(o&&o.body||"{}")}catch(e){return{}}})())),{status:200,headers:{"Content-Type":"application/json"}})),150))};
 document.addEventListener("submit",e=>{e.preventDefault();alert("Dit is een demo: uitloggen werkt hier niet.")},true);
 document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(a&&/\.php/.test(a.getAttribute("href"))){e.preventDefault();alert("Dit is een demo: deze pagina staat op de echte site.")}},true);})();
-</script>'''.replace('__DATA__', json.dumps(data, separators=(',', ':')))
+</script>'''.replace('__DATA__', json.dumps(data, separators=(',', ':'))).replace('__LOGO__', json.dumps('data:image/png;base64,' + base64.b64encode((J / 'dev/demo-logo.png').read_bytes()).decode()))
 for k, v in {'{{BOOT}}': json.dumps(boot), '{{NAME}}': 'Demo Directeur', '{{ROLE}}': 'Directie (beheerder)', '{{SCHOOL}}': 'OBS De Demo', '{{CSRF}}': 'demo', '{{V}}': '1'}.items():
     html = html.replace(k, v)
 html = html.replace('<link rel="stylesheet" href="assets/app.css?v=1">', '<style>' + css + '</style>')

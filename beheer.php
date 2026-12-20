@@ -110,6 +110,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         else {
             db()->beginTransaction();
             q('DELETE FROM audit WHERE school_id = ?', [$sid]);
+            require_once __DIR__ . '/inc/schema.php'; db()->exec(school_logo_sql(db_driver()));
+            q('DELETE FROM school_logo WHERE school_id = ?', [$sid]);
             q('DELETE FROM schools WHERE id = ?', [$sid]);
             db()->commit();
             audit(null, (int)$u['id'], 'school verwijderd', 'school #' . $sid);
@@ -124,6 +126,10 @@ $schools = q("SELECT s.id, s.name, s.created_at, s.dpa_accepted_at, s.dpa_signat
     (SELECT COUNT(*) FROM invites i WHERE i.school_id = s.id AND i.used_at IS NULL AND i.expires_at > ?) AS open_invites
     FROM schools s LEFT JOIN subscriptions sub ON sub.school_id = s.id ORDER BY s.name", [now()])->fetchAll();
 
+// aanbevelingen via de verwijslink per school: alleen tellingen
+referral_table();
+$refs = [];
+foreach (q('SELECT via, kind, COUNT(*) AS n FROM referrals GROUP BY via, kind')->fetchAll() as $r) $refs[$r['via']][$r['kind']] = (int)$r['n'];
 // ---------- gebruiksoverzicht: alleen tellingen, geen resultaten, normen of namen ----------
 $since = date('Y-m-d H:i:s', time() - 30 * 86400);
 $stat = [];
@@ -183,7 +189,7 @@ echo '<h3>Gebruik per functie (laatste 30 dagen)</h3><table class="t"><thead><tr
 foreach ($feat as $k => $l) echo '<tr><td>' . h($l) . '</td><td class="r">' . $sum($k) . '</td><td class="r">' . count(array_filter($stat, fn($x) => ($x[$k] ?? 0) > 0)) . '</td></tr>';
 echo '</tbody></table>';
 // per school
-echo '<h3>Per school</h3><div class="scroll"><table class="t"><thead><tr><th>School</th><th>Plan</th><th class="r">Directie</th><th class="r">IB</th><th class="r">Leerkr.</th><th class="r">Ingelogd 30 d</th><th class="r">Downloads 30 d</th><th class="r">Ingevulde regels</th><th>Schooljaren</th><th>Laatste activiteit</th><th>Overeenkomst</th></tr></thead><tbody>';
+echo '<h3>Per school</h3><div class="scroll"><table class="t"><thead><tr><th>School</th><th>Plan</th><th class="r">Directie</th><th class="r">IB</th><th class="r">Leerkr.</th><th class="r">Ingelogd 30 d</th><th class="r">Downloads 30 d</th><th class="r">Ingevulde regels</th><th>Schooljaren</th><th class="r">Aanbevolen</th><th>Laatste activiteit</th><th>Overeenkomst</th></tr></thead><tbody>';
 foreach ($schools as $s0) {
     $id = (int)$s0['id']; $st = $stat[$id] ?? []; $ro = $roles[$id] ?? []; $rs = $res[$id] ?? null;
     $dl = ($st['download:rapport-pdf'] ?? 0) + ($st['download:groepsanalyse-pdf'] ?? 0) + ($st['download:teambespreking-pptx'] ?? 0);
@@ -191,6 +197,7 @@ foreach ($schools as $s0) {
     echo '<tr><td>' . h($s0['name']) . '</td><td>' . $plan . '</td><td class="r">' . ($ro['beheerder'] ?? 0) . '</td><td class="r">' . ($ro['ib'] ?? 0) . '</td><td class="r">' . ($ro['leerkracht'] ?? 0) . '</td>'
         . '<td class="r">' . ($st['inloggen'] ?? 0) . '</td><td class="r">' . $dl . '</td><td class="r">' . ($rs ? (int)$rs['n'] : 0) . '</td>'
         . '<td>' . ($rs ? h(substr($rs['j0'], 0, 4) . '–' . substr($rs['j1'], 5, 4)) . ' · ' . (int)$rs['vakken'] . ' vak(ken)' : '–') . '</td>'
+        . '<td class="r" title="bezoeken via de verwijslink · aanmeldingen">' . (int)($refs[via_code($id)]['bezoek'] ?? 0) . ' · ' . (int)($refs[via_code($id)]['aanmelding'] ?? 0) . '</td>'
         . '<td>' . h($lastAct[$id] ?? 'nog niets') . '</td><td>' . ($s0['dpa_accepted_at'] ? 'ja' : '<span class="warn">nee</span>') . '</td></tr>';
 }
 echo '</tbody></table></div><p class="small">Je ziet alleen tellingen: geen resultaten, normen of namen van leerlingen of medewerkers.</p>';

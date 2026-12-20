@@ -6,17 +6,23 @@ header('Referrer-Policy: no-referrer');
 header('X-Frame-Options: DENY');
 header("Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
 if (is_https()) header('Strict-Transport-Security: max-age=31536000');
+referral_visit();
 $contact = defined('CONTACT_EMAIL') ? CONTACT_EMAIL : PRIVACY_CONTACT;
 require_once __DIR__ . '/aanbod.php';
 $camp = campaign_scan(); // persoonlijke code uit een brief (?c=GK-XXXX)
 $mail = 'aanmelden.php';
+// verwijzen: alleen de openbare homepage delen, zonder JavaScript
+$home = url('');
+$tipTekst = 'Ik kwam Groepskompas tegen: je zet de toetsresultaten van je school in een paar minuten om in analyses en bespreekvragen voor het team. De eerste meting is gratis. ' . $home;
+$tipMail = 'mailto:?subject=' . rawurlencode('Tip: Groepskompas voor je toetsanalyses') . '&body=' . rawurlencode("Hoi,\n\n" . $tipTekst . "\n");
+$tipApp = 'https://wa.me/?text=' . rawurlencode($tipTekst);
 ?><!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Groepskompas · Groepsresultaten in één oogopslag</title>
 <meta name="description" content="Groepskompas: toetsresultaten (Cito, IEP of Boom) van je school op groepsniveau in één oogopslag. Eigen normen, groei door de jaren, teambespreking en groepsanalyses. De eerste meting is gratis.">
 <link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/site.css?v=<?= h(APP_VERSION) ?>"></head>
 <body>
-<header class="top"><div class="wrap nav"><span class="brand"><img src="assets/logo.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></span>
+<header class="top"><div class="wrap nav"><span class="brand"><img src="assets/logo-op-teal.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></span>
 <a class="btn light" href="login.php">Inloggen</a></div>
 <?php if ($camp): ?><div class="wrap"><p class="camp" role="status">Welkom<?= $camp['school_label'] !== '' ? ' ' . h($camp['school_label']) : '' ?>! Met je persoonlijke code <b><?= h($camp['code']) ?></b> meld je je school direct aan. <a class="btn or" href="aanmelden.php">School aanmelden</a></p></div><?php endif; ?>
 <?php $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); if ($fl): ?><div class="wrap"><p class="flash" role="status"><?= h($fl) ?></p></div><?php endif; ?>
@@ -27,7 +33,7 @@ $mail = 'aanmelden.php';
 <h1>Van Cito-uitslag naar teambespreking</h1>
 <p class="lead">Groepskompas maakt van je groepsgemiddelden in een paar minuten analyses en bespreekvragen: per groep, per vak, midden- en/of eindmeting, door de jaren heen. Voor Cito, IEP en Boom LVS.<br><b>Minder tijd voor cijfers, meer tijd voor goed onderwijs.</b></p>
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn light" href="#voorbeeld">Download een voorbeeld</a></p>
-<p class="small">Voor basisscholen · alleen groepsgegevens, geen leerlinggegevens · AVG-proof</p>
+<p class="small">Voor basisscholen · alleen groepsgegevens, geen leerlinggegevens · AVG-proof · <a href="#delen">Tip een collega</a></p>
 </div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="443"></div>
 </header>
 
@@ -66,7 +72,7 @@ $mail = 'aanmelden.php';
 <p class="small dark">Groep 8 maakt alleen de begintoets (B8); die vul je in bij de middenmeting. Je kunt resultaten invoeren vanaf schooljaar 2010-2011, dus ook eerdere jaren voor de trend.</p></section>
 
 <section class="band" id="voorbeeld"><div class="wrap"><h2>Bekijk een voorbeeld</h2>
-<p class="intro">Zo ziet het eruit voor een fictieve school, OBS De Demo. Bekijk van elk voorbeeld de eerste pagina, of vraag hieronder de volledige voorbeelden aan.</p>
+<p class="intro">Zo ziet het eruit voor een fictieve school, OBS De Demo. Bekijk van elk voorbeeld de eerste pagina, of vraag hieronder de volledige voorbeelden aan. Met je eigen schoollogo en schoolkleuren.</p>
 <div class="grid">
 <a class="dl" href="assets/site/proef-groepsanalyses.pdf" target="_blank" rel="noopener"><b>Groepsanalyses (PDF)</b><span>Per groep de cijfers en een invulblad voor de groepsbespreking. Om te printen voor de teamvergadering.</span><em>Eerste pagina bekijken</em></a>
 <a class="dl" href="assets/site/proef-teambespreking.pdf" target="_blank" rel="noopener"><b>Teambespreking (PowerPoint)</b><span>Van het schoolbeeld naar de verschillen tussen groepen, met bespreekvragen. Zelf aan te passen.</span><em>Eerste dia bekijken</em></a>
@@ -82,10 +88,19 @@ $mail = 'aanmelden.php';
 <div class="f"><h3>Veilig in de EU</h3><p>Versleutelde verbinding, hosting in de EU, geen tracking of advertenties. Lees de <a href="privacy.php">privacyverklaring</a>.</p></div>
 </div></section>
 
+<section class="wrap prijs" id="prijs"><h2>Wat kost het?</h2>
+<div class="pr"><div class="prbig"><b>€ 1</b><span>per leerling in groep 3 t/m 8<br>per schooljaar, excl. btw</span></div>
+<ul class="prl"><li><b>De eerste meting is gratis.</b> Meld je school aan vóór 1 maart 2027, dan betaal je niets voor de middenmeting van 2027.</li>
+<li>Je betaalt alleen voor de leerlingen waarvoor je Groepskompas gebruikt; groep 1 en 2 tellen niet mee.</li>
+<li>Voorbeeld: 150 leerlingen in groep 3 t/m 8 = € 150 per jaar excl. btw (€ 181,50 incl. 21% btw).</li>
+<li>Eén factuur per schooljaar. Opzeggen kan kosteloos tot 1 mei 2027.</li>
+<li>Meerdere scholen in één stichting? Dan maken we een prijs op maat.</li></ul></div>
+<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a></p></section>
+
 <section class="band" id="faq"><div class="wrap narrowish"><h2>Veelgestelde vragen</h2>
 <h3 class="faqh">Kosten en aanmelden</h3><div class="faq">
 <details><summary>Wat kost Groepskompas?</summary><p><?= h(aanbod_tekst()) ?></p></details>
-<details><summary>Hoe tellen we het aantal leerlingen?</summary><p>Alle leerlingen van groep 1 tot en met 8. De directie vult het aantal zelf in bij het aanmelden.</p></details>
+<details><summary>Hoe tellen we het aantal leerlingen?</summary><p>Je betaalt alleen voor de leerlingen waarvoor je Groepskompas gebruikt: groep 3 tot en met 8. Groep 1 en 2 tellen niet mee. De directie vult het aantal zelf in en kan het later aanpassen bij Instellingen.</p></details>
 <details><summary>Hoe betalen we?</summary><p>Je ontvangt één factuur per schooljaar, op naam van de school of het bestuur. Geen creditcard, geen maandbedragen.</p></details>
 <details><summary>Wat als we na de gratis meting niet verder willen?</summary><p>Stuur vóór 1 mei 2027 één mail. Je betaalt niets en kunt je gegevens eerst downloaden; daarna verwijderen we ze.</p></details>
 <details><summary>Is er een aanbod voor stichtingen?</summary><p>Zeker. Meldt een stichting meerdere scholen aan, dan passen we de prijs daarop aan en krijg je één afspraak en één factuur. Neem contact met ons op voor een aanbod op maat.</p></details>
@@ -106,6 +121,11 @@ $mail = 'aanmelden.php';
 <div class="two start">
 <p><b>Tamara van Meersbergen</b> is intern begeleider op een basisschool. Ze miste een systeem waarin je alles kunt doen en elke tabel kunt maken die je nodig hebt voor de schoolbespreking en de groepsanalyses. Dus begon ze zelf, met een kleine Excel-tabel. Zij zorgt voor de inhoud.</p>
 <p><b>Jelmer van Beek</b> bouwt applicaties. Samen met Tamara maakte hij van die Excel-tabel Groepskompas, en hij zorgt voor de techniek erachter. Ons doel: minder tijd voor cijfers, meer tijd voor goed onderwijs.</p>
+</div></section>
+<section class="band delen" id="delen"><div class="wrap narrowish"><h2>Tip een collega</h2>
+<p>Ken je een intern begeleider of schoolleider op een andere school die hier ook iets aan heeft? Stuur Groepskompas door.</p>
+<p class="cta"><a class="btn" href="<?= h($tipMail) ?>">Mail een collega</a> <a class="btn" href="<?= h($tipApp) ?>" target="_blank" rel="noopener">Deel via WhatsApp</a></p>
+<label class="copyl">Of kopieer de link<input class="copy" readonly value="<?= h($home) ?>"></label>
 </div></section>
 </main>
 <footer class="wrap foot"><span>Groepskompas is een product van <?= h(defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') ?></span> · <a href="#faq">Veelgestelde vragen</a> · <a href="privacy.php">Privacyverklaring</a> · <a href="verwerkersovereenkomst.php">Verwerkersovereenkomst</a> · <a href="login.php">Inloggen</a></footer>

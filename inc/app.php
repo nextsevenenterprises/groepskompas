@@ -202,3 +202,17 @@ function flash(): string
     unset($_SESSION['flash']);
     return $f ? '<p class="msg">' . h($f) . '</p>' : '';
 }
+
+// verwijslink: korte, niet-herleidbare code per school (?via=...), alleen voor tellingen
+function via_code(int $sid): string { return substr(hash_hmac('sha256', 'via|' . $sid, APP_SECRET), 0, 8); }
+function referral_table(): void { require_once __DIR__ . '/schema.php'; db()->exec(referrals_sql(db_driver())); }
+function referral_visit(): void
+{
+    $v = (string)($_GET['via'] ?? '');
+    if (!preg_match('/^[a-f0-9]{8}$/', $v)) return;
+    if (($_SESSION['via'] ?? '') === $v) return; // één keer per sessie tellen
+    $_SESSION['via'] = $v;
+    referral_table();
+    q('INSERT INTO referrals (via, kind, school_id, created_at) VALUES (?,?,NULL,?)', [$v, 'bezoek', now()]);
+}
+

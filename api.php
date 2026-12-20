@@ -16,6 +16,8 @@ if ($u['role'] === 'super' || !$u['school_id']) fail('Dit account heeft geen sch
 $sid = (int)$u['school_id'];
 require_once __DIR__ . '/inc/schema.php';
 db()->exec(results_sub_sql(db_driver())); // bestaat ook bij installaties van vóór de parallelgroepen
+db()->exec(school_logo_sql(db_driver()));
+function school_logo(int $sid): ?string { $r = one('SELECT data FROM school_logo WHERE school_id = ?', [$sid]); return $r ? $r['data'] : null; }
 const SUBS = ['A', 'B', 'C', 'D', 'E', 'F'];
 $uid = (int)$u['id'];
 $role = $u['role'];
@@ -88,6 +90,19 @@ function clean_settings($s): array
     foreach (array_slice($par, 0, 40, true) as $j => $gs) {
         if (!is_string($j) || !valid_year($j) || !is_array($gs)) continue;
         foreach ($gs as $g => $n) if (in_array((int)$g, [3, 4, 5, 6, 7, 8], true) && is_int($n) && $n >= 2 && $n <= 6) $o['par'][$j][(string)(int)$g] = $n;
+    }
+    // groepen per leerjaar met eigen namen (bv. 3A/3B of '3 de Kikkers'), per school
+    $pg = is_array($s['pg'] ?? null) ? $s['pg'] : [];
+    foreach ($pg as $g => $names) {
+        if (!in_array((int)$g, [3, 4, 5, 6, 7, 8], true) || !is_array($names)) continue;
+        $names = array_values(array_slice($names, 0, 6));
+        if (count($names) < 2) continue;
+        $clean = [];
+        foreach ($names as $k => $nm) {
+            $nm = is_string($nm) ? trim(preg_replace('/[\x00-\x1F\x7F]/u', '', $nm) ?? '') : '';
+            $clean[] = $nm === '' ? ((int)$g . 'ABCDEF'[$k]) : mb_substr($nm, 0, 30);
+        }
+        $o['pg'][(string)(int)$g] = $clean;
     }
     return $o;
 }
@@ -188,7 +203,7 @@ try {
             foreach ($rows as &$r) { $r[3] = (int)$r[3]; for ($i = 4; $i < 14; $i++) if ($r[$i] !== null) $r[$i] = $i === 10 ? (float)$r[$i] : (int)$r[$i]; }
             $who = q('SELECT r.jaar, r.meting, r.vak, r.groep, r.updated_at, u.name, r.updated_by FROM results r LEFT JOIN users u ON u.id = r.updated_by WHERE r.school_id = ?', [$sid])->fetchAll(PDO::FETCH_NUM);
             $meta = array_map(fn($w) => [$w[0] . '|' . $w[1] . '|' . $w[2] . '|' . (int)$w[3], $w[4], $w[6] === null ? 'Groepskompas (voorbeeldgegevens)' : ($w[5] ?? 'verwijderd account')], $who);
-            out(['rows' => $rows, 'subs' => sub_rows($sid), 'meta' => $meta, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
+            out(['rows' => $rows, 'subs' => sub_rows($sid), 'logo' => school_logo($sid), 'meta' => $meta, 'settings' => $s['settings'] ? json_decode($s['settings'], true) : null,
                 'school' => ['name' => $s['name'], 'dpa' => (bool)$s['dpa_accepted_at'], 'dpa_at' => $s['dpa_accepted_at'], 'dpa_by' => $s['dpa_signatory'], 'dpa_version' => $s['dpa_version']],
                 'me' => ['id' => $uid, 'name' => $u['name'], 'email' => $u['email'], 'role' => $role, 'privacy_ok' => $u['privacy_ack'] === PRIVACY_VERSION]]);
 
@@ -327,6 +342,50 @@ try {
             audit($sid, $uid, 'schoolnaam gewijzigd');
             out(['ok' => true]);
 
+        case 'logo_save':
+            need('beheerder');
+            if (!$post) fail('Ongeldig verzoek.');
+            $d = (string)($in['data'] ?? '');
+            if (!preg_match('#^data:(image/(png|jpeg));base64,([A-Za-z0-9+/=]+)$#', $d, $mm)) fail('Kies een PNG- of JPG-bestand.');
+            $bin = base64_decode($mm[3], true);
+            if ($bin === false || strlen($bin) > 300000) fail('Het logo is te groot (maximaal 300 KB).');
+            $info = @getimagesizefromstring($bin);
+            if (!$info || !in_array($info['mime'], ['image/png', 'image/jpeg'], true) || $info['mime'] !== $mm[1]) fail('Dit bestand is geen geldige PNG- of JPG-afbeelding.');
+            if ($info[0] < 8 || $info[1] < 8 || $info[0] > 1200 || $info[1] > 1200) fail('Het logo moet tussen 8 en 1200 pixels breed en hoog zijn.');
+            $clean = 'data:' . $info['mime'] . ';base64,' . base64_encode($bin);
+            q('DELETE FROM school_logo WHERE school_id = ?', [$sid]);
+            q('INSERT INTO school_logo (school_id, mime, data, updated_at, updated_by) VALUES (?,?,?,?,?)', [$sid, $info['mime'], $clean, now(), $uid]);
+            audit($sid, $uid, 'schoollogo opgeslagen', $info[0] . 'x' . $info[1]);
+            out(['logo' => $clean]);
+
+        case 'logo_delete':
+            need('beheerder');
+            if (!$post) fail('Ongeldig verzoek.');
+            q('DELETE FROM school_logo WHERE school_id = ?', [$sid]);
+            audit($sid, $uid, 'schoollogo verwijderd');
+            out(['ok' => true]);
+
+        case 'abonnement':
+        case 'abonnement_save':
+            need('beheerder');
+            require_once __DIR__ . '/inc/aanbod.php';
+            campaign_tables();
+            $sub = one('SELECT plan, started_at, free_until, cancel_before, cancelled_at, pupils FROM subscriptions WHERE school_id = ?', [$sid]);
+            if ($a === 'abonnement_save') {
+                if (!$post) fail('Ongeldig verzoek.');
+                $n = $in['pupils'] ?? null;
+                if (!is_int($n) && !(is_string($n) && ctype_digit($n))) fail('Vul het aantal leerlingen in als getal.');
+                $n = (int)$n;
+                if ($n < 1 || $n > 2000) fail('Het aantal leerlingen moet tussen 1 en 2000 liggen.');
+                if ($sub) q('UPDATE subscriptions SET pupils = ? WHERE school_id = ?', [$n, $sid]);
+                else q('INSERT INTO subscriptions (school_id, plan, started_at, signed_by, pupils) VALUES (?,?,?,?,?)', [$sid, 'kostenvrij', now(), '', $n]);
+                audit($sid, $uid, 'leerlingaantal aangepast', (string)$n);
+                $sub = one('SELECT plan, started_at, free_until, cancel_before, cancelled_at, pupils FROM subscriptions WHERE school_id = ?', [$sid]);
+            }
+            out(['plan' => $sub['plan'] ?? 'kostenvrij', 'started_at' => $sub['started_at'] ?? null, 'free_until' => $sub['free_until'] ?? null,
+                'cancel_before' => $sub['cancel_before'] ?? null, 'cancelled_at' => $sub['cancelled_at'] ?? null,
+                'pupils' => isset($sub['pupils']) ? (int)$sub['pupils'] : null, 'price' => PRICE_PER_PUPIL, 'vat' => VAT_PCT, 'invoices' => []]);
+
         case 'feedback':
             require_once __DIR__ . '/inc/schema.php';
             db()->exec(feedback_sql(db_driver()));
@@ -392,6 +451,7 @@ try {
                 'resultaten' => q('SELECT jaar, meting, vak, groep, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results WHERE school_id = ? ORDER BY jaar, vak, meting, groep', [$sid])->fetchAll(),
                 'resultaten_per_groep' => q('SELECT jaar, meting, vak, groep, sub AS groep_letter, aantal, n1 AS niveau_I, n2 AS niveau_II, n3 AS niveau_III, n4 AS niveau_IV, n5 AS niveau_V, vs AS gem_vaardigheidsscore, r0 AS onder_1F, r1 AS op_1F, r2 AS op_2F_1S, updated_at FROM results_sub WHERE school_id = ? ORDER BY jaar, vak, meting, groep, sub', [$sid])->fetchAll(),
                 'gebruikers' => users_of($sid),
+                'schoollogo' => school_logo($sid),
                 'versies' => q('SELECT v.created_at, v.kind, v.note, v.nrows, u.email FROM versions v LEFT JOIN users u ON u.id = v.user_id WHERE v.school_id = ? ORDER BY v.id', [$sid])->fetchAll(),
                 'logboek' => q('SELECT a.created_at, a.action, a.detail, u.email FROM audit a LEFT JOIN users u ON u.id = a.user_id WHERE a.school_id = ? ORDER BY a.id', [$sid])->fetchAll(),
             ];
@@ -406,6 +466,7 @@ try {
             if (!password_verify((string)($in['password'] ?? ''), $u['password_hash'])) fail('Je wachtwoord klopt niet.');
             db()->beginTransaction();
             q('DELETE FROM audit WHERE school_id = ?', [$sid]);
+            q('DELETE FROM school_logo WHERE school_id = ?', [$sid]);
             q('DELETE FROM schools WHERE id = ?', [$sid]);       // accounts, resultaten en uitnodigingen gaan mee
             db()->commit();
             audit(null, null, 'school verwijderd door de school zelf', 'school #' . $sid);
