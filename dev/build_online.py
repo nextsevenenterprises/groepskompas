@@ -25,6 +25,10 @@ input.copy{width:100%;max-width:640px}
 .demo{background:#fff4e5;border:2px solid var(--or);border-radius:10px;padding:12px 16px;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:#3d2a12}.demo p{margin:0;max-width:760px}
 #versies td,#versies th{text-align:left}
 .lvs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.lvs .opt{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}.lvs .opt.on{border-color:var(--teal);background:var(--soft)}.lvs input{width:18px;height:18px;accent-color:var(--teal)}
+nav#nav{overflow:visible;flex-wrap:wrap;position:relative;z-index:30}.tb{position:relative;display:flex;align-items:stretch;flex:none}.tb>a{padding-right:6px!important}.tb>a[aria-current]{border-top-right-radius:0!important}.tbx{background:none;border:0;color:#fff;padding:0 10px 0 2px;min-height:44px;min-width:28px;font-size:14px;cursor:pointer;border-radius:0 8px 0 0}.tb>a[aria-current]+.tbx{background:var(--bg);color:var(--link)}.tbx:focus-visible,.dd button:focus-visible{outline:3px solid var(--or,#f28c28);outline-offset:-3px}
+.dd{display:none;position:absolute;left:0;top:100%;min-width:260px;max-width:min(360px,92vw);background:#fff;border:1px solid var(--line);border-radius:0 10px 10px 10px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:6px;z-index:40}.tb:hover:not(.noh)>.dd,.tb.open>.dd{display:block}.dd button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 12px;min-height:44px;border-radius:7px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}.dd button:hover{background:var(--soft)}.dd button[aria-current]{font-weight:700;color:var(--link)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.seg a{padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}.seg a[aria-current]{border-color:var(--teal);background:var(--soft);color:var(--link)}.user a.me{color:inherit;text-decoration:none}.user a.me:hover b{text-decoration:underline}
+@media(max-width:600px){.dd{left:auto;right:auto;min-width:230px}}
 #fb-open{min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid #fff;background:#fff;color:var(--teal);font-weight:600}
 .fbwrap{position:fixed;inset:0;background:rgba(10,30,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .fbbox{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}.fbbox h2{margin-top:0}
@@ -94,7 +98,7 @@ r('tab=="instellingen"?inst():analyse(tab);', 'tab=="instellingen"?inst():tab=="
 r('const HASH={ref:"referentieniveaus",instellingen:"normen"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}')
 r('$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;', '$("m").addEventListener("input",e=>{const t=e.target,D=t.dataset;if(!CAN_EDIT||t.closest(".panel"))return;')
 r('const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const boot=d=>{if(d?.d?.length===DATA.length)S=mig(d);show()};\nshow();hot?.ready?hot.ready(boot):0;', 'show();queueMicrotask(load);')
-r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text())
+r('window.__t={M,models,S:()=>S,makePdf,fname,page};', 'window.__t={M,models,S:()=>S,makePdf,fname,page,push};\n' + (R / "online/jetamania/dev/online_views.js").read_text() + "\n" + (R / "online/jetamania/dev/pptx_export.js").read_text() + "\n" + (R / "online/jetamania/dev/groepsanalyse.js").read_text() + "\n" + (R / "online/jetamania/dev/huisstijl.js").read_text() + "\n" + (R / "online/jetamania/dev/versies.js").read_text() + "\n" + (R / "online/jetamania/dev/feedback.js").read_text() + "\n" + (R / "online/jetamania/dev/toetsen.js").read_text() + "\n" + (R / "online/jetamania/dev/nav.js").read_text())
 # ---------- naam en logo: Groepskompas ----------
 import re as _re
 js=_re.sub(r'function logo\(g,x,y,z\)\{.*?C\.o\)\}', lambda m: """function logo(g,x,y,z){const q=z/100,P=a=>a.map(p=>[x+p[0]*q,y+p[1]*q]);
@@ -272,12 +276,20 @@ r('Vul per groep de aantallen en de gemiddelde vaardigheidsscore in. Alles wordt
 r('<h2>Norm: minimale gemiddelde vaardigheidsscore</h2>', '<h2>Norm: minimale gemiddelde vaardigheidsscore (schaal van ${lvsK()})</h2>${lvs()!="cito"&&vsNul(S.i.vs)?`<p class="note">Nog geen normen ingevuld. Vul de normen voor de vaardigheidsscore van ${lvsK()} in; tot die tijd toetst Groepskompas alleen de niveaus en referentieniveaus.</p>`:""}')
 r('if(i.demo===true)b.demo=true;', 'if(i.demo===true)b.demo=true;if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;')
 
+# ---------- navigatie: zes hoofdtabbladen met uitklapmenu, dwarsdoorsnede ----------
+r('[["start","Start"],["school","School"],["groep","Groep door de jaren"],["cohort","Cohort"],["ref","Referentieniveaus"],["invoer","Invoer"],["instellingen","Instellingen"]].filter(', '[["start","Start"],["school","School"],["groep","Groep door de jaren"],["cohort","Cohort"],["dwars","Dwarsdoorsnede"],["ref","Referentieniveaus"],["invoer","Invoer"],["instellingen","Normen en toetsen"]].filter(')
+r('const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account",dwars:"dwarsdoorsnede"}')
+r('$("nav").innerHTML=TABS.map(([k,t])=>`<a href="#${HASH[k]||k}"${k==tab?\' aria-current="page"\':""}>${t}</a>`).join("");', '$("nav").innerHTML=navHtml();')
+r('$("m").innerHTML=demoBar()+(', '$("m").innerHTML=demoBar()+segHtml()+(')
+r('draw();const N=$("nav"),A=N.querySelector("[aria-current]");N.scrollLeft=A.offsetLeft-N.offsetLeft-40}', 'draw();afterShow()}')
+
+
 (out / 'assets/app.js').write_text(js)
 
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
 body = re.sub(r'<style>.*?</style>', '', body, flags=re.S)
 body = body.replace('<div class="brand"><b>Jetamania</b><span>Cito-analyse</span></div></div>',
-  '<div class="brand"><b>Jetamania</b><span>{{SCHOOL}}</span></div><div class="user"><span><b>{{NAME}}</b>{{ROLE}}<br><i id="st"></i></span><button type="button" id="fb-open" class="fbb">Feedback</button><form method="post" action="uitloggen.php"><input type="hidden" name="csrf" value="{{CSRF}}"><button>Uitloggen</button></form></div></div>')
+  '<div class="brand"><b>Jetamania</b><span>{{SCHOOL}}</span></div><div class="user"><span><a href="#account" class="me" title="Account en privacy"><b>{{NAME}}</b></a>{{ROLE}}<br><i id="st"></i></span><button type="button" id="fb-open" class="fbb">Feedback</button><form method="post" action="uitloggen.php"><input type="hidden" name="csrf" value="{{CSRF}}"><button>Uitloggen</button></form></div></div>')
 body = body.replace('Prototype met fictieve gegevens. Voer hier geen echte leerlinggegevens in.', 'Vul alleen groepsgegevens in: geen namen of andere gegevens van leerlingen.')
 assert '{{NAME}}' in body and 'groepsgegevens' in body
 html = ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Jetamania · {{SCHOOL}}</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
