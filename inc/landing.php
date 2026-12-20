@@ -80,11 +80,26 @@ $mail = 'aanmelden.php';
 <div class="f"><h3>Veilig in de EU</h3><p>Versleutelde verbinding, hosting in de EU, geen tracking of advertenties. Lees de <a href="privacy.php">privacyverklaring</a>.</p></div>
 </div></section>
 
-<section class="band"><div class="wrap"><h2>Veelgestelde vragen</h2>
-<h3>Wat kost het?</h3><p><?= h(aanbod_tekst()) ?> Je gegevens kun je altijd downloaden.</p>
-<h3>Welke toetsen?</h3><p>De midden- en eindmetingen voor groep 3 t/m 7, en de begintoets (B8) voor groep 8. Standaard Cito (Leerling in beeld / LOVS); werkt je school met IEP of Boom LVS, dan kies je dat bij Instellingen.</p>
-<h3>Hoe begin ik?</h3><p>Meld je school aan. De directie krijgt een uitnodiging, accepteert de verwerkersovereenkomst en nodigt daarna het team uit.</p>
+<section class="band" id="faq"><div class="wrap narrowish"><h2>Veelgestelde vragen</h2>
+<h3 class="faqh">Kosten en aanmelden</h3><div class="faq">
+<details><summary>Wat kost Groepskompas?</summary><p><?= h(aanbod_tekst()) ?></p></details>
+<details><summary>Hoe tellen we het aantal leerlingen?</summary><p>Alle leerlingen van groep 1 tot en met 8. De directie vult het aantal zelf in bij het aanmelden.</p></details>
+<details><summary>Hoe betalen we?</summary><p>Je ontvangt één factuur per schooljaar, op naam van de school of het bestuur. Geen creditcard, geen maandbedragen.</p></details>
+<details><summary>Wat als we na de gratis meting niet verder willen?</summary><p>Stuur vóór 1 mei 2027 één mail. Je betaalt niets en kunt je gegevens eerst downloaden; daarna verwijderen we ze.</p></details>
+<details><summary>Is er een aanbod voor stichtingen?</summary><p>Ja. Doen meerdere scholen van één stichting mee, dan maken we graag één afspraak met één factuur. Neem contact met ons op.</p></details>
+</div>
+<h3 class="faqh">Werken met Groepskompas</h3><div class="faq">
+<details><summary>Welke toetsen kan ik gebruiken?</summary><p>De midden- en eindmetingen voor groep 3 t/m 7, en de begintoets (B8) voor groep 8. Standaard Cito (Leerling in beeld / LOVS); werkt je school met IEP of Boom LVS, dan kies je dat bij Instellingen.</p></details>
+<details><summary>Hoeveel werk is het invoeren?</summary><p>Je neemt per groep, vak en meting een paar getallen over uit het groepsoverzicht van je leerlingvolgsysteem. De controle laat meteen zien of de aantallen kloppen.</p></details>
+<details><summary>Is er een koppeling met ParnasSys of Esis?</summary><p>Nog niet. Je neemt de groepscijfers over; leerlinggegevens heb je niet nodig.</p></details>
+<details><summary>Kunnen we eerdere jaren invoeren?</summary><p>Ja, vanaf schooljaar 2010-2011. Zo zie je meteen de trend door de jaren.</p></details>
+<details><summary>Wie kan erin werken?</summary><p>De directie, de intern begeleider en leerkrachten, elk met een eigen account. Elke wijziging wordt bewaard en is terug te zetten.</p></details>
+</div>
+<h3 class="faqh">Privacy</h3><div class="faq">
+<details><summary>Komen er leerlinggegevens in?</summary><p>Nee. Groepskompas bewaart alleen aantallen en gemiddelden per groep, geen namen of andere gegevens van leerlingen.</p></details>
+<details><summary>Hoe is de privacy geregeld?</summary><p>Met een verwerkersovereenkomst volgens het model van het Privacyconvenant Onderwijs. De school blijft eigenaar van de gegevens. Lees de <a href="privacy.php">privacyverklaring</a>.</p></details>
+</div>
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn" href="login.php">Inloggen</a></p></div></section>
 </main>
-<footer class="wrap foot"><span>Groepskompas is een product van <?= h(defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') ?></span> · <a href="privacy.php">Privacyverklaring</a> · <a href="verwerkersovereenkomst.php">Verwerkersovereenkomst</a> · <a href="login.php">Inloggen</a></footer>
+<footer class="wrap foot"><span>Groepskompas is een product van <?= h(defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') ?></span> · <a href="#faq">Veelgestelde vragen</a> · <a href="privacy.php">Privacyverklaring</a> · <a href="verwerkersovereenkomst.php">Verwerkersovereenkomst</a> · <a href="login.php">Inloggen</a></footer>
 </body></html>
