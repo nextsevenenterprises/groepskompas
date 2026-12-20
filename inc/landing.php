@@ -42,6 +42,8 @@ $mail = 'aanmelden.php';
 <div class="f"><h3>Samen werken</h3><p>Eigen accounts voor directie, intern begeleider en leerkrachten. Elke wijziging wordt bewaard en is terug te zetten.</p></div>
 </div></section>
 
+<section class="wrap quote"><blockquote><p>“In de bespreking ging het vaak over hóe we de cijfers lieten zien, in plaats van over wat ze betekenen voor ons onderwijs.”</p><footer>Tamara van Meersbergen, intern begeleider en bedenker van Groepskompas</footer></blockquote></section>
+
 <section class="band"><div class="wrap two"><div><h2>Van cijfers naar het gesprek</h2><p>De grafieken laten zien wat er gebeurt: groei van midden naar eind, de normlijn erdoor, en hoe dat zich door de jaren ontwikkelt. Geen spreadsheets meer bijhouden; vul de groepsresultaten in en de analyses staan klaar.</p></div>
 <img class="shot" src="assets/site/school.jpg" alt="Grafiek met het schoolgemiddelde van midden- naar eindmeting door de jaren" width="700" height="253"></div></section>
 
@@ -86,7 +88,7 @@ $mail = 'aanmelden.php';
 <details><summary>Hoe tellen we het aantal leerlingen?</summary><p>Alle leerlingen van groep 1 tot en met 8. De directie vult het aantal zelf in bij het aanmelden.</p></details>
 <details><summary>Hoe betalen we?</summary><p>Je ontvangt één factuur per schooljaar, op naam van de school of het bestuur. Geen creditcard, geen maandbedragen.</p></details>
 <details><summary>Wat als we na de gratis meting niet verder willen?</summary><p>Stuur vóór 1 mei 2027 één mail. Je betaalt niets en kunt je gegevens eerst downloaden; daarna verwijderen we ze.</p></details>
-<details><summary>Is er een aanbod voor stichtingen?</summary><p>Ja. Doen meerdere scholen van één stichting mee, dan maken we graag één afspraak met één factuur. Neem contact met ons op.</p></details>
+<details><summary>Is er een aanbod voor stichtingen?</summary><p>Zeker. Meldt een stichting meerdere scholen aan, dan passen we de prijs daarop aan en krijg je één afspraak en één factuur. Neem contact met ons op voor een aanbod op maat.</p></details>
 </div>
 <h3 class="faqh">Werken met Groepskompas</h3><div class="faq">
 <details><summary>Welke toetsen kan ik gebruiken?</summary><p>De midden- en eindmetingen voor groep 3 t/m 7, en de begintoets (B8) voor groep 8. Standaard Cito (Leerling in beeld / LOVS); werkt je school met IEP of Boom LVS, dan kies je dat bij Instellingen.</p></details>
@@ -100,6 +102,11 @@ $mail = 'aanmelden.php';
 <details><summary>Hoe is de privacy geregeld?</summary><p>Met een verwerkersovereenkomst volgens het model van het Privacyconvenant Onderwijs. De school blijft eigenaar van de gegevens. Lees de <a href="privacy.php">privacyverklaring</a>.</p></details>
 </div>
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn" href="login.php">Inloggen</a></p></div></section>
+<section class="wrap about"><h2>Over ons</h2>
+<div class="two start">
+<p><b>Tamara van Meersbergen</b> is intern begeleider op een basisschool. Ze miste een systeem waarin je alles kunt doen en elke tabel kunt maken die je nodig hebt voor de schoolbespreking en de groepsanalyses. Dus begon ze zelf, met een kleine Excel-tabel. Zij zorgt voor de inhoud.</p>
+<p><b>Jelmer van Beek</b> bouwt applicaties. Samen met Tamara maakte hij van die Excel-tabel Groepskompas, en hij zorgt voor de techniek erachter. Ons doel: minder tijd voor cijfers, meer tijd voor goed onderwijs.</p>
+</div></section>
 </main>
 <footer class="wrap foot"><span>Groepskompas is een product van <?= h(defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') ?></span> · <a href="#faq">Veelgestelde vragen</a> · <a href="privacy.php">Privacyverklaring</a> · <a href="verwerkersovereenkomst.php">Verwerkersovereenkomst</a> · <a href="login.php">Inloggen</a></footer>
 </body></html>
