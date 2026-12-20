@@ -629,7 +629,7 @@ const NAVLABEL=(t,h)=>t=="ref"&&/^Percentage 1F/.test(h)?"Percentage 1F, 2F en 1
 // Interne weergaven blijven bestaan (groep, cohort, dwars, team, account) met hun eigen #adres.
 const GROEPEN=["groep","cohort","dwars"],INSTEL=["instellingen","team","account"];
 const SLOT="Alleen voor intern begeleiders en directie";
-const TOP=()=>[["start","Start"],["school","School"],["groepen","Groepen"],["ref","Referentieniveaus"],["invoer","Invoer"],["normen","Normen en bespreking"],["instel","Instellingen"]].filter(([k])=>k=="groepen"||k=="instel"||k=="normen"?true:TABS.some(t=>t[0]==k));
+const TOP=()=>[["start","Start"],["school","School"],["groepen","Groepen"],["ref","Referentieniveaus"],["invoer","Invoer"],["normen","Normen"],["instel","Instellingen"]].filter(([k])=>k=="groepen"||k=="instel"||k=="normen"?true:TABS.some(t=>t[0]==k));
 const topOf=k=>GROEPEN.includes(k)?"groepen":INSTEL.includes(k)?"instel":k;
 const gsub=()=>GROEPEN.includes(S.k.gsub)?S.k.gsub:"groep";
 const isub=()=>"instellingen";
