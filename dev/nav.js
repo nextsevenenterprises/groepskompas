@@ -17,7 +17,7 @@ function navItems(t){
  if(t=="school"||t=="ref"){let m;try{m=M[t]()}catch(e){return[]}const L=[];if(m.kpi&&m.kpi.length)L.push(["Kerncijfers",t,".kpi"]);let n=0;
   for(const p of m.parts){const i=n++;if(p.chart2)n++;if(t=="ref"&&p.h.startsWith("Kerncijfers"))continue;L.push([NAVLABEL(t,p.h),t,"h2:"+i])}return L.slice(0,5)}
  if(t=="instel"){const L=[],I=TABS.some(x=>x[0]=="instellingen");
-  if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"],...(CAN_EDIT?[["Groepsbespreking","instellingen","#gbv"]]:[]),["Normen en doelen","instellingen","~Niveaunormen"])}
+  if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"],["Normen en doelen","instellingen","~Niveaunormen"],...(CAN_EDIT?[["Groepsbespreking","instellingen","#gbv"]]:[]))}
   if(TABS.some(x=>x[0]=="team"))L.push(["Team","team",""]);L.push(["Account en privacy","account",""]);return L}
  return[]}
 const navHas=k=>{const n=navItems(k).length;return n>=(k=="ref"?2:3)};

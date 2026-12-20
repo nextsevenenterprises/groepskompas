@@ -131,13 +131,45 @@ function clean_settings($s): array
         }
         $o['pg'][(string)(int)$g] = $clean;
     }
-    // eigen bespreekvragen voor de groepsanalyse: 5 vragen [vraag, hulptekst] en 4 tabelkoppen; leeg = standaardtekst
+    // groepsbespreking (pagina 2 van de groepsanalyse): 4 rubriekkoppen ("" = standaard) en eventueel een eigen vragenlijst
+    // nieuwe vorm: {v:2, r:[4], q?:[{s,rub,q,h,tab,th,rows}]} met hoogstens 4 vragen per rubriek en 10 in totaal
     $txt = fn($x, int $max) => is_string($x) ? mb_substr(trim(preg_replace('/[\x00-\x1F\x7F<>]/u', '', strip_tags($x)) ?? ''), 0, $max) : '';
     $gb = is_array($s['gb'] ?? null) ? $s['gb'] : [];
-    $gq = []; $gth = [];
-    for ($i = 0; $i < 5; $i++) { $it = is_array($gb['q'][$i] ?? null) ? array_values($gb['q'][$i]) : []; $gq[] = [$txt($it[0] ?? '', 160), $txt($it[1] ?? '', 200)]; }
-    for ($k = 0; $k < 4; $k++) $gth[] = $txt(is_array($gb['th'] ?? null) ? ($gb['th'][$k] ?? '') : '', 40);
-    if (array_filter(array_merge(...$gq)) || array_filter($gth)) $o['gb'] = ['q' => $gq, 'th' => $gth];
+    if ($gb && (int)($gb['v'] ?? 0) !== 2) {
+        // oude vorm (5 vragen + 4 tabelkoppen): ongewijzigd en schoon bewaren; de app zet die bij het lezen om
+        // naar de rubrieken en slaat bij de eerstvolgende wijziging de nieuwe vorm op
+        $gq = []; $gth = [];
+        for ($i = 0; $i < 5; $i++) { $it = is_array($gb['q'][$i] ?? null) ? array_values($gb['q'][$i]) : []; $gq[] = [$txt($it[0] ?? '', 160), $txt($it[1] ?? '', 200)]; }
+        for ($k = 0; $k < 4; $k++) $gth[] = $txt(is_array($gb['th'] ?? null) ? ($gb['th'][$k] ?? '') : '', 40);
+        if (array_filter(array_merge(...$gq)) || array_filter($gth)) $o['gb'] = ['q' => $gq, 'th' => $gth];
+        $gb = [];
+    }
+    if ($gb) {
+        $r = [];
+        for ($k = 0; $k < 4; $k++) $r[] = $txt(is_array($gb['r'] ?? null) ? ($gb['r'][$k] ?? '') : '', 60);
+        $out = ['v' => 2, 'r' => $r];
+        if (is_array($gb['q'] ?? null)) {
+            $per = [0, 0, 0, 0]; $q = [];
+            foreach (array_slice(array_values($gb['q']), 0, 40) as $x) {
+                if (!is_array($x) || count($q) >= 10) continue;
+                $si = isset($x['s']) && is_int($x['s']) && $x['s'] >= 0 && $x['s'] <= 5 ? $x['s'] : -1;
+                $ru = $si >= 0 ? [0, 1, 1, 2, 3, 3][$si] : max(0, min(3, (int)($x['rub'] ?? 0)));
+                if ($per[$ru] >= 4) continue;
+                $qt = $txt($x['q'] ?? '', 160);
+                if ($qt === '') continue; // lege vraag: weg
+                $tab = !empty($x['tab']); $th = []; $rows = 0;
+                if ($tab) {
+                    foreach (array_slice(is_array($x['th'] ?? null) ? array_values($x['th']) : [], 0, 4) as $k => $t) $th[] = $txt($t, 40);
+                    while (count($th) < 2) $th[] = ''; foreach ($th as $k => $t) if ($t === '') $th[$k] = 'Kolom ' . ($k + 1);
+                    $rows = max(3, min(6, (int)($x['rows'] ?? 4)));
+                }
+                $per[$ru]++;
+                $q[] = ['s' => $si, 'rub' => $ru, 'q' => $qt, 'h' => $txt($x['h'] ?? '', 200), 'tab' => $tab, 'th' => $th, 'rows' => $rows];
+            }
+            $out['q'] = $q;
+        }
+        if (isset($out['q']) || array_filter($r)) $o['gb'] = $out;
+    }
     return $o;
 }
 // ---------- versies van de resultaten ----------

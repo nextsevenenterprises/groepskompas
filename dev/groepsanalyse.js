@@ -28,25 +28,28 @@ function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
   if(!first)d.addPage();first=false;
   page(g,{...m,title:`Groepsanalyse ${T.lab}`,sub:`${F.v} · ${gr==8?"begintoets (B8)":"midden- en eindmeting"} · t/m ${F.Y}`},1,1);
   // pagina 2: het team bespreekt en schrijft de antwoorden op
-  d.addPage();let y=sheet(g,{title:`Groepsbespreking ${T.lab}`,sub:`${F.v} · ${T.meet} ${F.Y}`,lead:"",kpi:[],parts:[]},2,2,0)-4;
+  d.addPage();let y=sheet(g,{title:`Groepsbespreking ${T.lab}`,sub:`${F.v} · ${T.meet} ${F.Y}`,lead:"",kpi:[],parts:[]},2,2,0)-9;
   g.text("Datum: ..........................................   Aanwezig: ..........................................................................................",X,y,2.9,g.mut);y+=5;
   // kerncijfers in twee kolommen
   const half=W/2,rows=Math.ceil(T.K.length/2),kh=rows*5.4+4;g.rect(X,y,W,kh,"#e6f6f5",1.5);
   T.K.forEach((k,i)=>{const cx=X+3+(i%2)*half,cy=y+5.6+Math.floor(i/2)*5.4;g.text(k[0],cx,cy,2.7,g.mut,1);g.text(k[1],cx+31,cy,fit(g,k[1],half-37,2.9),g.ink)});
-  y+=kh+7;
-  // vragen met ruimte voor de antwoorden
-  const ruimte=3;
-  T.Q.forEach(([q,h],i)=>{const qt=`${i+1}. ${q}`,qs=fit(g,qt,W,3.6,1),qw=g.w(qt,qs,1);g.text(qt,X,y,qs,C.d,1);
-   if(h){if(qw+3+g.w(h,2.8)<=W)g.text(h,X+qw+3,y,2.8,g.mut);else{y+=3.8;g.text(h,X,y,fit(g,h,W,2.8),g.mut)}}y+=2.2;
-   if(i==2){y+=1.6;const tw=[40,18,62,62],th=GB_TH.map((_,k)=>gbTh(k));let x=X;
-    th.forEach((h,k)=>{g.rect(x,y,tw[k]-.6,5.6,C.t,.6);g.text(h,x+2,y+3.9,2.9,"#ffffff",1);x+=tw[k]});y+=6.2;
-    for(let r=0;r<4;r++){x=X;tw.forEach(w=>{g.path([[x,y],[x+w-.6,y],[x+w-.6,y+6.4],[x,y+6.4],[x,y]],"#cfdede",.25);x+=w});y+=7}y+=7.5;return}
-   for(let r=0;r<ruimte;r++){y+=6.6;g.path([[X,y],[X+W,y]],"#cfdede",.2)}y+=6.2});
-  // afspraken
-  g.text("Afspraken",X,y,3.6,C.d,1);y+=3;const cw=[92,36,30,24],hd=["Actie","Wie","Wanneer","Klaar"];
-  let x=X;hd.forEach((h,i)=>{g.rect(x,y,cw[i]-.6,5.6,C.d,.6);g.text(h,x+2,y+3.9,2.9,"#ffffff",1);x+=cw[i]});y+=6.2;
-  const nr=Math.max(3,Math.min(5,Math.floor((280-y)/7.4)));
-  for(let r=0;r<nr;r++){x=X;cw.forEach(w=>{g.path([[x,y],[x+w-.6,y],[x+w-.6,y+6.8],[x,y+6.8],[x,y]],"#cfdede",.25);x+=w});y+=7.4}}
+  y+=kh+5;
+  // rubrieken met vragen; loopt door op een volgende pagina als het niet past (een rubriekkop blijft bij zijn eerste vraag)
+  const nul=()=>{},dry={rect:nul,path:nul,text:nul,w:(...a)=>g.w(...a)},BOT=283;let nr=0;
+  const vraag=(c,x,n,y)=>{const qt=`${n}. ${x.q}`;let qs=3.6;while(qs>3&&wrap(c,qt,W,qs,1).length>2)qs-=.2;const ql=wrap(c,qt,W,qs,1);
+   ql.forEach((l,k)=>{c.text(l,X,y,qs,C.d,1);if(k<ql.length-1)y+=4.4});
+   if(x.h){const lw=c.w(ql[ql.length-1],qs,1);if(lw+3+c.w(x.h,2.8)<=W)c.text(x.h,X+lw+3,y,2.8,g.mut);else for(const l of wrap(c,x.h,W,2.8)){y+=3.8;c.text(l,X,y,2.8,g.mut)}}y+=2.2;
+   if(x.tab){y+=1.6;let cx=X;x.th.forEach((h,k)=>{const w=x.w[k];c.rect(cx,y,w-.6,5.6,C.t,.6);c.text(h,cx+2,y+3.9,fit(c,h,w-4,2.9,1),"#ffffff",1);cx+=w});y+=6.2;
+    for(let r=0;r<x.rows;r++){cx=X;x.w.forEach(w=>{c.path([[cx,y],[cx+w-.6,y],[cx+w-.6,y+5.8],[cx,y+5.8],[cx,y]],"#cfdede",.25);cx+=w});y+=6.3}return y+4.2}
+   for(let r=0;r<3;r++){y+=5.5;c.path([[X,y],[X+W,y]],"#cfdede",.2)}return y+4.2};
+  const kop=(c,t,y)=>{const u=t.toUpperCase(),z=fit(c,u,W-12,2.9,1);c.rect(X,y,1.3,4.4,C.o);c.text(u,X+3.4,y+3.4,z,C.d,1);c.path([[X+3.4+c.w(u,z,1)+3,y+2.2],[X+W,y+2.2]],"#cfdede",.2);return y+9.4};
+  const verder=()=>{d.addPage();return sheet(g,{title:`Groepsbespreking ${T.lab} (vervolg)`,sub:`${F.v} · ${T.meet} ${F.Y}`,lead:"",kpi:[],parts:[]},2,2,0)-9};
+  // past alles net niet op deze pagina, dan eerst tabellen inkorten (tot 3 rijen, de laatste tabel eerst) voordat er een pagina bij komt
+  const hoog=()=>{let h=0,n=0;T.Q.r.forEach((rh,k)=>T.Q.q.filter(x=>x.rub==k).forEach((x,j)=>{h+=vraag(dry,x,++n,0)+(j==0?kop(dry,rh,0):0)}));return h-4.2};
+  for(let t=0;t<12&&y+hoog()>BOT;t++){const x=[...T.Q.q].reverse().find(x=>x.tab&&x.rows>3);if(!x)break;x.rows--}
+  if(y+hoog()>BOT)T.Q=gbQuestions(F.b8,F.cm); // past toch niet: volle tabellen en doorlopen op een volgende pagina
+  T.Q.r.forEach((rh,k)=>{const R=T.Q.q.filter(x=>x.rub==k);if(!R.length)return;
+   R.forEach((x,j)=>{nr++;let h=vraag(dry,x,nr,0);if(j==0)h+=kop(dry,rh,0);if(y+h-4.2>BOT)y=verder();if(j==0)y=kop(g,rh,y);y=vraag(g,x,nr,y)})})}
  // paginanummers over het geheel
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);g.rect(X+120,285.5,W-120,4.5,"#ffffff");g.text(`Pagina ${i} van ${n}`,X+W,288.5,2.6,g.mut,0,"end")}}
 // P = {vak, jaar, which, gr} bij 'Opnieuw downloaden'; zonder P de huidige keuze. Grafieken door de jaren: max. 5 schooljaren (printJaren).
