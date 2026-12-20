@@ -1,9 +1,11 @@
 // ---------- Groepsbespreking: bespreekformulier van de groepsanalyse (pagina 2) instellen ----------
-// Vier vaste rubrieken met vragen. Alles staat standaard ingevuld; de school kan aanpassen, toevoegen, verplaatsen en verwijderen.
+// Vier vaste rubrieken (kopjes niet aan te passen) met vragen. Alles staat standaard ingevuld; de school kan de vragen aanpassen, toevoegen, verplaatsen en verwijderen.
 // Alleen directie en IB (de rest ziet Instellingen niet; de server weigert opslaan voor leerkrachten).
 // {volgende meting} wordt bij het printen ingevuld: "eindmeting", "volgende middenmeting" of bij groep 8 "doorstroomtoets".
 // Opslag: S.i.gb = {v:2, r:[4 koppen, "" = standaard], q?:[{s,rub,q,h,tab,th,rows}]}; zonder q gelden de standaardvragen.
 const GB_RUB=["Signaleren","Verklaren","Onderwijskeuzes maken","Concretiseren"];
+// vaste hulpvraag per rubriek, onder het kopje in Instellingen en op het formulier
+const GB_RUB_H=["Wat zien we in de cijfers? Wat valt op, in positieve en negatieve zin?","Hoe komt dit? Wat zegt dit over ons onderwijs en over de groep?","Wat doen we anders, voor wie, en met welk doel?","Wie doet wat, wanneer, en hoe zien we of het werkt?"];
 const GB_DEF=[
  {s:0,rub:0,q:"Wat valt op?",h:"Wat herken je in de cijfers, en wat verrast je?",tab:false,th:[],rows:0},
  {s:1,rub:1,q:"Hoe verklaren we dit?",h:"Denk aan aanbod, leertijd, instructie en de groep zelf.",tab:false,th:[],rows:0},
@@ -28,14 +30,14 @@ function gbList(){const G=S.i.gb;let L=gbCopy(GB_DEF);
   else if(G.v!=2&&Array.isArray(G.q)){G.q.slice(0,5).forEach((x,i)=>{if(!Array.isArray(x))return;const a=gbClean(x[0]).slice(0,GB_LIM.q),b=gbClean(x[1]).slice(0,GB_LIM.h);if(a)L[i].q=a;if(b)L[i].h=b});
    if(Array.isArray(G.th))G.th.slice(0,4).forEach((t,k)=>{t=gbClean(t).slice(0,GB_LIM.th);if(t)L[2].th[k]=t})}}
  const out=[],per=[0,0,0,0];for(let r=0;r<4;r++)for(const x of L)if(x.rub==r&&per[r]<GB_LIM.perRub&&out.length<GB_LIM.tot){per[r]++;out.push(x)}return out}
-function gbHeads(){const r=S.i.gb&&S.i.gb.v==2&&Array.isArray(S.i.gb.r)?S.i.gb.r:[];return GB_RUB.map((d,k)=>gbClean(r[k]).slice(0,GB_LIM.r)||d)}
+function gbHeads(){return GB_RUB.slice()}
 function gbSet(L,H){const r=H.map((t,k)=>t==GB_RUB[k]?"":t),dflt=JSON.stringify(L)==JSON.stringify(GB_DEF);
  if(dflt&&!r.some(Boolean))delete S.i.gb;else S.i.gb={v:2,r,...(dflt?{}:{q:L})}}
 const gbAangepast=x=>x.s>=0&&JSON.stringify(x)!=JSON.stringify(GB_DEF[x.s]);
 const gbVM=(b8,cm)=>b8?"doorstroomtoets":cm=="Eind"?"volgende middenmeting":"eindmeting";
 // voor de PDF: koppen en vragen met de volgende meting ingevuld, plus kolombreedtes per tabel
 function gbQuestions(b8,cm){const vm=gbVM(b8,cm),f=t=>t.replace(/\{volgende meting\}/g,vm);
- return{r:gbHeads(),q:gbList().map(x=>({...x,q:f(x.q),h:f(x.h),w:x.tab?(GB_W[x.s]&&GB_W[x.s].length==x.th.length?GB_W[x.s]:x.th.map(()=>182/x.th.length)):null}))}}
+ return{r:gbHeads(),rh:GB_RUB_H.slice(),q:gbList().map(x=>({...x,q:f(x.q),h:f(x.h),w:x.tab?(GB_W[x.s]&&GB_W[x.s].length==x.th.length?GB_W[x.s]:x.th.map(()=>182/x.th.length)):null}))}}
 const gbTag=x=>x.s<0?`<span class="tag">toegevoegd</span>`:gbAangepast(x)?`<span class="tag no">aangepast</span>`:`<span class="note">standaard</span>`;
 function gbQ(x,i,L){const same=L.filter(y=>y.rub==x.rub),p=same.indexOf(x),n=L.indexOf(x)+1;
  return`<div class="gbq" data-gbi="${i}"><div class="gbh"><b>Vraag ${n}</b> <span class="gbtag">${gbTag(x)}</span><span class="gbb">
@@ -51,7 +53,7 @@ ${x.tab?`<div class="gbtt"><label>Kolommen<select data-gbf="${i}:nc">${[2,3,4].m
 function bespreking(){if(!CAN_EDIT)return"";const L=gbList(),H=gbHeads(),vol=L.length>=GB_LIM.tot,anders=!!S.i.gb;
  return`<section id="gbv"><h2>Groepsbespreking</h2><p>Zo ziet het bespreekformulier van de groepsanalyse (pagina 2) eruit. Alles staat al klaar; pas het alleen aan als jullie school anders werkt. Per rubriek kun je vragen toevoegen (hoogstens ${GB_LIM.perRub} per rubriek en ${GB_LIM.tot} in totaal) en per vraag kiezen of er een tabel bij hoort.</p>
 <p class="note">Schrijf <b>{volgende meting}</b> waar de volgende meting moet komen; Groepskompas vult dan zelf "eindmeting", "volgende middenmeting" of bij groep 8 "doorstroomtoets" in. Past het formulier net niet op één pagina, dan worden de tabellen eerst iets korter (minstens 3 rijen); anders loopt het door op een volgende pagina.</p>
-${H.map((h,k)=>{const R=L.filter(x=>x.rub==k);return`<div class="gbr"><div class="gbrh"><label>Rubriek ${k+1}<input data-gbr="${k}" maxlength="${GB_LIM.r}" value="${esc(h)}"></label><span class="gbtag" id="gbrt-${k}">${h!=GB_RUB[k]?`<span class="tag no">aangepast</span>`:""}</span><button type="button" class="btn sm" data-gbact="rstd:${k}"${h!=GB_RUB[k]?"":" hidden"}>Standaard</button></div>
+${H.map((h,k)=>{const R=L.filter(x=>x.rub==k);return`<div class="gbr"><div class="gbrh"><h3 class="gbrt">${k+1}. ${esc(h)}</h3></div><p class="note gbrhv">${esc(GB_RUB_H[k])}</p>
 ${R.length?R.map(x=>gbQ(x,L.indexOf(x),L)).join(""):`<p class="note">Geen vragen in deze rubriek; de rubriek komt dan niet op het formulier.</p>`}
 <button type="button" class="btn sm gbadd" data-gbact="add:${k}"${R.length>=GB_LIM.perRub||vol?" disabled":""}>+ Vraag toevoegen</button></div>`}).join("")}
 <p><button type="button" class="btn" data-gbact="all" id="gb-all"${anders?"":" disabled"}>Alles terugzetten naar standaard</button></p></section>`}

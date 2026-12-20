@@ -42,14 +42,14 @@ function gaPages(d,groups){const g=pdfCtx(d),X=14,W=182;let first=true;
    if(x.tab){y+=1.6;let cx=X;x.th.forEach((h,k)=>{const w=x.w[k];c.rect(cx,y,w-.6,5.6,C.t,.6);c.text(h,cx+2,y+3.9,fit(c,h,w-4,2.9,1),"#ffffff",1);cx+=w});y+=6.2;
     for(let r=0;r<x.rows;r++){cx=X;x.w.forEach(w=>{c.path([[cx,y],[cx+w-.6,y],[cx+w-.6,y+5.8],[cx,y+5.8],[cx,y]],"#cfdede",.25);cx+=w});y+=6.3}return y+4.2}
    for(let r=0;r<3;r++){y+=5.5;c.path([[X,y],[X+W,y]],"#cfdede",.2)}return y+4.2};
-  const kop=(c,t,y)=>{const u=t.toUpperCase(),z=fit(c,u,W-12,2.9,1);c.rect(X,y,1.3,4.4,C.o);c.text(u,X+3.4,y+3.4,z,C.d,1);c.path([[X+3.4+c.w(u,z,1)+3,y+2.2],[X+W,y+2.2]],"#cfdede",.2);return y+9.4};
+  const kop=(c,t,y,hv)=>{const u=t.toUpperCase(),z=fit(c,u,W-12,2.9,1),x1=X+3.4+c.w(u,z,1)+3;c.rect(X,y,1.3,4.4,C.o);c.text(u,X+3.4,y+3.4,z,C.d,1);let x2=x1;if(hv){const hz=fit(c,hv,X+W-x1-4,2.8);c.text(hv,x1,y+3.4,hz,g.mut);x2=x1+c.w(hv,hz)+3}if(x2<X+W-4)c.path([[x2,y+2.2],[X+W,y+2.2]],"#cfdede",.2);return y+9.4};
   const verder=()=>{d.addPage();return sheet(g,{title:`Groepsbespreking ${T.lab} (vervolg)`,sub:`${F.v} · ${T.meet} ${F.Y}`,lead:"",kpi:[],parts:[]},2,2,0)-9};
   // past alles net niet op deze pagina, dan eerst tabellen inkorten (tot 3 rijen, de laatste tabel eerst) voordat er een pagina bij komt
-  const hoog=()=>{let h=0,n=0;T.Q.r.forEach((rh,k)=>T.Q.q.filter(x=>x.rub==k).forEach((x,j)=>{h+=vraag(dry,x,++n,0)+(j==0?kop(dry,rh,0):0)}));return h-4.2};
+  const hoog=()=>{let h=0,n=0;T.Q.r.forEach((rh,k)=>T.Q.q.filter(x=>x.rub==k).forEach((x,j)=>{h+=vraag(dry,x,++n,0)+(j==0?kop(dry,rh,0,T.Q.rh&&T.Q.rh[k]):0)}));return h-4.2};
   for(let t=0;t<12&&y+hoog()>BOT;t++){const x=[...T.Q.q].reverse().find(x=>x.tab&&x.rows>3);if(!x)break;x.rows--}
   if(y+hoog()>BOT)T.Q=gbQuestions(F.b8,F.cm); // past toch niet: volle tabellen en doorlopen op een volgende pagina
   T.Q.r.forEach((rh,k)=>{const R=T.Q.q.filter(x=>x.rub==k);if(!R.length)return;
-   R.forEach((x,j)=>{nr++;let h=vraag(dry,x,nr,0);if(j==0)h+=kop(dry,rh,0);if(y+h-4.2>BOT)y=verder();if(j==0)y=kop(g,rh,y);y=vraag(g,x,nr,y)})})}
+   R.forEach((x,j)=>{nr++;let h=vraag(dry,x,nr,0);if(j==0)h+=kop(dry,rh,0,T.Q.rh&&T.Q.rh[k]);if(y+h-4.2>BOT)y=verder();if(j==0)y=kop(g,rh,y,T.Q.rh&&T.Q.rh[k]);y=vraag(g,x,nr,y)})})}
  // paginanummers over het geheel
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);g.rect(X+120,285.5,W-120,4.5,"#ffffff");g.text(`Pagina ${i} van ${n}`,X+W,288.5,2.6,g.mut,0,"end")}}
 // P = {vak, jaar, which, gr} bij 'Opnieuw downloaden'; zonder P de huidige keuze. Grafieken door de jaren: max. 5 schooljaren (printJaren).

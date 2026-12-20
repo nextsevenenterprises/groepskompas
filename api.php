@@ -146,7 +146,7 @@ function clean_settings($s): array
     }
     if ($gb) {
         $r = [];
-        for ($k = 0; $k < 4; $k++) $r[] = $txt(is_array($gb['r'] ?? null) ? ($gb['r'][$k] ?? '') : '', 60);
+        for ($k = 0; $k < 4; $k++) $r[] = ''; // rubriekkopjes zijn vast
         $out = ['v' => 2, 'r' => $r];
         if (is_array($gb['q'] ?? null)) {
             $per = [0, 0, 0, 0]; $q = [];
