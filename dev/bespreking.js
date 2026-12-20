@@ -5,15 +5,18 @@
 // Opslag: S.i.gb = {v:2, r:[4 koppen, "" = standaard], q?:[{s,rub,q,h,tab,th,rows}]}; zonder q gelden de standaardvragen.
 const GB_RUB=["Signaleren","Verklaren","Onderwijskeuzes maken","Concretiseren"];
 // vaste hulpvraag per rubriek, onder het kopje in Instellingen en op het formulier
-const GB_RUB_H=["Wat zien we in de cijfers? Wat valt op, in positieve en negatieve zin?","Hoe komt dit? Wat zegt dit over ons onderwijs en over de groep?","Wat doen we anders, voor wie, en met welk doel?","Wie doet wat, wanneer, en hoe zien we of het werkt?"];
+const GB_RUB_H=["Kijk eerst naar de groep als geheel: de cijfers, nog zonder namen.","Wie zitten er achter de score, en wat in ons onderwijs verklaart het?","Wat doen we anders, voor wie, en met welk doel?","Wie doet wat, wanneer, en hoe zien we of het werkt?"];
 const GB_DEF=[
- {s:0,rub:0,q:"Wat valt op?",h:"Wat herken je in de cijfers, en wat verrast je?",tab:false,th:[],rows:0},
- {s:1,rub:1,q:"Hoe verklaren we dit?",h:"Denk aan aanbod, leertijd, instructie en de groep zelf.",tab:false,th:[],rows:0},
- {s:2,rub:1,q:"Welke leerlingen vragen nu aandacht?",h:"Op niveau IV en V, en op niveau I. Alleen op papier, niet in de app.",tab:true,th:["Leerling","Niveau","Wat zien we?","Wat heeft de leerling nodig?"],rows:4},
- {s:3,rub:2,q:"Wat doen we vanaf nu tot de {volgende meting} anders in de klas?",h:"Instructie, groepering, weekrooster.",tab:false,th:[],rows:0},
- {s:4,rub:3,q:"Hoe en wanneer zien we of het werkt?",h:"Bij de {volgende meting}, eventueel met een tussenmeting.",tab:false,th:[],rows:0},
- {s:5,rub:3,q:"Welke afspraken maken we?",h:"Klein en concreet: wie doet wat, en wanneer is het klaar?",tab:true,th:["Actie","Wie","Wanneer","Klaar"],rows:4}];
-const GB_W={2:[40,18,62,62],5:[92,36,30,24]}; // kolombreedtes (mm) van de standaardtabellen
+ {s:0,rub:0,q:"Wat valt op in de resultaten van de groep, en herken je dat in de klas?",h:"Kijk naar de groei sinds de vorige meting en naar de norm.",tab:false,th:[],rows:0},
+ {s:1,rub:0,q:"Zie je verschil tussen de vakken?",h:"Bijvoorbeeld wel groei bij rekenen, maar niet bij begrijpend lezen.",tab:false,th:[],rows:0},
+ {s:2,rub:1,q:"Welke leerlingen zitten er achter deze score?",h:"Wie groeit sterk, wie blijft achter, wie verrast je? Alleen op papier, niet in de app.",tab:true,th:["Leerling","Niveau","Wat zien we?","Wat heeft de leerling nodig?"],rows:4},
+ {s:3,rub:1,q:"Hoe verklaar je wat je ziet?",h:"Instructie, leertijd, aanbod, groepssamenstelling. Wat werkte wel en wat niet?",tab:false,th:[],rows:0},
+ {s:4,rub:2,q:"Wat doe je tot de {volgende meting} anders in de klas?",h:"Instructie, groepering, weekrooster.",tab:false,th:[],rows:0},
+ {s:5,rub:2,q:"Welke leerlingen krijgen extra ondersteuning of verrijking, en hoe?",h:"",tab:false,th:[],rows:0},
+ {s:6,rub:2,q:"Wat heb je nodig van de IB'er, een collega of de directie?",h:"",tab:false,th:[],rows:0},
+ {s:7,rub:3,q:"Welke afspraken maken we?",h:"Klein en concreet: wie doet wat, en wanneer is het klaar?",tab:true,th:["Actie","Wie","Wanneer","Klaar"],rows:4},
+ {s:8,rub:3,q:"Wanneer kijken we of het werkt, en welke leerlingen komen in de leerlingbespreking?",h:"Bij de {volgende meting}, eventueel met een tussenmeting.",tab:false,th:[],rows:0}];
+const GB_W={2:[40,18,62,62],7:[92,36,30,24]}; // kolombreedtes (mm) van de standaardtabellen
 const GB_NEWTH=["Onderwerp","Wat zien we?","Wat doen we?"];
 const GB_LIM={q:160,h:200,th:40,r:60,perRub:4,tot:10};
 const gbClean=v=>String(v==null?"":v).replace(/<[^>]*>/g,"").replace(/[\u0000-\u001f\u007f<>]/g,"").trim();

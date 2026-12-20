@@ -132,9 +132,11 @@ async function makePptx(PO={}){
    const Wr=W,Hr=Wr.map(y=>g3.map(g=>agg({j:y,m:gm(g),v,g}).ref));
    s.addNotes(`Door de jaren (${hoog}): `+g3.map((g,i)=>`groep ${g}: ${Hr.map(r=>pc(r[i].p2)).join(", ")}`).join("; ")+".")}}
  // 11. bespreekvragen
- if(o.vragen){sep("vragen");const s=slide("Van data naar morgen in de klas","Bespreekvragen voor het team");
-  const Q=["Wat valt op? Waar zijn we trots op?","Welke groepen vragen aandacht, en zien we dat ook in de klas?","Wat verklaart de verschillen tussen groepen: aanpak, groepssamenstelling, methode, tijd?","Wat doen we morgen anders: instructie, groepering, extra leertijd in het weekrooster?","Wie doet wat, en wanneer kijken we terug (bijvoorbeeld bij de volgende meting)?"];
-  s.addText(Q.map((q,i)=>({text:q,options:{bullet:{type:"number"},breakLine:i<Q.length-1,paraSpaceAfter:14}})),{x:.7,y:1.6,w:11.8,h:4.8,fontSize:22,color:PX.ink,fontFace:FONT,valign:"top"})}
+ if(o.vragen){sep("vragen");let n=0;
+  for(const r of sbQuestions()){const s=slide(r.h,r.hv),fs=r.q.length>4?18:20,T=[];
+   r.q.forEach((x,i)=>{const last=i==r.q.length-1;n++;T.push({text:`${n}. ${x.q}`,options:{breakLine:!!x.h||!last,paraSpaceAfter:x.h?2:12}});
+    if(x.h)T.push({text:x.h,options:{fontSize:fs-5,color:PX.mut,breakLine:!last,paraSpaceAfter:12}})});
+   s.addText(T,{x:.7,y:1.6,w:11.8,h:5,fontSize:fs,color:PX.ink,fontFace:FONT,valign:"top"})}}
  return pp};
 const PPT_DEF={school:true,groepen:true,dwars:true,ref:true,vragen:true};
 // P = {vak, met, jaar, o:{school,groepen,dwars,ref,vragen}}; zonder P: de huidige keuze op het scherm

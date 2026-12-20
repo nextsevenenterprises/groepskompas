@@ -460,9 +460,11 @@ async function makePptx(PO={}){
    const Wr=W,Hr=Wr.map(y=>g3.map(g=>agg({j:y,m:gm(g),v,g}).ref));
    s.addNotes(`Door de jaren (${hoog}): `+g3.map((g,i)=>`groep ${g}: ${Hr.map(r=>pc(r[i].p2)).join(", ")}`).join("; ")+".")}}
  // 11. bespreekvragen
- if(o.vragen){sep("vragen");const s=slide("Van data naar morgen in de klas","Bespreekvragen voor het team");
-  const Q=["Wat valt op? Waar zijn we trots op?","Welke groepen vragen aandacht, en zien we dat ook in de klas?","Wat verklaart de verschillen tussen groepen: aanpak, groepssamenstelling, methode, tijd?","Wat doen we morgen anders: instructie, groepering, extra leertijd in het weekrooster?","Wie doet wat, en wanneer kijken we terug (bijvoorbeeld bij de volgende meting)?"];
-  s.addText(Q.map((q,i)=>({text:q,options:{bullet:{type:"number"},breakLine:i<Q.length-1,paraSpaceAfter:14}})),{x:.7,y:1.6,w:11.8,h:4.8,fontSize:22,color:PX.ink,fontFace:FONT,valign:"top"})}
+ if(o.vragen){sep("vragen");let n=0;
+  for(const r of sbQuestions()){const s=slide(r.h,r.hv),fs=r.q.length>4?18:20,T=[];
+   r.q.forEach((x,i)=>{const last=i==r.q.length-1;n++;T.push({text:`${n}. ${x.q}`,options:{breakLine:!!x.h||!last,paraSpaceAfter:x.h?2:12}});
+    if(x.h)T.push({text:x.h,options:{fontSize:fs-5,color:PX.mut,breakLine:!last,paraSpaceAfter:12}})});
+   s.addText(T,{x:.7,y:1.6,w:11.8,h:5,fontSize:fs,color:PX.ink,fontFace:FONT,valign:"top"})}}
  return pp};
 const PPT_DEF={school:true,groepen:true,dwars:true,ref:true,vragen:true};
 // P = {vak, met, jaar, o:{school,groepen,dwars,ref,vragen}}; zonder P: de huidige keuze op het scherm
@@ -925,15 +927,18 @@ window.__t.rapModels=rapModels;window.__t.DLS=()=>DLS;window.__t.setSLogo=setSLo
 // Opslag: S.i.gb = {v:2, r:[4 koppen, "" = standaard], q?:[{s,rub,q,h,tab,th,rows}]}; zonder q gelden de standaardvragen.
 const GB_RUB=["Signaleren","Verklaren","Onderwijskeuzes maken","Concretiseren"];
 // vaste hulpvraag per rubriek, onder het kopje in Instellingen en op het formulier
-const GB_RUB_H=["Wat zien we in de cijfers? Wat valt op, in positieve en negatieve zin?","Hoe komt dit? Wat zegt dit over ons onderwijs en over de groep?","Wat doen we anders, voor wie, en met welk doel?","Wie doet wat, wanneer, en hoe zien we of het werkt?"];
+const GB_RUB_H=["Kijk eerst naar de groep als geheel: de cijfers, nog zonder namen.","Wie zitten er achter de score, en wat in ons onderwijs verklaart het?","Wat doen we anders, voor wie, en met welk doel?","Wie doet wat, wanneer, en hoe zien we of het werkt?"];
 const GB_DEF=[
- {s:0,rub:0,q:"Wat valt op?",h:"Wat herken je in de cijfers, en wat verrast je?",tab:false,th:[],rows:0},
- {s:1,rub:1,q:"Hoe verklaren we dit?",h:"Denk aan aanbod, leertijd, instructie en de groep zelf.",tab:false,th:[],rows:0},
- {s:2,rub:1,q:"Welke leerlingen vragen nu aandacht?",h:"Op niveau IV en V, en op niveau I. Alleen op papier, niet in de app.",tab:true,th:["Leerling","Niveau","Wat zien we?","Wat heeft de leerling nodig?"],rows:4},
- {s:3,rub:2,q:"Wat doen we vanaf nu tot de {volgende meting} anders in de klas?",h:"Instructie, groepering, weekrooster.",tab:false,th:[],rows:0},
- {s:4,rub:3,q:"Hoe en wanneer zien we of het werkt?",h:"Bij de {volgende meting}, eventueel met een tussenmeting.",tab:false,th:[],rows:0},
- {s:5,rub:3,q:"Welke afspraken maken we?",h:"Klein en concreet: wie doet wat, en wanneer is het klaar?",tab:true,th:["Actie","Wie","Wanneer","Klaar"],rows:4}];
-const GB_W={2:[40,18,62,62],5:[92,36,30,24]}; // kolombreedtes (mm) van de standaardtabellen
+ {s:0,rub:0,q:"Wat valt op in de resultaten van de groep, en herken je dat in de klas?",h:"Kijk naar de groei sinds de vorige meting en naar de norm.",tab:false,th:[],rows:0},
+ {s:1,rub:0,q:"Zie je verschil tussen de vakken?",h:"Bijvoorbeeld wel groei bij rekenen, maar niet bij begrijpend lezen.",tab:false,th:[],rows:0},
+ {s:2,rub:1,q:"Welke leerlingen zitten er achter deze score?",h:"Wie groeit sterk, wie blijft achter, wie verrast je? Alleen op papier, niet in de app.",tab:true,th:["Leerling","Niveau","Wat zien we?","Wat heeft de leerling nodig?"],rows:4},
+ {s:3,rub:1,q:"Hoe verklaar je wat je ziet?",h:"Instructie, leertijd, aanbod, groepssamenstelling. Wat werkte wel en wat niet?",tab:false,th:[],rows:0},
+ {s:4,rub:2,q:"Wat doe je tot de {volgende meting} anders in de klas?",h:"Instructie, groepering, weekrooster.",tab:false,th:[],rows:0},
+ {s:5,rub:2,q:"Welke leerlingen krijgen extra ondersteuning of verrijking, en hoe?",h:"",tab:false,th:[],rows:0},
+ {s:6,rub:2,q:"Wat heb je nodig van de IB'er, een collega of de directie?",h:"",tab:false,th:[],rows:0},
+ {s:7,rub:3,q:"Welke afspraken maken we?",h:"Klein en concreet: wie doet wat, en wanneer is het klaar?",tab:true,th:["Actie","Wie","Wanneer","Klaar"],rows:4},
+ {s:8,rub:3,q:"Wanneer kijken we of het werkt, en welke leerlingen komen in de leerlingbespreking?",h:"Bij de {volgende meting}, eventueel met een tussenmeting.",tab:false,th:[],rows:0}];
+const GB_W={2:[40,18,62,62],7:[92,36,30,24]}; // kolombreedtes (mm) van de standaardtabellen
 const GB_NEWTH=["Onderwerp","Wat zien we?","Wat doen we?"];
 const GB_LIM={q:160,h:200,th:40,r:60,perRub:4,tot:10};
 const gbClean=v=>String(v==null?"":v).replace(/<[^>]*>/g,"").replace(/[\u0000-\u001f\u007f<>]/g,"").trim();
@@ -1014,13 +1019,21 @@ window.__t.gbQuestions=gbQuestions;window.__t.gbList=gbList;
 const SB_DEF=[
  {s:0,rub:0,q:"Welke groepen en vakgebieden liggen op koers voor onze ambitie?",h:""},
  {s:1,rub:0,q:"Waar zien we onvoldoende groei of opvallende verschillen tussen groepen?",h:""},
- {s:2,rub:1,q:"Krijgt de brede basisgroep voldoende instructie, oefentijd en feedback?",h:""},
- {s:3,rub:1,q:"Worden sterke leerlingen voldoende verdiepend en uitdagend bediend?",h:""},
- {s:4,rub:1,q:"Welke ondersteuning wordt nu aangeboden aan de zwakste leerlingen?",h:"Laten de resultaten nog steeds dezelfde ondersteuningsbehoeften zien als waar nu op wordt ingezet?"},
- {s:5,rub:2,q:"Wat moet er voor de gehele school in het aanbod worden aangepast voor de komende periode?",h:""},
- {s:6,rub:2,q:"Welke groepen leerlingen hebben aanvullende ondersteuning of verrijking nodig?",h:""},
- {s:7,rub:2,q:"Welke aanpassingen zijn er nodig in het basisaanbod voor de gehele school?",h:""}];
-const SB_RUB_H=GB_RUB_H.map((h,k)=>k==1?"Hoe komt dit? Wat zegt dit over ons onderwijs en over de school?":h);
+ {s:2,rub:0,q:"Zien we een patroon door de school heen?",h:"Bijvoorbeeld een dip in dezelfde leerjaren of bij hetzelfde vak."},
+ {s:3,rub:1,q:"Past wat we zien bij onze visie op goed onderwijs?",h:""},
+ {s:4,rub:1,q:"Worden onze kwaliteitskaarten in alle groepen op dezelfde manier uitgevoerd?",h:""},
+ {s:5,rub:1,q:"Krijgt de brede basisgroep voldoende instructie, oefentijd en feedback?",h:""},
+ {s:6,rub:1,q:"Worden sterke leerlingen voldoende verdiepend en uitdagend bediend?",h:""},
+ {s:7,rub:1,q:"Welke ondersteuning krijgen de zwakste leerlingen nu?",h:"Laten de resultaten nog dezelfde ondersteuningsbehoeften zien als waar nu op wordt ingezet?"},
+ {s:8,rub:2,q:"Wat moet er in het basisaanbod voor de hele school veranderen voor de komende periode?",h:""},
+ {s:9,rub:2,q:"Welke groepen leerlingen hebben aanvullende ondersteuning of verrijking nodig?",h:""},
+ {s:10,rub:2,q:"Welke kwaliteitskaarten moeten worden bijgewerkt, of welke nieuwe zijn er nodig?",h:""},
+ {s:11,rub:2,q:"Op welk gebied heeft het team meer kennis nodig?",h:""},
+ {s:12,rub:3,q:"Welke bijscholing of cursus heeft het team nodig, en hoe kunnen we komend schooljaar de studiedagen invullen?",h:""},
+ {s:13,rub:3,q:"Wie is eigenaar van welke actie, en wanneer kijken we terug?",h:""},
+ {s:14,rub:3,q:"Wat nemen we op in het jaarplan of schoolplan?",h:""}];
+// vaste hulpvraag per rubriek voor de schoolbespreking: de school als geheel
+const SB_RUB_H=["Kijk naar de school als geheel: patronen door de leerjaren en vakken heen.","Wat zegt dit over onze visie, ons aanbod en de uitvoering in de groepen?","Wat passen we schoolbreed aan: aanbod, afspraken en kennis van het team?","Wat zetten we in het jaarplan: wie, wat, wanneer, en hoe kijken we terug?"];
 const SB_LIM={q:160,h:200,perRub:5,tot:16};
 function sbItem(o){if(!o||typeof o!="object")return null;const s=Number.isInteger(o.s)&&SB_DEF[o.s]?o.s:-1,rub=s>=0?SB_DEF[s].rub:Math.max(0,Math.min(3,+o.rub|0));
  const q=gbClean(o.q).slice(0,SB_LIM.q)||(s>=0?SB_DEF[s].q:"");if(!q)return null;return{s,rub,q,h:gbClean(o.h).slice(0,SB_LIM.h)}}
@@ -1056,6 +1069,8 @@ $("m").addEventListener("click",e=>{const b=e.target.closest("#sbv [data-sbact]"
  if(act=="std")L[i]=gbCopy(SB_DEF[x.s]);else if(act=="del"){if(!confirm(`"${x.q}" verwijderen?`))return;L.splice(i,1)}
  else if(act=="up"||act=="down"){const o=same[p+(act=="up"?-1:1)];if(!o)return;const j=L.indexOf(o);L[i]=o;L[j]=x;focus=act+":"+j}
  sbSet(L);save();sbRedraw(focus)});
-window.__t.sbList=sbList;
+// voor de PowerPoint (teambespreking): rubrieken met hun vragen
+function sbQuestions(){const L=sbList();return GB_RUB.map((h,k)=>({h,hv:SB_RUB_H[k],q:L.filter(x=>x.rub==k)})).filter(r=>r.q.length)}
+window.__t.sbList=sbList;window.__t.sbQuestions=sbQuestions;
 
 }
