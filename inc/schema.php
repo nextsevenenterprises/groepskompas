@@ -142,3 +142,39 @@ function feedback_sql(string $driver): string
         created_at DATETIME NOT NULL
     )$tail";
 }
+
+function campaign_sql(string $driver): array
+{
+    $my = $driver === 'mysql';
+    $id = $my ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    return [
+        "CREATE TABLE IF NOT EXISTS campaign_codes (
+            id $id,
+            code VARCHAR(12) NOT NULL UNIQUE,
+            school_label VARCHAR(160) NOT NULL DEFAULT '',
+            place VARCHAR(80) NOT NULL DEFAULT '',
+            batch VARCHAR(40) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL,
+            scans INT NOT NULL DEFAULT 0,
+            scanned_at DATETIME NULL,
+            lead_id INT NULL,
+            lead_at DATETIME NULL,
+            school_id INT NULL,
+            registered_at DATETIME NULL,
+            followup VARCHAR(20) NOT NULL DEFAULT 'nieuw',
+            note VARCHAR(255) NOT NULL DEFAULT ''
+        )$tail",
+        "CREATE TABLE IF NOT EXISTS subscriptions (
+            school_id INT NOT NULL PRIMARY KEY,
+            plan VARCHAR(20) NOT NULL DEFAULT 'proef',
+            source_code VARCHAR(12) NULL,
+            started_at DATETIME NOT NULL,
+            free_until DATE NULL,
+            cancel_before DATE NULL,
+            cancelled_at DATETIME NULL,
+            signed_by VARCHAR(160) NOT NULL DEFAULT '',
+            pupils INT NULL
+        )$tail",
+    ];
+}

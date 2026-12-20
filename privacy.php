@@ -63,6 +63,10 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 <li><b>Bewaartermijn:</b> twee jaar na je aanvraag, of korter als je vraagt om verwijdering.</li>
 <li><b>Delen:</b> we delen je gegevens met niemand. Ze staan bij onze hostingpartij in de EU.</li></ul>
 <p>Wil je je gegevens inzien of laten verwijderen? Mail naar <?= h(c('PRIVACY_CONTACT', '')) ?>.</p>
+<h2 id="codes">Persoonlijke codes in brieven</h2>
+<p>Sommige scholen krijgen een brief met een persoonlijke code en QR-code. Gebruik je die code, dan ziet <?= $co ?> per school welke stappen zijn gezet: de code gescand, voorbeelden aangevraagd, de school aangemeld en, na aanmelding, of er gegevens zijn ingevoerd en hoe vaak er is gedownload. Dat gebruiken we alleen om scholen goed op te volgen, bijvoorbeeld om te bellen of een tweede brief te sturen. Het gaat om de school, niet om leerlingen; we zien geen resultaten of namen van leerlingen. De code en de stappen bewaren we zolang de campagne loopt en uiterlijk twee jaar.</p>
+<h2 id="aanmelden">Een school aanmelden</h2>
+<p>Meld je een school aan, dan bewaren we de schoolnaam, je naam, je e-mailadres, je rol en, als je dat invult, het aantal leerlingen. Dat is nodig om de omgeving van je school aan te maken en later te kunnen factureren.</p>
 
 <h2>Wijzigingen</h2>
 <p>Verandert er iets wezenlijks aan deze verklaring, dan krijgt elke gebruiker de nieuwe versie te zien bij het inloggen.</p>

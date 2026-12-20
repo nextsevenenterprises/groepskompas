@@ -7,7 +7,9 @@ header('X-Frame-Options: DENY');
 header("Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
 if (is_https()) header('Strict-Transport-Security: max-age=31536000');
 $contact = defined('CONTACT_EMAIL') ? CONTACT_EMAIL : PRIVACY_CONTACT;
-$mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voor Groepskompas');
+require_once __DIR__ . '/aanbod.php';
+$camp = campaign_scan(); // persoonlijke code uit een brief (?c=GK-XXXX)
+$mail = 'aanmelden.php';
 ?><!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Groepskompas · Groepsresultaten in één oogopslag</title>
@@ -16,6 +18,7 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 <body>
 <header class="top"><div class="wrap nav"><span class="brand"><img src="assets/logo.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></span>
 <a class="btn light" href="login.php">Inloggen</a></div>
+<?php if ($camp): ?><div class="wrap"><p class="camp" role="status">Welkom<?= $camp['school_label'] !== '' ? ' ' . h($camp['school_label']) : '' ?>! Met je persoonlijke code <b><?= h($camp['code']) ?></b> meld je je school direct aan. <a class="btn or" href="aanmelden.php">School aanmelden</a></p></div><?php endif; ?>
 <?php $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); if ($fl): ?><div class="wrap"><p class="flash" role="status"><?= h($fl) ?></p></div><?php endif; ?>
 <div class="wrap hero"><div>
 <p class="free">Nu nog kostenvrij</p>
@@ -23,7 +26,7 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 <p class="pain">Na de LVS-toetsen weer uren kwijt aan tabellen?</p>
 <h1>Van Cito-uitslag naar teambespreking</h1>
 <p class="lead">Groepskompas maakt van je groepsgemiddelden in een paar minuten analyses en bespreekvragen: per groep, per vak, midden- en/of eindmeting, door de jaren heen. Voor Cito, IEP en Boom LVS.<br><b>Minder tijd voor cijfers, meer tijd voor goed onderwijs.</b></p>
-<p class="cta"><a class="btn or" href="<?= h($mail) ?>">Account aanvragen</a> <a class="btn light" href="#voorbeeld">Download een voorbeeld</a></p>
+<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn light" href="#voorbeeld">Download een voorbeeld</a></p>
 <p class="small">Voor basisscholen · alleen groepsgegevens, geen leerlinggegevens · AVG-proof</p>
 </div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="443"></div>
 </header>
@@ -78,10 +81,10 @@ $mail = 'mailto:' . $contact . '?subject=' . rawurlencode('Account aanvragen voo
 </div></section>
 
 <section class="band"><div class="wrap"><h2>Veelgestelde vragen</h2>
-<h3>Wat kost het?</h3><p>Groepskompas is nu nog kostenvrij. Verandert dat, dan hoor je het ruim van tevoren en beslis je zelf of je doorgaat. Je gegevens kun je altijd downloaden.</p>
+<h3>Wat kost het?</h3><p><?= h(aanbod_tekst()) ?> Je gegevens kun je altijd downloaden.</p>
 <h3>Welke toetsen?</h3><p>De midden- en eindmetingen voor groep 3 t/m 7, en de begintoets (B8) voor groep 8. Standaard Cito (Leerling in beeld / LOVS); werkt je school met IEP of Boom LVS, dan kies je dat bij Instellingen.</p>
-<h3>Hoe begin ik?</h3><p>Vraag een account aan voor je school. De directie krijgt een uitnodiging, accepteert de verwerkersovereenkomst en nodigt daarna het team uit.</p>
-<p class="cta"><a class="btn or" href="<?= h($mail) ?>">Account aanvragen</a> <a class="btn" href="login.php">Inloggen</a></p></div></section>
+<h3>Hoe begin ik?</h3><p>Meld je school aan. De directie krijgt een uitnodiging, accepteert de verwerkersovereenkomst en nodigt daarna het team uit.</p>
+<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn" href="login.php">Inloggen</a></p></div></section>
 </main>
 <footer class="wrap foot"><span>Groepskompas is een product van <?= h(defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') ?></span> · <a href="privacy.php">Privacyverklaring</a> · <a href="verwerkersovereenkomst.php">Verwerkersovereenkomst</a> · <a href="login.php">Inloggen</a></footer>
 </body></html>

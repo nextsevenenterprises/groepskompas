@@ -5,6 +5,8 @@ require __DIR__ . '/inc/app.php';
 require __DIR__ . '/inc/schema.php';
 start_session();
 db()->exec(leads_sql(db_driver())); // tabel bestaat ook bij installaties van vóór deze functie
+require __DIR__ . '/inc/aanbod.php';
+$camp = campaign_scan();
 
 const VOORBEELDEN = [
     'groepsanalyses' => ['voorbeeld-groepsanalyses.pdf', 'Groepsanalyses (PDF)', 'application/pdf', 'Per groep de cijfers en een invulblad voor de groepsbespreking.'],
@@ -52,9 +54,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         [$tok, $hash] = token();
         q('INSERT INTO leads (email, name, school, role, marketing, token_hash, created_at) VALUES (?,?,?,?,?,?,?)',
             [$email, $name, $school, $role, empty($_POST['marketing']) ? 0 : 1, $hash, now()]);
+        if ($camp && !$camp['lead_id']) q('UPDATE campaign_codes SET lead_id = ?, lead_at = ? WHERE id = ?', [(int)db()->lastInsertId(), now(), $camp['id']]);
         $link = url('voorbeeld.php?t=' . $tok);
         send_mail($email, 'Je voorbeelden van Groepskompas',
-            "Hallo" . ($name !== '' ? " $name" : '') . ",\n\nBedankt voor je interesse in Groepskompas. Via deze link download je de volledige voorbeelden (groepsanalyses, teambespreking en rapport) van een fictieve school:\n\n$link\n\nDe link werkt " . LEAD_DAYS . " dagen.\n\nGroepskompas is nu nog kostenvrij voor scholen. Wil je het met je eigen school gebruiken? Beantwoord deze mail, dan maken we een account voor je aan.\n\nMet vriendelijke groet,\nGroepskompas · " . (defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') . "\n");
+            "Hallo" . ($name !== '' ? " $name" : '') . ",\n\nBedankt voor je interesse in Groepskompas. Via deze link download je de volledige voorbeelden (groepsanalyses, teambespreking en rapport) van een fictieve school:\n\n$link\n\nDe link werkt " . LEAD_DAYS . " dagen.\n\nGroepskompas is nu nog kostenvrij voor scholen. Wil je het met je eigen school gebruiken? Meld je school aan via " . url('aanmelden.php') . "\n\nMet vriendelijke groet,\nGroepskompas · " . (defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') . "\n");
         header('Location: ' . $link . '&nieuw=1');
         exit;
     }
@@ -72,7 +75,7 @@ header('Referrer-Policy: no-referrer');
 <h1>Je voorbeelden</h1>
 <?php if (isset($_GET['nieuw'])): ?><p class="intro">Bedankt! Je kunt de voorbeelden hieronder meteen downloaden. We hebben de link ook naar <b><?= h($lead['email']) ?></b> gemaild; hij werkt <?= LEAD_DAYS ?> dagen.</p><?php else: ?><p class="intro">Hieronder staan de volledige voorbeelden van een fictieve school.</p><?php endif; ?>
 <div class="grid one"><?php foreach (VOORBEELDEN as $k => [$f, $l, , $d]): ?><a class="dl" href="voorbeeld.php?t=<?= h($t) ?>&amp;f=<?= h($k) ?>"><b><?= h($l) ?></b><span><?= h($d) ?></span><em>Downloaden</em></a><?php endforeach; ?></div>
-<p>Wil je Groepskompas met je eigen school gebruiken? Het is nu nog kostenvrij. <a href="mailto:<?= h(defined('CONTACT_EMAIL') ? CONTACT_EMAIL : PRIVACY_CONTACT) ?>?subject=<?= rawurlencode('Account aanvragen voor Groepskompas') ?>">Vraag een account aan</a>.</p>
+<p>Wil je Groepskompas met je eigen school gebruiken? De eerste meting is gratis. <a href="aanmelden.php">Meld je school aan</a>.</p>
 <?php else: ?>
 <h1>Ontvang de volledige voorbeelden</h1>
 <?php if ($t !== ''): ?><p class="err">Deze link is verlopen of klopt niet. Vraag de voorbeelden hieronder opnieuw aan.</p><?php endif; ?>

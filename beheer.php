@@ -11,6 +11,19 @@ if ($u['role'] !== 'super') redirect('');
 require __DIR__ . '/inc/schema.php';
 db()->exec(leads_sql(db_driver()));
 db()->exec(feedback_sql(db_driver()));
+require __DIR__ . '/inc/aanbod.php';
+campaign_tables();
+// persoonlijke codes van de brief-campagne als CSV (voor brieven, QR-codes en adresetiketten)
+if (($_GET['export'] ?? '') === 'codes') {
+    audit(null, (int)$u['id'], 'campagnecodes geëxporteerd');
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="groepskompas-codes-' . date('Y-m-d') . '.csv"');
+    $o = fopen('php://output', 'w'); fwrite($o, "\xEF\xBB\xBF");
+    fputcsv($o, ['code', 'school', 'plaats', 'batch', 'link', 'gescand', 'voorbeelden', 'aangemeld', 'opvolging', 'notitie'], ';');
+    foreach (q('SELECT * FROM campaign_codes ORDER BY id')->fetchAll() as $c)
+        fputcsv($o, [$c['code'], $c['school_label'], $c['place'], $c['batch'], url('?c=' . $c['code']), $c['scanned_at'] ?? '', $c['lead_at'] ?? '', $c['registered_at'] ?? '', FOLLOWUP[$c['followup']] ?? $c['followup'], $c['note']], ';');
+    exit;
+}
 // aanvragen van de voorbeelden als CSV (opent in Excel)
 if (($_GET['export'] ?? '') === 'leads') {
     audit(null, (int)$u['id'], 'aanvragen geëxporteerd');
@@ -33,6 +46,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('DELETE FROM leads WHERE id = ?', [(int)($_POST['id'] ?? 0)]);
         audit(null, (int)$u['id'], 'aanvraag verwijderd');
         $msg = 'De aanvraag is verwijderd.';
+    }
+    if ($act === 'codegen') {
+        $batch = mb_substr(trim((string)($_POST['batch'] ?? '')), 0, 40);
+        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', (string)($_POST['lijst'] ?? '')) ?: []), fn($l) => $l !== ''));
+        $n = (int)($_POST['aantal'] ?? 0);
+        if (!$lines && ($n < 1 || $n > 1000)) $err = 'Vul een aantal (1 tot 1000) in, of plak een lijst met scholen.';
+        elseif (count($lines) > 1000) $err = 'Maximaal 1000 scholen per keer.';
+        else {
+            $rows = $lines ? array_map(fn($l) => array_map('trim', array_pad(explode(';', $l, 2), 2, '')), $lines) : array_fill(0, $n, ['', '']);
+            db()->beginTransaction();
+            foreach ($rows as [$sn, $pl]) q('INSERT INTO campaign_codes (code, school_label, place, batch, created_at) VALUES (?,?,?,?,?)', [new_code(), mb_substr($sn, 0, 160), mb_substr($pl, 0, 80), $batch, now()]);
+            db()->commit();
+            audit(null, (int)$u['id'], 'campagnecodes gemaakt', count($rows) . ' · ' . $batch);
+            $msg = count($rows) . ' codes gemaakt. Download ze als CSV voor de brieven.';
+        }
+    }
+    if ($act === 'codeupd') {
+        $f = (string)($_POST['followup'] ?? '');
+        if (isset(FOLLOWUP[$f])) {
+            q('UPDATE campaign_codes SET followup = ?, note = ? WHERE id = ?', [$f, mb_substr(trim((string)($_POST['note'] ?? '')), 0, 255), (int)($_POST['id'] ?? 0)]);
+            $msg = 'Opvolging opgeslagen.';
+        }
     }
     if ($act === 'create') {
         $name = trim((string)($_POST['school'] ?? ''));
@@ -83,11 +118,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$schools = q("SELECT s.id, s.name, s.created_at, s.dpa_accepted_at, s.dpa_signatory,
+$schools = q("SELECT s.id, s.name, s.created_at, s.dpa_accepted_at, s.dpa_signatory, sub.plan, sub.cancel_before, sub.source_code, sub.pupils,
     (SELECT COUNT(*) FROM users u WHERE u.school_id = s.id AND u.active = 1) AS users,
     (SELECT MAX(last_login_at) FROM users u WHERE u.school_id = s.id) AS last_login,
     (SELECT COUNT(*) FROM invites i WHERE i.school_id = s.id AND i.used_at IS NULL AND i.expires_at > ?) AS open_invites
-    FROM schools s ORDER BY s.name", [now()])->fetchAll();
+    FROM schools s LEFT JOIN subscriptions sub ON sub.school_id = s.id ORDER BY s.name", [now()])->fetchAll();
 
 // ---------- gebruiksoverzicht: alleen tellingen, geen resultaten, normen of namen ----------
 $since = date('Y-m-d H:i:s', time() - 30 * 86400);
@@ -148,11 +183,12 @@ echo '<h3>Gebruik per functie (laatste 30 dagen)</h3><table class="t"><thead><tr
 foreach ($feat as $k => $l) echo '<tr><td>' . h($l) . '</td><td class="r">' . $sum($k) . '</td><td class="r">' . count(array_filter($stat, fn($x) => ($x[$k] ?? 0) > 0)) . '</td></tr>';
 echo '</tbody></table>';
 // per school
-echo '<h3>Per school</h3><div class="scroll"><table class="t"><thead><tr><th>School</th><th class="r">Directie</th><th class="r">IB</th><th class="r">Leerkr.</th><th class="r">Ingelogd 30 d</th><th class="r">Downloads 30 d</th><th class="r">Ingevulde regels</th><th>Schooljaren</th><th>Laatste activiteit</th><th>Overeenkomst</th></tr></thead><tbody>';
+echo '<h3>Per school</h3><div class="scroll"><table class="t"><thead><tr><th>School</th><th>Plan</th><th class="r">Directie</th><th class="r">IB</th><th class="r">Leerkr.</th><th class="r">Ingelogd 30 d</th><th class="r">Downloads 30 d</th><th class="r">Ingevulde regels</th><th>Schooljaren</th><th>Laatste activiteit</th><th>Overeenkomst</th></tr></thead><tbody>';
 foreach ($schools as $s0) {
     $id = (int)$s0['id']; $st = $stat[$id] ?? []; $ro = $roles[$id] ?? []; $rs = $res[$id] ?? null;
     $dl = ($st['download:rapport-pdf'] ?? 0) + ($st['download:groepsanalyse-pdf'] ?? 0) + ($st['download:teambespreking-pptx'] ?? 0);
-    echo '<tr><td>' . h($s0['name']) . '</td><td class="r">' . ($ro['beheerder'] ?? 0) . '</td><td class="r">' . ($ro['ib'] ?? 0) . '</td><td class="r">' . ($ro['leerkracht'] ?? 0) . '</td>'
+    $plan = $s0['plan'] ? h($s0['plan']) . ($s0['cancel_before'] ? ' · opzeggen vóór ' . h(date('j-n-Y', strtotime($s0['cancel_before']))) : '') . ($s0['source_code'] ? ' · ' . h($s0['source_code']) : '') . ($s0['pupils'] ? ' · ' . (int)$s0['pupils'] . ' lln' : '') : 'kostenvrij (oud)';
+    echo '<tr><td>' . h($s0['name']) . '</td><td>' . $plan . '</td><td class="r">' . ($ro['beheerder'] ?? 0) . '</td><td class="r">' . ($ro['ib'] ?? 0) . '</td><td class="r">' . ($ro['leerkracht'] ?? 0) . '</td>'
         . '<td class="r">' . ($st['inloggen'] ?? 0) . '</td><td class="r">' . $dl . '</td><td class="r">' . ($rs ? (int)$rs['n'] : 0) . '</td>'
         . '<td>' . ($rs ? h(substr($rs['j0'], 0, 4) . '–' . substr($rs['j1'], 5, 4)) . ' · ' . (int)$rs['vakken'] . ' vak(ken)' : '–') . '</td>'
         . '<td>' . h($lastAct[$id] ?? 'nog niets') . '</td><td>' . ($s0['dpa_accepted_at'] ? 'ja' : '<span class="warn">nee</span>') . '</td></tr>';
@@ -186,6 +222,37 @@ if ($leads) {
         . '<td><form method="post" class="inline"><input type="hidden" name="csrf" value="' . h(csrf()) . '"><input type="hidden" name="act" value="leaddel"><input type="hidden" name="id" value="' . (int)$l['id'] . '"><button class="btn sm">Verwijderen</button></form></td></tr>';
     echo '</tbody></table></div><p class="small">Mail alleen mensen met "ja" bij nieuwsbrief over Groepskompas. Aanvragen worden na twee jaar automatisch verwijderd.</p>';
 } else echo '<p class="small">Nog geen aanvragen.</p>';
+echo '</div>';
+
+// ---------- brief-campagne: persoonlijke codes per school ----------
+$codes = q('SELECT * FROM campaign_codes ORDER BY id DESC LIMIT 1000')->fetchAll();
+$cn = (int)one('SELECT COUNT(*) AS n FROM campaign_codes')['n'];
+$cs = (int)one('SELECT COUNT(*) AS n FROM campaign_codes WHERE scanned_at IS NOT NULL')['n'];
+$cl = (int)one('SELECT COUNT(*) AS n FROM campaign_codes WHERE lead_at IS NOT NULL')['n'];
+$cr = (int)one('SELECT COUNT(*) AS n FROM campaign_codes WHERE school_id IS NOT NULL')['n'];
+echo '<div class="dash"><h2>Brief-campagne</h2><p class="small">Elke brief krijgt een eigen code met QR-code (' . h(url('?c=GK-XXXX')) . '). Zo zie je per school hoe ver ze zijn en wie je nabelt.</p>'
+    . '<div class="tiles">' . $tile('Codes', $cn) . $tile('Gescand', $cs, $cn ? round($cs / $cn * 100) . '%' : '') . $tile('Voorbeelden', $cl, 'aangevraagd') . $tile('Aangemeld', $cr, $cn ? round($cr / $cn * 100) . '%' : '') . '</div>';
+echo '<form method="post"><input type="hidden" name="csrf" value="' . h(csrf()) . '"><input type="hidden" name="act" value="codegen">'
+    . '<label>Naam van de mailing<input name="batch" maxlength="40" placeholder="bijv. brief februari 2027"></label>'
+    . '<label>Scholen, één per regel: School;Plaats (een code per school)<textarea name="lijst" rows="4" placeholder="OBS De Linde;Utrecht"></textarea></label>'
+    . '<label>Of alleen een aantal lege codes<input name="aantal" inputmode="numeric" maxlength="4"></label>'
+    . '<button class="btn p">Codes maken</button> <a class="btn" href="beheer.php?export=codes">Download codes (CSV)</a></form>';
+if ($codes) {
+    echo '<div class="scroll"><table class="t"><thead><tr><th>Code</th><th>School</th><th>Mailing</th><th>Gescand</th><th>Voorbeelden</th><th>Aangemeld</th><th class="r">Ingevoerd</th><th class="r">Downloads 30 d</th><th>Laatste activiteit</th><th>Opvolging</th></tr></thead><tbody>';
+    $d = fn($t) => $t ? h(date('j-n H:i', strtotime($t))) : '–';
+    foreach ($codes as $c) {
+        $sid = (int)($c['school_id'] ?? 0); $st = $sid ? ($stat[$sid] ?? []) : []; $rs = $sid ? ($res[$sid] ?? null) : null;
+        $dl = ($st['download:rapport-pdf'] ?? 0) + ($st['download:groepsanalyse-pdf'] ?? 0) + ($st['download:teambespreking-pptx'] ?? 0);
+        $last = max(array_filter([$c['scanned_at'], $c['lead_at'], $c['registered_at'], $sid ? ($lastAct[$sid] ?? null) : null]) ?: ['']);
+        echo '<tr><td><b>' . h($c['code']) . '</b>' . ((int)$c['scans'] > 1 ? ' <span class="small">' . (int)$c['scans'] . '×</span>' : '') . '</td><td>' . h($c['school_label'] ?: '–') . ($c['place'] ? '<br><span class="small">' . h($c['place']) . '</span>' : '') . '</td><td>' . h($c['batch']) . '</td>'
+            . '<td>' . $d($c['scanned_at']) . '</td><td>' . $d($c['lead_at']) . '</td><td>' . $d($c['registered_at']) . '</td>'
+            . '<td class="r">' . ($rs ? (int)$rs['n'] . ' rijen' : '–') . '</td><td class="r">' . ($sid ? $dl : '–') . '</td><td>' . ($last ? $d($last) : '–') . '</td>'
+            . '<td><form method="post" class="inline"><input type="hidden" name="csrf" value="' . h(csrf()) . '"><input type="hidden" name="act" value="codeupd"><input type="hidden" name="id" value="' . (int)$c['id'] . '">'
+            . '<select name="followup" aria-label="Opvolging ' . h($c['code']) . '">' . implode('', array_map(fn($k) => '<option value="' . h($k) . '"' . ($k === $c['followup'] ? ' selected' : '') . '>' . h(FOLLOWUP[$k]) . '</option>', array_keys(FOLLOWUP))) . '</select>'
+            . '<input name="note" maxlength="255" value="' . h($c['note']) . '" placeholder="notitie" aria-label="Notitie ' . h($c['code']) . '"><button class="btn">Opslaan</button></form></td></tr>';
+    }
+    echo '</tbody></table></div><p class="small">"Ingevoerd" en "Downloads" tellen pas na de aanmelding. Je ziet geen resultaten of namen van leerlingen.</p>';
+} else echo '<p class="small">Nog geen codes.</p>';
 echo '</div>';
 
 echo '<h2>Nieuwe school</h2><form method="post"><input type="hidden" name="csrf" value="' . h(csrf()) . '"><input type="hidden" name="act" value="create">'
