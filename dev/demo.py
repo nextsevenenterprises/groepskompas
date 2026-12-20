@@ -15,9 +15,9 @@ const rows=D.map(r=>{const y=+r[0].slice(0,4)+sh;return[`${y}-${y+1}`,...r.slice
 const team={users:[{id:1,name:"Demo Directeur",email:"directie@demoschool.nl",role:"beheerder",active:1,last_login_at:"2026-12-18 09:12:00"},{id:2,name:"Ilse de IB'er",email:"ib@demoschool.nl",role:"ib",active:1,last_login_at:"2026-12-17 15:40:00"},{id:3,name:"Meester Tom",email:"tom@demoschool.nl",role:"leerkracht",active:1,last_login_at:"2026-12-16 08:05:00"}],invites:[{id:9,email:"juf.sanne@demoschool.nl",role:"leerkracht",expires_at:"2026-12-24 10:00:00"}]};
 const log=[{created_at:"2026-12-18 09:12:00",name:"Demo Directeur",action:"inloggen",detail:""},{created_at:"2026-12-17 15:41:00",name:"Ilse de IB'er",action:"resultaten opgeslagen",detail:"12 regels"},{created_at:"2026-12-15 11:00:00",name:"Demo Directeur",action:"verwerkersovereenkomst geaccepteerd",detail:"VWO-4.0/2026-12"}];
 // groep 4 en 6 hebben twee groepen met eigen namen; de leerjaartotalen worden netjes verdeeld
-const PG={"4":["4 de Kikkers","4 de Visjes"],"6":["6A","6B"]},subs=[];
+const PG={"4":["4 Noord","4 Zuid"],"6":["6A","6B"]},subs=[];
 rows.forEach((r,ri)=>{if(!PG[r[3]]||r[4]==null)return;const n=r[4],a=Math.floor(n/2),b=n-a,sp=x=>{if(x==null)return[null,null];const xa=Math.round(x*a/n);return[xa,x-xa]};
- const d=((ri*7)%5-2)*1.3,va=r[10]==null?null:Math.round((r[10]+d)*10)/10,vb=r[10]==null?null:Math.round(((r[10]*n-va*a)/b)*10)/10;
+ const d=(((ri*7)%4)+1)*(ri%2?1:-1)*1.1,va=r[10]==null?null:Math.round((r[10]+d)*10)/10,vb=r[10]==null?null:Math.round(((r[10]*n-va*a)/b)*10)/10;
  const A=[r[0],r[1],r[2],r[3],a],B=[r[0],r[1],r[2],r[3],b];const la=[5,6,7,8,9].map(i=>r[i]==null?null:Math.round(r[i]*a/n));if(la.every(x=>x!=null)){let df=a-la.reduce((t,x)=>t+x,0),k=0;while(df!=0&&k<50){const i=k%5;if(df>0){la[i]++;df--}else if(la[i]>0&&la[i]>0&&r[5+i]-la[i]<(r[5+i])){la[i]--;df++}k++}}for(let i=5;i<10;i++){const p=la[i-5];A.push(p);B.push(r[i]==null||p==null?null:r[i]-p)}A.push(va);B.push(vb);for(let i=11;i<14;i++){const[p,q]=sp(r[i]);A.push(p);B.push(q)}
  subs.push([...A,"A"],[...B,"B"])});
 const NM=["Ilse de IB'er","Demo Directeur"],meta=rows.map((r,i)=>[r.slice(0,4).join("|"),`${r[0].slice(5)}-0${r[1]=="Midden"?2:6}-1${i%9} 1${i%8}:2${i%6}:00`,NM[i%2]]);

@@ -20,7 +20,8 @@ td select{min-height:40px;border:1px solid var(--mut);border-radius:6px;backgrou
 .check{display:flex;gap:10px;align-items:flex-start}.check input{width:22px;height:22px;flex:none;margin-top:2px}
 .out{font-weight:600}.out.ok{color:var(--ok)}.out.no{color:var(--no)}
 input.copy{width:100%;max-width:640px}
-@media(max-width:600px){.user span{display:none}}
+.user em.sch{display:block;font-style:normal;font-weight:700;font-size:13px;letter-spacing:.02em;opacity:.9;margin-bottom:1px}.user small.rl,.user i#st{display:block}.user small.rl{font-size:13px}
+@media(max-width:600px){.user small.rl,.user a.me,.user i#st{display:none}.user em.sch{font-size:13px;margin:0}}
 .hs{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.hs label{font-weight:600;font-size:14px;display:grid;gap:4px}.hs input[type=color]{width:72px;height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}.sw{display:flex;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.sw span{width:40px}
 .demo{background:#fff4e5;border:2px solid var(--or);border-radius:10px;padding:12px 16px;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:#3d2a12}.demo p{margin:0;max-width:760px}
 #versies td,#versies th{text-align:left}
@@ -297,6 +298,8 @@ r('if(i.demo===true)b.demo=true;', 'if(i.demo===true)b.demo=true;if(i.lvs=="iep"
 # ---------- navigatie: zes hoofdtabbladen met uitklapmenu, dwarsdoorsnede ----------
 r('[["start","Start"],["school","School"],["groep","Groep door de jaren"],["cohort","Cohort"],["ref","Referentieniveaus"],["invoer","Invoer"],["instellingen","Instellingen"]].filter(', '[["start","Start"],["school","School"],["groep","Groep door de jaren"],["cohort","Cohort"],["dwars","Dwarsdoorsnede"],["ref","Referentieniveaus"],["invoer","Invoer"],["instellingen","Normen en toetsen"]].filter(')
 r('const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account"}', 'const HASH={ref:"referentieniveaus",instellingen:"normen",account:"account",dwars:"dwarsdoorsnede"}')
+r('parts:[{h:`Groep 6, 7 en 8 in ${j}`,', 'parts:[{h:`Kerncijfers per groep, ${j}`,')
+r('{h:"Percentage 1F of hoger door de jaren",chart:{k:"bars"', '{h:"Percentage 1F, 2F en 1S door de jaren",chart:{k:"bars"')
 r('$("nav").innerHTML=TABS.map(([k,t])=>`<a href="#${HASH[k]||k}"${k==tab?\' aria-current="page"\':""}>${t}</a>`).join("");', '$("nav").innerHTML=navHtml();')
 r('$("m").innerHTML=demoBar()+(', '$("m").innerHTML=demoBar()+segHtml()+(')
 r('draw();const N=$("nav"),A=N.querySelector("[aria-current]");N.scrollLeft=A.offsetLeft-N.offsetLeft-40}', 'draw();afterShow()}')
@@ -318,7 +321,7 @@ r('if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;', 'if(i.lvs=="iep"||i.lvs=="boom"
 body = re.findall(r'<body>(.*?)<script src=', src, re.S)[0]
 body = re.sub(r'<style>.*?</style>', '', body, flags=re.S)
 body = body.replace('<div class="brand"><b>Jetamania</b><span>Cito-analyse</span></div></div>',
-  '<div class="brand"><b>Jetamania</b><span>{{SCHOOL}}</span></div><div class="user"><span><a href="#account" class="me" title="Account en privacy"><b>{{NAME}}</b></a>{{ROLE}}<br><i id="st"></i></span><button type="button" id="fb-open" class="fbb">Feedback</button><form method="post" action="uitloggen.php"><input type="hidden" name="csrf" value="{{CSRF}}"><button>Uitloggen</button></form></div></div>')
+  '<div class="brand"><b>Jetamania</b><span>Groepsresultaten in één oogopslag</span></div><div class="user"><span><em class="sch">{{SCHOOL}}</em><a href="#account" class="me" title="Account en privacy"><b>{{NAME}}</b></a><small class="rl">{{ROLE}}</small><i id="st"></i></span><button type="button" id="fb-open" class="fbb">Feedback</button><form method="post" action="uitloggen.php"><input type="hidden" name="csrf" value="{{CSRF}}"><button>Uitloggen</button></form></div></div>')
 body = body.replace('Prototype met fictieve gegevens. Voer hier geen echte leerlinggegevens in.', 'Vul alleen groepsgegevens in: geen namen of andere gegevens van leerlingen.')
 assert body.count('</main></div>')==1
 body = body.replace('</main></div>', '</main><footer class="appfoot"><span>Bevalt Groepskompas?</span> <button type="button" id="tip-open" class="lnk">Tip een collega</button></footer></div>')
@@ -329,3 +332,4 @@ html = ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Jet
 html=html.replace('Jetamania','Groepskompas')
 (out / 'inc/app.html').write_text(html)
 print('vervangingen', n_repl, 'js', len(js), 'css', len(css))
+

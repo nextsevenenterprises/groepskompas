@@ -1,7 +1,6 @@
-// ---------- schoollogo: upload door de directie, naast de schoolnaam in app, PDF's en PowerPoint ----------
+// ---------- schoollogo: upload door de directie, in PDF's en PowerPoint (niet in de webinterface) ----------
 let SLOGO=null; // {d: data-URL, r: breedte/hoogte}
-function setSLogo(d){SLOGO=null;const im=document.getElementById("slogo");if(im)im.remove();if(!d)return;const i=new Image();i.onload=()=>{SLOGO={d,r:i.naturalWidth/i.naturalHeight||1};
- const b=document.querySelector("header .brand span");if(b&&!document.getElementById("slogo")){const x=document.createElement("img");x.id="slogo";x.alt="Logo van de school";x.src=d;b.prepend(x)}
+function setSLogo(d){SLOGO=null;if(!d)return;const i=new Image();i.onload=()=>{SLOGO={d,r:i.naturalWidth/i.naturalHeight||1};
  if(document.getElementById("slp"))show()};i.src=d}
 function schoolLogo(g,xr,y,h){if(!SLOGO||!g.img)return;const w=Math.min(h*SLOGO.r,h*3);g.img(SLOGO.d,xr-w,y+(h-w/SLOGO.r)/2,w,w/SLOGO.r)}
 function logoBlock(){return`<div class="slb" id="slp"><h3>Logo van de school</h3><p class="note">Komt naast de schoolnaam in de app, de PDF-rapporten, de groepsanalyses en de PowerPoint. Het logo van Groepskompas blijft daarnaast staan. PNG of JPG.</p>

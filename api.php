@@ -91,7 +91,7 @@ function clean_settings($s): array
         if (!is_string($j) || !valid_year($j) || !is_array($gs)) continue;
         foreach ($gs as $g => $n) if (in_array((int)$g, [3, 4, 5, 6, 7, 8], true) && is_int($n) && $n >= 2 && $n <= 6) $o['par'][$j][(string)(int)$g] = $n;
     }
-    // groepen per leerjaar met eigen namen (bv. 3A/3B of '3 de Kikkers'), per school
+    // groepen per leerjaar met eigen namen (bv. 3A/3B of '3 Noord'), per school
     $pg = is_array($s['pg'] ?? null) ? $s['pg'] : [];
     foreach ($pg as $g => $names) {
         if (!in_array((int)$g, [3, 4, 5, 6, 7, 8], true) || !is_array($names)) continue;

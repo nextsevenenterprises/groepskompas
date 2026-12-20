@@ -6,18 +6,19 @@ const topOf=k=>GROEPEN.includes(k)?"groepen":INSTEL.includes(k)?"instel":k;
 const gsub=()=>GROEPEN.includes(S.k.gsub)?S.k.gsub:"groep";
 const isub=()=>TABS.some(t=>t[0]=="instellingen")?"instellingen":"account";
 const hrefOf=k=>"#"+(HASH[k]||k);
-const SUBNAAM={groep:"Groep door de jaren",cohort:"Cohort",dwars:"Parallelgroepen vergelijken",instellingen:"Normen en toetsen",team:"Team",account:"Account en privacy"};
+const SUBNAAM={groep:"Groep door de jaren",cohort:"Cohort",dwars:"Dwarsdoorsnede: parallelgroepen vergelijken",instellingen:"Normen en toetsen",team:"Team",account:"Account en privacy"};
 // onderdelen per hoofdtabblad: [label, weergave, doel] met doel = css-selector, "h2:N" (n-de kop) of "~tekst" (kop die zo begint)
 // menu-items in dezelfde volgorde als de onderdelen op de pagina (van boven naar beneden), hooguit een handvol hoofdonderdelen
 function navItems(t){
  if(t=="start")return[["Downloads: rapport, PowerPoint, groepsanalyses","start",".head .acts"],["Overzicht per vak en groep","start","table.mx"],["Naar de analyses","start",".go"]];
- if(t=="groepen")return GROEPEN.filter(k=>TABS.some(x=>x[0]==k)).map(k=>[SUBNAAM[k]+(k=="cohort"?": dezelfde leerlingen":k=="dwars"?" (bijv. 3A en 3B)":": één groep door de jaren"),k,""]);
- if(t=="school"||t=="ref"){let m;try{m=M[t]()}catch(e){return[]}const L=[];if(m.kpi&&m.kpi.length)L.push(["Kerncijfers",t,".kpi"]);let n=0;for(const p of m.parts){L.push([p.h,t,"h2:"+n++]);if(p.chart2)n++}return L.slice(0,5)}
+ if(t=="groepen")return GROEPEN.filter(k=>TABS.some(x=>x[0]==k)).map(k=>[SUBNAAM[k]+(k=="cohort"?": dezelfde leerlingen":k=="dwars"?"":": één groep door de jaren"),k,""]);
+ if(t=="school"||t=="ref"){let m;try{m=M[t]()}catch(e){return[]}const L=[];if(m.kpi&&m.kpi.length)L.push(["Kerncijfers",t,".kpi"]);let n=0;
+  for(const p of m.parts){const i=n++;if(p.chart2)n++;if(t=="ref"&&p.h.startsWith("Kerncijfers"))continue;L.push([p.h,t,"h2:"+i])}return L.slice(0,5)}
  if(t=="instel"){const L=[],I=TABS.some(x=>x[0]=="instellingen");
   if(I){if(IS_ADMIN)L.push(["Abonnement","instellingen","#abo"]);L.push(["Groepen per leerjaar en toetsen","instellingen","#pgroepen"],["Huisstijl en logo","instellingen","#hs"],["Normen en doelen","instellingen","~Niveaunormen"])}
   if(TABS.some(x=>x[0]=="team"))L.push(["Team","team",""]);L.push(["Account en privacy","account",""]);return L}
  return[]}
-const navHas=k=>{const n=navItems(k).length;return n>=3};
+const navHas=k=>{const n=navItems(k).length;return n>=(k=="ref"?2:3)};
 function navHtml(){const cur=topOf(tab);return TOP().map(([k,t])=>{const def=k=="groepen"?gsub():k=="instel"?isub():k;
  return`<div class="tb" data-top="${k}"><a href="${hrefOf(def)}"${k==cur?' aria-current="page"':""}>${t}</a>${navHas(k)?`<button type="button" class="tbx" aria-expanded="false" aria-haspopup="true" aria-label="Onderdelen van ${esc(t)}"><span aria-hidden="true">▾</span></button><div class="dd" role="menu"></div>`:""}</div>`}).join("")}
 const navFill=w=>{const dd=w.querySelector(".dd");if(!dd||dd.dataset.ok)return;dd.dataset.ok=1;dd.innerHTML=navItems(w.dataset.top).map(([l,k,s])=>`<button type="button" role="menuitem" data-nk="${k}" data-ns="${esc(s)}"${k==tab&&!s?' aria-current="true"':""}>${esc(l)}</button>`).join("")||`<span class="note">Geen onderdelen</span>`};
@@ -30,7 +31,7 @@ function navScroll(){const s=PEND;PEND=null;if(!s)return;const m=$("m");let el=n
 function afterShow(){if(GROEPEN.includes(tab)&&S.k.gsub!==tab){S.k.gsub=tab;save()}if(PEND)setTimeout(navScroll,30)}
 // subnavigatie bovenaan Groepen en Instellingen
 function segHtml(){if(!GROEPEN.includes(tab))return"";const ks=GROEPEN.filter(k=>TABS.some(t=>t[0]==k));if(ks.length<2)return"";
- return`<div class="seg" role="navigation" aria-label="Weergaven van Groepen">${ks.map(k=>`<a href="${hrefOf(k)}"${k==tab?' aria-current="page"':""}>${SUBNAAM[k]}</a>`).join("")}</div><label class="segsel">Weergave<select id="segsel">${ks.map(k=>`<option value="${k}"${k==tab?" selected":""}>${SUBNAAM[k]}</option>`).join("")}</select></label>`}
+ return`<div class="seg" role="navigation" aria-label="Weergaven van Groepen">${ks.map(k=>`<a href="${hrefOf(k)}"${k==tab?' aria-current="page"':""}>${SUBNAAM[k]}</a>`).join("")}</div><label class="segsel">Weergave<select id="segsel">${ks.map(k=>`<option value="${k}"${k==tab?" selected":""}>${k=="dwars"?"Dwarsdoorsnede":SUBNAAM[k]}</option>`).join("")}</select></label>`}
 document.addEventListener("change",e=>{if(e.target.id=="segsel")location.hash=hrefOf(e.target.value)});
 {const N=$("nav");
  N.addEventListener("mouseover",e=>{const w=e.target.closest(".tb");if(w)navFill(w)});
@@ -44,25 +45,37 @@ document.addEventListener("change",e=>{if(e.target.id=="segsel")location.hash=hr
  document.addEventListener("click",e=>{if(!e.target.closest("#nav .tb"))navClose()});
  document.addEventListener("keydown",e=>{if(e.key=="Escape")navClose()});}
 
-// ---------- parallelgroepen vergelijken (dwarsdoorsnede): de groepen van één leerjaar naast elkaar, ook door de jaren ----------
-FN.dwars="Parallelgroepen";PICK.dwars=["vak","met","gr","nj"];
+// ---------- dwarsdoorsnede: de parallelgroepen van één leerjaar naast elkaar, eventueel midden en eind en voorgaande jaren ----------
+FN.dwars="Dwarsdoorsnede";PICK.dwars=["vak","pmet","gr","jaar","pnj"];
+PK.pmet=()=>{if(!S.k.pmet)S.k.pmet=S.k.met;return sel("pmet","Meting",[...same(MET),["beide","Midden en eind"]])};
+PK.pnj=()=>sel("pnj","Vergelijk met",[0,1,2,3,4,5,6,7,8,9,10].map(n=>[n,n==0?"Alleen dit schooljaar":n==1?"1 schooljaar ervoor":n+" schooljaren ervoor"]));
 const PKL=["#007c80","#f28c28","#5a3fa0","#2d8a3e","#b03a6e","#4a5f5e"];
-M.dwars=function(){const{vak:v,gr:g}=S.k,m=g==8?"Midden":S.k.met,W=venster(SJ()),nv=nVS(v,m,g),gn0=gn(g,m);
+const licht=h=>{const n=parseInt(h.slice(1),16),m=x=>Math.round(x+(255-x)*.55);return"#"+[n>>16,n>>8&255,n&255].map(x=>m(x).toString(16).padStart(2,"0")).join("")};
+M.dwars=function(){const{vak:v,gr:g}=S.k,beide=g!=8&&S.k.pmet=="beide",ms=g==8?["Midden"]:beide?MET:[MET.includes(S.k.pmet)?S.k.pmet:S.k.met],
+  Jsel=SJ(),ji=JAREN.indexOf(Jsel),nj=Math.max(0,Math.min(10,+S.k.pnj||0)),W=JAREN.slice(Math.max(Math.min(FJ(),ji),ji-nj),ji+1),gn0=gn(g,ms[0]);
+ const mnaam=m=>g==8?"begintoets (B8)":gem(m)+"meting",mk=m=>m=="Midden"?"M":"E",T="Dwarsdoorsnede: parallelgroepen vergelijken";
  const nmax=Math.max(1,...W.map(j=>npar(j,g))),L=LET.slice(0,nmax).split("");
- const B=[];for(const j of W){if(npar(j,g)<2)continue;for(const r of subsOf(j,m,v,g)){if(leegR(r))continue;B.push({j,l:r[14],naam:pname(g,r[14]),a:aggR([r])})}}
- const leeg={title:"Parallelgroepen vergelijken",sub:`${v}, ${gn0}`,kpi:[],parts:[]};
- if(nmax<2)return{...leeg,lead:`${gn0} heeft één groep. Heeft dit leerjaar meer groepen, zoals ${g}A en ${g}B? Stel dat in bij Instellingen, onder Groepen per leerjaar. Daarna vul je per groep de resultaten in en kun je ze hier vergelijken.`};
- if(!B.length)return{...leeg,lead:`Voor ${L.map(l=>pname(g,l)).join(" en ")} zijn nog geen resultaten per groep ingevuld voor ${v}, ${g==8?"begintoets (B8)":gem(m)+"meting"}.`};
- const Y=[...new Set(B.map(x=>x.j))],lastJ=Y.at(-1),last=B.filter(x=>x.j==lastJ),ser=L.map((l,i)=>({n:pname(g,l),c:PKL[i],v:Y.map(j=>B.find(x=>x.j==j&&x.l==l)?.a.vs??null),lab:1}));
- const best=last.filter(x=>isN(x.a.vs)).sort((a,b)=>b.a.vs-a.a.vs),vv=best.length>1?best[0].a.vs-best.at(-1).a.vs:null;
- return{title:"Parallelgroepen vergelijken",sub:`${v}, ${gn0}, ${g==8?"begintoets (B8)":gem(m)+"meting"}`,
-  lead:`De groepen van ${gn0.toLowerCase()} naast elkaar${Y.length>1?`, ${Y[0]} tot en met ${lastJ}`:`, ${lastJ}`}. `+(vv!=null?`In ${lastJ} scoort ${best[0].naam} het hoogst (${f1(best[0].a.vs)}), ${best.at(-1).naam} het laagst (${f1(best.at(-1).a.vs)}): een verschil van ${f1(vv)} punten. `:"")+"Elke groep heeft andere leerlingen; kijk ook naar het aantal leerlingen en de verdeling over de niveaus.",
-  kpi:last.slice(0,4).map(x=>[x.naam+", "+lastJ,f1(x.a.vs),(nv?"norm "+f1(nv).replace(",0","")+" · ":"")+x.a.n+" leerlingen",tVS(x.a.vs,nv)]),
-  parts:[{h:`Gemiddelde vaardigheidsscore per groep${Y.length>1?" door de jaren":""}`,chart:{k:"line",x:Y,s:[...ser,...(nv?[{n:"Norm "+f1(nv).replace(",0",""),c:"#12302f",v:Y.map(()=>nv),dash:1,vol:1}]:[])]},h1:58,
-   chart2:{h:`Verdeling over de niveaus, ${lastJ}`,k:"stack",l:last.map(x=>x.naam),n:NLG,c:NC,v:last.map(x=>x.a.niv),mk:[],per:1},h2:14+last.length*7.4,f:20,
-   head:["Schooljaar","Groep","Aantal lln","Gem. VS","Norm VS",...NIV],
-   rows:B.map(x=>({c:[c(x.j),c(x.naam),c(x.a.n||"–"),c(f1(x.a.vs),tVS(x.a.vs,nv)),c(nv?f1(nv).replace(",0",""):"–"),...x.a.niv.map(y=>c(pc(y)))]})),
-   note:"Kies bij 'vergelijk met' hoeveel schooljaren je terug wilt kijken. "+(g==8?G8:"")}]}};
+ const B=[];for(const j of W){if(npar(j,g)<2)continue;for(const m of ms)for(const r of subsOf(j,m,v,g)){if(leegR(r))continue;B.push({j,m,l:r[14],naam:pname(g,r[14]),a:aggR([r]),nv:nVS(v,m,g)})}}
+ const wat=ms.map(mnaam).join(" en "),leeg={title:T,sub:`${v}, ${gn0}`,kpi:[],parts:[]};
+ if(nmax<2)return{...leeg,lead:`${gn0} heeft één groep. Stel bij Instellingen, onder Groepen per leerjaar, meerdere groepen in om ze hier te vergelijken.`};
+ if(!B.length)return{...leeg,lead:`Voor ${L.map(l=>pname(g,l)).join(" en ")} zijn nog geen resultaten per groep ingevuld voor ${v}, ${wat}${W.length>1?`, ${W[0]} tot en met ${Jsel}`:`, ${Jsel}`}.`};
+ const Y=[...new Set(B.map(x=>x.j))].sort(),lastJ=Y.at(-1),last=B.filter(x=>x.j==lastJ),lab=x=>x.naam+(beide?" "+mk(x.m):""),kleur=(x,i)=>beide&&x.m=="Midden"?licht(PKL[i]):PKL[i];
+ const lastE=last.filter(x=>x.m==ms.at(-1)),best=lastE.filter(x=>isN(x.a.vs)).sort((a,b)=>b.a.vs-a.a.vs),vv=best.length>1&&best[0].a.vs-best.at(-1).a.vs>=.05?best[0].a.vs-best.at(-1).a.vs:null;
+ let chart,h1;
+ if(Y.length==1){const R=L.flatMap(l=>ms.map(m=>last.find(x=>x.l==l&&x.m==m)).filter(Boolean));
+  chart={k:"vsbar",l:R.map(lab),v:R.map(x=>x.a.vs),nv:R.map(x=>x.nv),c:R.map(x=>isN(x.a.vs)&&x.nv&&x.a.vs<x.nv?C.o:C.d)};h1=46}
+ else{const ser=[];L.forEach((l,i)=>ms.forEach(m=>ser.push({n:pname(g,l)+(beide?" "+gem(m).toLowerCase():""),c:beide&&m=="Midden"?licht(PKL[i]):PKL[i],v:Y.map(j=>B.find(x=>x.j==j&&x.l==l&&x.m==m)?.a.vs??null),lab:1})));
+  for(const m of ms){const nv=nVS(v,m,g);if(nv)ser.push({n:"Norm "+(beide?gem(m).toLowerCase()+" ":"")+f1(nv).replace(",0",""),c:"#12302f",v:Y.map(()=>nv),dash:1,vol:1})}
+  chart={k:"line",x:Y,s:ser};h1=58}
+ const lastR=L.flatMap(l=>ms.map(m=>last.find(x=>x.l==l&&x.m==m)).filter(Boolean));
+ return{title:T,sub:`${v}, ${gn0}, ${wat}`,
+  lead:`De groepen van ${gn0.toLowerCase()} naast elkaar${Y.length>1?`, ${Y[0]} tot en met ${lastJ}`:`, ${lastJ}`}${beide?", midden en eind":""}. `+(vv!=null?`${beide?"Bij de eindmeting":"In "+lastJ} scoort ${best[0].naam} het hoogst (${f1(best[0].a.vs)}), ${best.at(-1).naam} het laagst (${f1(best.at(-1).a.vs)}): een verschil van ${f1(vv)} punten. `:"")+"Elke groep heeft andere leerlingen; kijk ook naar het aantal leerlingen en de verdeling over de niveaus.",
+  kpi:lastE.slice(0,4).map(x=>[x.naam+", "+lastJ+(beide?" eind":""),f1(x.a.vs),(x.nv?"norm "+f1(x.nv).replace(",0","")+" · ":"")+x.a.n+" leerlingen",tVS(x.a.vs,x.nv)]),
+  parts:[{h:`Gemiddelde vaardigheidsscore per groep${Y.length>1?" door de jaren":", "+lastJ}`,chart,h1,
+   chart2:{h:`Verdeling over de niveaus, ${lastJ}`,k:"stack",l:lastR.map(lab),n:NLG,c:NC,v:lastR.map(x=>x.a.niv),mk:[],per:1},h2:14+lastR.length*7.4,f:20,
+   head:["Schooljaar",...(beide?["Meting"]:[]),"Groep","Aantal lln","Gem. VS","Norm VS",...NIV],
+   rows:B.map(x=>({c:[c(x.j),...(beide?[c(gem(x.m))]:[]),c(x.naam),c(x.a.n||"–"),c(f1(x.a.vs),tVS(x.a.vs,x.nv)),c(x.nv?f1(x.nv).replace(",0",""):"–"),...x.a.niv.map(y=>c(pc(y)))]})),
+   note:(beide&&Y.length>1?"Lichte kleur: middenmeting, volle kleur: eindmeting. ":"")+"Kies bij 'vergelijk met' of je alleen dit schooljaar bekijkt of ook voorgaande jaren. "+(g==8?G8:"")}]}};
 // staafgrafiek van de vaardigheidsscore per groep met de norm als streepje
 CH.vsbar=function(g,d,x,y,w,h,u){const y0=legend(g,[["Norm behaald",C.d],["Norm niet behaald",C.o],["Norm van de school",g.ink,1]],x,y+u,w,u)+u*.9,V=[...d.v,...d.nv].filter(isN);
  if(!d.v.some(isN)){g.text("Geen gegevens voor deze keuze",x+w/2,y+h/2,u*1.2,g.mut,0,"middle");return}
