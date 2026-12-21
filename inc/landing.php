@@ -40,7 +40,7 @@ $ervaringen = [];
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn light" href="demo/">Probeer de demo</a></p>
 <p class="risk">Eerste meting gratis · kosteloos opzeggen tot 1 mei 2027 · geen creditcard nodig</p>
 <p class="small">De demo is een fictieve school, zonder account. Liever op papier? <a href="#voorbeeld">Bekijk de voorbeelden</a> · <a href="#delen">Tip een collega</a></p>
-</div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="443"></div>
+</div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="560"></div>
 </header>
 
 <main>
@@ -64,9 +64,9 @@ $ervaringen = [];
 <?php if ($ervaringen): ?><section class="wrap ervaringen"><h2>Ervaringen van scholen</h2><div class="grid"><?php foreach ($ervaringen as [$q, $n, $f]): ?><blockquote class="f"><p>“<?= h($q) ?>”</p><footer><b><?= h($n) ?></b>, <?= h($f) ?></footer></blockquote><?php endforeach; ?></div></section><?php endif; ?>
 
 <section class="band"><div class="wrap two"><div><h2>Van cijfers naar het gesprek</h2><p>De grafieken laten zien wat er gebeurt: groei van midden naar eind, de normlijn erdoor, en hoe dat zich door de jaren ontwikkelt. Geen spreadsheets meer bijhouden; vul de groepsresultaten in en de analyses staan klaar.</p></div>
-<img class="shot" src="assets/site/school.jpg" alt="Grafiek met het schoolgemiddelde van midden- naar eindmeting door de jaren" width="700" height="253"></div></section>
+<img class="shot" src="assets/site/school.jpg" alt="Grafiek met het schoolgemiddelde van midden- naar eindmeting door de jaren" width="700" height="291"></div></section>
 
-<section class="wrap two rev"><img class="shot" src="assets/site/ppt.jpg" alt="Dia uit de PowerPoint voor de teambespreking" width="600" height="337"><div><h2>Klaar voor de teamvergadering</h2><p>Download met één klik een PowerPoint of PDF-rapport. Begin groot met de school, zoom in op de groepen en sluit af met vragen waar het team zelf de antwoorden op geeft.</p></div></section>
+<section class="wrap two rev"><img class="shot" src="assets/site/ppt.jpg" alt="Dia uit de PowerPoint voor de teambespreking" width="600" height="338"><div><h2>Klaar voor de teamvergadering</h2><p>Download met één klik een PowerPoint of PDF-rapport. Begin groot met de school, zoom in op de groepen en sluit af met vragen waar het team zelf de antwoorden op geeft.</p></div></section>
 
 <section class="band"><div class="wrap two"><div><h2>Per groep de diepte in</h2><p>De groepsanalyse zet de kerncijfers op een rij en laat ruimte voor het gesprek: welke leerlingen vragen aandacht, wat doen we tot de volgende meting anders, en wie doet wat.</p></div>
 <img class="shot narrow" src="assets/site/groepsanalyse.jpg" alt="Invulblad van de groepsanalyse" width="310" height="438"></div></section>
@@ -81,7 +81,7 @@ $ervaringen = [];
 <li><b>Invullen.</b> Kies op de pagina Invoer het schooljaar, de meting en het vak en vul de tabel in. De controle zegt meteen of de aantallen kloppen. Alles wordt automatisch opgeslagen, met versies die je kunt terugzetten.</li>
 <li><b>Bespreken.</b> De analyses staan direct klaar. Download het rapport, de groepsanalyses of de PowerPoint voor de teamvergadering.</li>
 </ol>
-<img class="shot" src="assets/site/invoer.jpg" alt="Invoerpagina met per groep het aantal leerlingen, niveau I t/m V, de vaardigheidsscore en een controle" width="700" height="385"></div>
+<img class="shot" src="assets/site/invoer.jpg" alt="Invoerpagina met per groep het aantal leerlingen, niveau I t/m V, de vaardigheidsscore en een controle" width="700" height="700"></div>
 <p class="small dark">Groep 8 maakt alleen de begintoets (B8); die vul je in bij de middenmeting. Je kunt resultaten invoeren vanaf schooljaar 2010-2011, dus ook eerdere jaren voor de trend.</p></section>
 
 <section class="band" id="voorbeeld"><div class="wrap"><h2>Bekijk een voorbeeld</h2>
