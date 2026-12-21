@@ -8,13 +8,15 @@ const DB_USER = 'VUL_IN_databasegebruiker';
 const DB_PASS = 'VUL_IN_databasewachtwoord';
 
 // Het adres waarop Groepskompas draait, zonder schuine streep aan het eind.
-const APP_URL = 'https://xseven.nl/groepskompas';
+const APP_URL = 'https://mijngroepskompas.nl';
 
 // Afzender van uitnodigingen en wachtwoordherstel. Gebruik een adres op je eigen domein.
-const MAIL_FROM = 'noreply@xseven.nl';
+const MAIL_FROM = 'noreply@mijngroepskompas.nl';
 
 // Contactadres voor privacyvragen en datalekken (staat in de privacyverklaring).
-const PRIVACY_CONTACT = 'privacy@xseven.nl';
+const PRIVACY_CONTACT = 'privacy@mijngroepskompas.nl';
+const CONTACT_EMAIL = 'info@mijngroepskompas.nl';      // contactadres op de website
+const BILLING_EMAIL = 'facturen@mijngroepskompas.nl';  // facturen en abonnement
 
 // Gegevens van de verwerker (staan in de privacyverklaring en de verwerkersovereenkomst).
 const COMPANY_NAME = 'NextSeven Enterprises B.V.';

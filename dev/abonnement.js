@@ -11,7 +11,7 @@ function aboRender(){const b=$("abo-in");if(!b||!ABO)return;const A=ABO,n=A.pupi
 <p class="note">Je betaalt alleen voor de leerlingen waarvoor je Groepskompas gebruikt; groep 1 en 2 tellen niet mee.</p></div>
 <p class="abo-som">${ex==null?"Vul het aantal leerlingen in om het jaarbedrag te zien.":`${n} leerlingen × ${eur(p)} = <b>${eur(inc)} per schooljaar incl. ${A.vat||21}% btw</b> (${eur(ex)} excl. btw)`}</p>
 <h3>Facturen</h3>${A.invoices&&A.invoices.length?`<ul>${A.invoices.map(f=>`<li>${esc(f.number)} · ${esc(f.date)} · ${eur(f.amount)}</li>`).join("")}</ul>`:`<p class="note">Nog geen facturen. Zodra er een factuur is, vind je hem hier.</p>`}
-<p class="note">Wil je opzeggen of heb je een vraag over je abonnement? Mail naar <a href="mailto:${esc(BOOT.contact)}?subject=${encodeURIComponent("Abonnement Groepskompas")}">${esc(BOOT.contact)}</a>.</p>`}
+<p class="note">Wil je opzeggen of heb je een vraag over je abonnement? Mail naar <a href="mailto:${esc(BOOT.billing||BOOT.contact)}?subject=${encodeURIComponent("Abonnement Groepskompas")}">${esc(BOOT.billing||BOOT.contact)}</a>.</p>`}
 async function aboLoad(){if(!IS_ADMIN||!$("abo-in"))return;try{ABO=await api("abonnement");aboRender()}catch(e){$("abo-in").innerHTML=`<p class="note">${esc(e.message)}</p>`}}
 {const _as=afterShow;afterShow=function(){_as();aboLoad()}}
 document.addEventListener("click",async e=>{const t=e.target;if(t.id!="abo-save")return;const o=$("abo-out"),v=$("abo-n").value.trim();

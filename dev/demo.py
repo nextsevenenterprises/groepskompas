@@ -7,7 +7,7 @@ for w in (400, 600, 700):
     css = css.replace(f'url(fonts/fira-sans-latin-{w}-normal.woff2)', f'url(data:font/woff2;base64,{b})')
 html = (J / 'inc/app.html').read_text()
 data = [d if not (d[1] == 'Eind' and d[3] == 8) else d[:4] + [None] * 10 for d in json.loads(pathlib.Path('/home/claude/data.json').read_text())]
-boot = {"user": {"id": 1, "name": "Demo Directeur", "email": "directie@demoschool.nl", "role": "beheerder"}, "school": {"name": "OBS De Demo"}, "csrf": "demo", "contact": "privacy@xseven.nl", "tip": "https://xseven.nl/groepskompas/"}
+boot = {"user": {"id": 1, "name": "Demo Directeur", "email": "directie@demoschool.nl", "role": "beheerder"}, "school": {"name": "OBS De Demo"}, "csrf": "demo", "contact": "info@mijngroepskompas.nl", "billing": "facturen@mijngroepskompas.nl", "tip": "https://xseven.nl/groepskompas/"}
 mock = r'''<script>
 // Demo: nep-server in de browser, er wordt niets opgeslagen.
 (function(){const D=__DATA__,NU=new Date(),CY=NU.getMonth()>=7?NU.getFullYear():NU.getFullYear()-1,sh=CY-2026;
