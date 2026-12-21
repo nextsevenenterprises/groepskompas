@@ -20,7 +20,7 @@ def blurred(im, title):
     d.rounded_rectangle([x0, y0, x0 + bw, y0 + bh], radius=int(w * .02), fill=(0, 124, 128, 235))
     f1, f2 = font(int(w * (.034 if h > w else .036)), True), font(int(w * (.022 if h > w else .024)))
     d.text((w // 2, y0 + bh * .36), title, fill='white', font=f1, anchor='mm')
-    d.text((w // 2, y0 + bh * .66), 'Vul je e-mailadres in op xseven.nl/groepskompas', fill='white', font=f2, anchor='mm')
+    d.text((w // 2, y0 + bh * .66), 'Vul je e-mailadres in op mijngroepskompas.nl', fill='white', font=f2, anchor='mm')
     return b
 def teaser(src, dst, sharp, blur_pages, title):
     for p in pathlib.Path('/tmp/teaser').glob('p_*'): p.unlink()

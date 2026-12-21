@@ -60,3 +60,15 @@ h3{font-size:19px;margin:18px 0 4px}
 .quote{padding-top:8px;padding-bottom:8px}.quote blockquote{margin:0 auto;max-width:820px;border-left:0;text-align:center}.quote blockquote p{font-size:24px;line-height:1.4;font-weight:600;color:var(--d);margin:0 0 12px}.quote footer{font-size:15px;color:#3e5453}.about p{margin:0}
 .prijs .pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px}.prbig{display:flex;flex-direction:column;gap:6px;text-align:center}.prbig b{font-size:64px;line-height:1;color:var(--d)}.prbig span{font-size:16px;color:#3e5453}.prl{margin:0;padding-left:20px;display:grid;gap:8px}.prijs .cta{margin-top:20px}@media(max-width:860px){.prijs .pr{grid-template-columns:1fr}}
 .delen .copyl{display:block;font-weight:600;font-size:15px;margin-top:8px}.delen .copy{display:block;width:100%;max-width:520px;margin-top:6px;min-height:44px;padding:8px 12px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+
+.risk{margin:10px 0 0;font-size:15px;font-weight:600;color:#fff}.risk.dark{color:var(--ink,#16323a);text-align:left}
+.trust{background:#fff;border-bottom:1px solid var(--line)}.trustl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-top:18px;padding-bottom:18px;font-size:14px;color:var(--mut)}
+.trustl span{padding-left:26px;position:relative;line-height:1.4}.trustl span::before{content:"✓";position:absolute;left:0;top:0;color:var(--d);font-weight:700;font-size:17px}.trustl b{display:block;color:var(--ink,#16323a);font-size:15px}
+@media(max-width:860px){.trustl{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.trustl{grid-template-columns:1fr}}
+.qk{text-align:center;font-weight:700;color:var(--d);margin:0 0 14px;letter-spacing:.02em}.qwrap{display:flex;gap:24px;align-items:center;justify-content:center;max-width:900px;margin:0 auto}.qwrap blockquote{text-align:left;margin:0}
+.av{width:120px;height:120px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center}.av.ini{background:var(--d);color:#fff;font-weight:700;font-size:36px}
+.av.sm{width:56px;height:56px;font-size:18px;float:left;margin:0 14px 6px 0}
+@media(max-width:640px){.qwrap{flex-direction:column;text-align:center}.qwrap blockquote{text-align:center}}
+.ervaringen blockquote{margin:0}.ervaringen footer{margin-top:8px;color:var(--mut);font-size:14px}
+.hero .small a{color:#fff;text-decoration:underline}
+section.trust{padding:0}

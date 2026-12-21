@@ -16,6 +16,11 @@ $home = url('');
 $tipTekst = 'Ik kwam Groepskompas tegen: je zet de toetsresultaten van je school in een paar minuten om in analyses en bespreekvragen voor het team. De eerste meting is gratis. ' . $home;
 $tipMail = 'mailto:?subject=' . rawurlencode('Tip: Groepskompas voor je toetsanalyses') . '&body=' . rawurlencode("Hoi,\n\n" . $tipTekst . "\n");
 $tipApp = 'https://wa.me/?text=' . rawurlencode($tipTekst);
+$hostLoc = defined('HOSTING_LOCATION') && HOSTING_LOCATION !== '' ? HOSTING_LOCATION : 'de EU';
+// foto's voor 'Wie zijn wij': zet assets/site/tamara.jpg en jelmer.jpg neer, anders tonen we initialen
+$foto = fn(string $n) => is_file(__DIR__ . '/../assets/site/' . $n . '.jpg') ? 'assets/site/' . $n . '.jpg' : '';
+// echte ervaringen van scholen: pas toevoegen met toestemming, [quote, naam, functie en school]
+$ervaringen = [];
 ?><!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Groepskompas · Groepsresultaten in één oogopslag</title>
@@ -32,12 +37,19 @@ $tipApp = 'https://wa.me/?text=' . rawurlencode($tipTekst);
 <p class="pain">Na de LVS-toetsen weer uren kwijt aan tabellen?</p>
 <h1>Van Cito-uitslag naar teambespreking</h1>
 <p class="lead">Groepskompas maakt van je groepsgemiddelden in een paar minuten analyses en bespreekvragen: per groep, per vak, midden- en/of eindmeting, door de jaren heen. Voor Cito, IEP en Boom LVS.<br><b>Minder tijd voor cijfers, meer tijd voor goed onderwijs.</b></p>
-<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn light" href="#voorbeeld">Download een voorbeeld</a></p>
-<p class="small">Voor basisscholen · alleen groepsgegevens, geen leerlinggegevens · AVG-proof · <a href="#delen">Tip een collega</a></p>
+<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn light" href="demo/">Probeer de demo</a></p>
+<p class="risk">Eerste meting gratis · kosteloos opzeggen tot 1 mei 2027 · geen creditcard nodig</p>
+<p class="small">De demo is een fictieve school, zonder account. Liever op papier? <a href="#voorbeeld">Bekijk de voorbeelden</a> · <a href="#delen">Tip een collega</a></p>
 </div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="443"></div>
 </header>
 
 <main>
+<section class="trust"><div class="wrap trustl">
+<span><b>Geen leerlingnamen</b> alleen aantallen en gemiddelden per groep</span>
+<span><b>Verwerkersovereenkomst</b> model 4.0 Privacyconvenant Onderwijs · <a href="verwerkersovereenkomst.php">lees en download</a></span>
+<span><b>Hosting in <?= h($hostLoc) ?></b> versleuteld, zonder tracking of advertenties</span>
+<span><b>Gemaakt door een IB'er</b> voor intern begeleiders en schoolleiders</span>
+</div></section>
 <section class="wrap"><h2>Wat kun je ermee?</h2>
 <div class="grid">
 <div class="f"><h3>Alles op één plek</h3><p>Gemiddelde vaardigheidsscore, niveau I t/m V en referentieniveaus voor begrijpend lezen, rekenen-wiskunde, spelling en technisch lezen.</p></div>
@@ -48,7 +60,8 @@ $tipApp = 'https://wa.me/?text=' . rawurlencode($tipTekst);
 <div class="f"><h3>Samen werken</h3><p>Eigen accounts voor directie, intern begeleider en leerkrachten. Elke wijziging wordt bewaard en is terug te zetten.</p></div>
 </div></section>
 
-<section class="wrap quote"><blockquote><p>“In de bespreking ging het vaak over hóe we de cijfers lieten zien, in plaats van over wat ze betekenen voor ons onderwijs.”</p><footer>Tamara van Meersbergen, intern begeleider en bedenker van Groepskompas</footer></blockquote></section>
+<section class="wrap quote"><p class="qk">Gemaakt door een intern begeleider, voor intern begeleiders</p><div class="qwrap"><?php $ft = $foto('tamara'); ?><?= $ft ? '<img class="av" src="' . h($ft) . '" alt="Tamara van Meersbergen" width="120" height="120">' : '<span class="av ini" aria-hidden="true">TM</span>' ?><blockquote><p>“In de bespreking ging het vaak over hóe we de cijfers lieten zien, in plaats van over wat ze betekenen voor ons onderwijs.”</p><footer>Tamara van Meersbergen, intern begeleider en bedenker van Groepskompas</footer></blockquote></div></section>
+<?php if ($ervaringen): ?><section class="wrap ervaringen"><h2>Ervaringen van scholen</h2><div class="grid"><?php foreach ($ervaringen as [$q, $n, $f]): ?><blockquote class="f"><p>“<?= h($q) ?>”</p><footer><b><?= h($n) ?></b>, <?= h($f) ?></footer></blockquote><?php endforeach; ?></div></section><?php endif; ?>
 
 <section class="band"><div class="wrap two"><div><h2>Van cijfers naar het gesprek</h2><p>De grafieken laten zien wat er gebeurt: groei van midden naar eind, de normlijn erdoor, en hoe dat zich door de jaren ontwikkelt. Geen spreadsheets meer bijhouden; vul de groepsresultaten in en de analyses staan klaar.</p></div>
 <img class="shot" src="assets/site/school.jpg" alt="Grafiek met het schoolgemiddelde van midden- naar eindmeting door de jaren" width="700" height="253"></div></section>
@@ -72,7 +85,7 @@ $tipApp = 'https://wa.me/?text=' . rawurlencode($tipTekst);
 <p class="small dark">Groep 8 maakt alleen de begintoets (B8); die vul je in bij de middenmeting. Je kunt resultaten invoeren vanaf schooljaar 2010-2011, dus ook eerdere jaren voor de trend.</p></section>
 
 <section class="band" id="voorbeeld"><div class="wrap"><h2>Bekijk een voorbeeld</h2>
-<p class="intro">Zo ziet het eruit voor een fictieve school, OBS De Demo. Bekijk van elk voorbeeld de eerste pagina, of vraag hieronder de volledige voorbeelden aan. Met je eigen schoollogo en schoolkleuren.</p>
+<p class="intro">Zo ziet het eruit voor een fictieve school, OBS De Demo. Liever zelf rondklikken? <a href="demo/">Open de demo</a>. Bekijk van elk voorbeeld de eerste pagina, of vraag hieronder de volledige voorbeelden aan. Met je eigen schoollogo en schoolkleuren.</p>
 <div class="grid">
 <a class="dl" href="assets/site/proef-groepsanalyses.pdf" target="_blank" rel="noopener"><b>Groepsanalyses (PDF)</b><span>Per groep de cijfers en een invulblad voor de groepsbespreking. Om te printen voor de teamvergadering.</span><em>Eerste pagina bekijken</em></a>
 <a class="dl" href="assets/site/proef-teambespreking.pdf" target="_blank" rel="noopener"><b>Teambespreking (PowerPoint)</b><span>Van het schoolbeeld naar de verschillen tussen groepen, met bespreekvragen. Zelf aan te passen.</span><em>Eerste dia bekijken</em></a>
@@ -95,7 +108,8 @@ $tipApp = 'https://wa.me/?text=' . rawurlencode($tipTekst);
 <li>Voorbeeld: 150 leerlingen in groep 3 t/m 8 = <b>€ 181,50 per schooljaar incl. 21% btw</b> (€ 150 excl. btw).</li>
 <li>Eén factuur per schooljaar. Opzeggen kan kosteloos tot 1 mei 2027.</li>
 <li>Meerdere scholen in één stichting? Dan maken we een prijs op maat.</li></ul></div>
-<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a></p></section>
+<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn" href="demo/">Probeer de demo</a></p>
+<p class="risk dark">Eerste meting gratis · kosteloos opzeggen tot 1 mei 2027 · geen creditcard nodig</p></section>
 
 <section class="band" id="faq"><div class="wrap narrowish"><h2>Veelgestelde vragen</h2>
 <h3 class="faqh">Kosten en aanmelden</h3><div class="faq">
@@ -119,8 +133,8 @@ $tipApp = 'https://wa.me/?text=' . rawurlencode($tipTekst);
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn" href="login.php">Inloggen</a></p></div></section>
 <section class="wrap about"><h2>Over ons</h2>
 <div class="two start">
-<p><b>Tamara van Meersbergen</b> is intern begeleider op een basisschool. Ze miste een systeem waarin je alles kunt doen en elke tabel kunt maken die je nodig hebt voor de schoolbespreking en de groepsanalyses. Dus begon ze zelf, met een kleine Excel-tabel. Zij zorgt voor de inhoud.</p>
-<p><b>Jelmer van Beek</b> bouwt applicaties. Samen met Tamara maakte hij van die Excel-tabel Groepskompas, en hij zorgt voor de techniek erachter. Ons doel: minder tijd voor cijfers, meer tijd voor goed onderwijs.</p>
+<p><?php $ft = $foto('tamara'); ?><?= $ft ? '<img class="av sm" src="' . h($ft) . '" alt="" width="72" height="72">' : '<span class="av sm ini" aria-hidden="true">TM</span>' ?><b>Tamara van Meersbergen</b> is intern begeleider op een basisschool. Ze miste een systeem waarin je alles kunt doen en elke tabel kunt maken die je nodig hebt voor de schoolbespreking en de groepsanalyses. Dus begon ze zelf, met een kleine Excel-tabel. Zij zorgt voor de inhoud.</p>
+<p><?php $fj = $foto('jelmer'); ?><?= $fj ? '<img class="av sm" src="' . h($fj) . '" alt="" width="72" height="72">' : '<span class="av sm ini" aria-hidden="true">JB</span>' ?><b>Jelmer van Beek</b> bouwt applicaties. Samen met Tamara maakte hij van die Excel-tabel Groepskompas, en hij zorgt voor de techniek erachter. Ons doel: minder tijd voor cijfers, meer tijd voor goed onderwijs.</p>
 </div></section>
 <section class="band delen" id="delen"><div class="wrap narrowish"><h2>Tip een collega</h2>
 <p>Ken je een intern begeleider of schoolleider op een andere school die hier ook iets aan heeft? Stuur Groepskompas door.</p>
@@ -128,5 +142,5 @@ $tipApp = 'https://wa.me/?text=' . rawurlencode($tipTekst);
 <label class="copyl">Of kopieer de link<input class="copy" readonly value="<?= h($home) ?>"></label>
 </div></section>
 </main>
-<footer class="wrap foot"><span>Groepskompas is een product van <?= h(defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') ?></span> · <a href="#faq">Veelgestelde vragen</a> · <a href="privacy.php">Privacyverklaring</a> · <a href="verwerkersovereenkomst.php">Verwerkersovereenkomst</a> · <a href="login.php">Inloggen</a></footer>
+<footer class="wrap foot"><span>Groepskompas is een product van <?= h(defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') ?></span> · <a href="demo/">Demo</a> · <a href="#faq">Veelgestelde vragen</a> · <a href="privacy.php">Privacyverklaring</a> · <a href="verwerkersovereenkomst.php">Verwerkersovereenkomst</a> · <a href="login.php">Inloggen</a></footer>
 </body></html>
