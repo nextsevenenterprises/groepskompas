@@ -10,8 +10,8 @@ if (!is_file(__DIR__ . '/config.php')) {
 require __DIR__ . '/config.php';
 
 const APP_VERSION = '1.0';
-const DPA_VERSION = 'VWO-4.0/2026-12';           // versie van de verwerkersovereenkomst
-const PRIVACY_VERSION = '2026-12';               // versie van de privacyverklaring
+const DPA_VERSION = 'VWO-4.0/2026-12b';          // versie van de verwerkersovereenkomst
+const PRIVACY_VERSION = '2026-12b';              // versie van de privacyverklaring
 const ROLES = ['beheerder' => 'Directie (beheerder)', 'ib' => 'Intern begeleider', 'leerkracht' => 'Leerkracht'];
 const VAKKEN = ['Begrijpend lezen', 'Rekenen-Wiskunde', 'Spelling', 'Technisch lezen (DMT)'];
 const METINGEN = ['Midden', 'Eind'];

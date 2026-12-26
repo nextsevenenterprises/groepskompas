@@ -24,7 +24,7 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 <tr><th>Subverwerkers</th><td>Hostinger International Ltd. (Cyprus, EU): webhosting, database, back-ups en e-mailverzending. Datacenter: <?= h(c('HOSTING_LOCATION', 'EU')) ?>. Een nieuwe subverwerker meldt de verwerker vooraf aan de school; de school kan bezwaar maken.</td></tr>
 <tr><th>Doorgifte buiten de EU</th><td>Geen.</td></tr>
 <tr><th>Rechten van betrokkenen</th><td>Verzoeken lopen via de school. De directie kan zelf alle gegevens exporteren, corrigeren en verwijderen. Rechtstreekse verzoeken stuurt de verwerker binnen 5 werkdagen door.</td></tr>
-<tr><th>Einde van de overeenkomst</th><td>De school kan alle gegevens downloaden (JSON) en de schoolomgeving zelf verwijderen. Uiterlijk 30 dagen na het einde zijn de gegevens ook uit back-ups verwijderd.</td></tr>
+<tr><th>Einde van de overeenkomst</th><td>De school kan alle gegevens downloaden (JSON) en de schoolomgeving zelf verwijderen. Uiterlijk 8 weken na de verwijdering zijn de gegevens ook uit de back-ups verdwenen.</td></tr>
 <tr><th>Contact</th><td><?= h(c('COMPANY_CONTACT_NAME', '')) ?>, <?= h(c('PRIVACY_CONTACT', '')) ?></td></tr>
 </tbody></table>
 
