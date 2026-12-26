@@ -217,7 +217,7 @@ if ($fb) {
             . ' <form method="post" class="inline"><input type="hidden" name="csrf" value="' . h(csrf()) . '"><input type="hidden" name="act" value="fbdone"><input type="hidden" name="id" value="' . (int)$f['id'] . '"><button class="btn sm">' . ($f['done'] ? 'Weer openzetten' : 'Afgehandeld') . '</button></form></div></div>';
     }
     echo '</div>';
-} else echo '<p class="small">Nog geen feedback. Gebruikers geven feedback met de knop rechtsboven in de app.</p>';
+} else echo '<p class="small">Nog geen feedback. Gebruikers geven feedback met de knop onderaan in de app.</p>';
 // aanvragen van de voorbeelden (leads)
 $leads = q('SELECT * FROM leads ORDER BY id DESC LIMIT 100')->fetchAll();
 $ln = (int)one('SELECT COUNT(*) AS n FROM leads')['n']; $l30 = (int)one('SELECT COUNT(*) AS n FROM leads WHERE created_at >= ?', [$since])['n'];

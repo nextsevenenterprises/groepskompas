@@ -595,7 +595,7 @@ $("m").addEventListener("click",e=>{const b=e.target.closest("button[data-demo]"
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Zeker weten? Klik nogmaals";return}
  b.disabled=true;clearTimeout(syncT);push().then(()=>api("version_save",{note:"voorbeeldgegevens vóór wissen"})).catch(()=>{}).finally(()=>{S.d=leeg();delete S.i.demo;S.i.demo=false;VERS=null;save();tab="invoer";location.hash="#invoer";show()})});
 
-// ---------- feedback: knop in de kopbalk, venster met een kort formulier ----------
+// ---------- feedback: knop in de voettekst, venster met een kort formulier ----------
 function fbOpen(){if(document.getElementById("fb"))return;const d=document.createElement("div");d.id="fb";d.className="fbwrap";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","fb-h");
  d.innerHTML=`<div class="fbbox"><h2 id="fb-h">Feedback geven</h2><p>Mis je iets, werkt iets niet of heb je een vraag? We lezen alles en gebruiken het om Groepskompas beter te maken.</p>
 <div class="fbkind" role="radiogroup" aria-label="Soort feedback">${[["idee","Idee"],["probleem","Iets werkt niet"],["vraag","Vraag"]].map(([k,l],i)=>`<label><input type="radio" name="fbk" value="${k}"${i==0?" checked":""}> ${l}</label>`).join("")}</div>
