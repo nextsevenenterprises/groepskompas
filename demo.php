@@ -1,6 +1,6 @@
 <?php
 // Demo met een fictieve school, pas te openen via de link die we mailen nadat iemand een e-mailadres
-// achterlaat en toestemming geeft voor mails over Groepskompas. De toestemming telt pas als de link is geopend.
+// achterlaat. In ruil voor de demo mogen we af en toe mailen; dat staat bij de knop en telt pas als de link is geopend.
 // De demo zelf (demo/index.html) is via .htaccess niet rechtstreeks te openen.
 declare(strict_types=1);
 require __DIR__ . '/inc/app.php';
@@ -42,7 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ipk = ip_hash();
     $mk = hash_hmac('sha256', $email, APP_SECRET);
     if (!valid_email($email)) $err = 'Vul een geldig e-mailadres in.';
-    elseif (empty($_POST['marketing'])) $err = 'Zet het vinkje om de demo te openen.';
     elseif (too_many('lead-ip', $ipk, 10, 60) || too_many('lead-mail', $mk, 3, 60)) $err = 'Te veel aanvragen. Probeer het over een uur opnieuw.';
     else {
         attempt('lead-ip', $ipk);
@@ -78,14 +77,14 @@ header('Referrer-Policy: no-referrer');
 <?php else: ?>
 <h1>Bekijk de demo</h1>
 <?php if ($t !== ''): ?><p class="err">Deze link is verlopen of klopt niet. Vul je e-mailadres opnieuw in.</p><?php endif; ?>
-<p class="intro">Vul je e-mailadres in en zet het vinkje. We mailen je een link waarmee je zelf rondklikt in Groepskompas, met de cijfers van een fictieve school.</p>
+<p class="intro">Vul je e-mailadres in. We mailen je een link waarmee je zelf rondklikt in Groepskompas, met de cijfers van een fictieve school.</p>
 <?php if ($err): ?><p class="err" role="alert"><?= h($err) ?></p><?php endif; ?>
 <form class="lead" method="post" action="demo.php"><input type="hidden" name="csrf" value="<?= h(csrf()) ?>">
 <div class="row"><label>E-mailadres *<input name="email" type="email" required autocomplete="email" value="<?= h($_POST['email'] ?? '') ?>"></label>
 <label>School<input name="school" autocomplete="organization" maxlength="160" value="<?= h($_POST['school'] ?? $camp['school_label'] ?? '') ?>"></label></div>
 <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-<label class="check"><input type="checkbox" name="marketing" value="1" required<?= !empty($_POST['marketing']) ? ' checked' : '' ?>> Groepskompas mag mij af en toe mailen over het product. Afmelden kan altijd. *</label>
-<button class="btn or">Stuur mij de link</button>
+<p class="deal"><b>Gratis demo, in ruil voor af en toe een mail.</b> Door de link aan te vragen vind je het goed dat we je soms mailen over Groepskompas. Afmelden kan altijd.</p>
+<button class="btn or">Stuur mij de demo</button>
 <p class="small dark">We gebruiken je gegevens alleen voor Groepskompas en delen ze met niemand. Zie de <a href="privacy.php#voorbeelden">privacyverklaring</a>.</p>
 </form>
 <?php endif; ?>
