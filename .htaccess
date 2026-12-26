@@ -8,7 +8,7 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
   RewriteRule ^inc(/|$) - [F,L]
-  # demo met fictieve school: niet openbaar, de app is alleen na inloggen te bekijken
+  # demo met fictieve school: alleen via demo.php, na het achterlaten van een e-mailadres
   RewriteRule ^demo(/|$) - [F,L]
 </IfModule>
 <FilesMatch "\.(md|sql|log|ini|lock|bak|dist|sample\.php)$">

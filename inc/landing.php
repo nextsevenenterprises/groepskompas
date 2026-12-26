@@ -29,7 +29,7 @@ $ervaringen = [];
 <body>
 <header class="top"><div class="wrap nav"><span class="brand"><img src="assets/logo-op-teal.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></span>
 <a class="btn light" href="login.php">Inloggen</a></div>
-<?php if ($camp): ?><div class="wrap"><p class="camp" role="status">Welkom<?= $camp['school_label'] !== '' ? ' ' . h($camp['school_label']) : '' ?>! Met je persoonlijke code <b><?= h($camp['code']) ?></b> meld je je school direct aan. <a class="btn or" href="aanmelden.php">School aanmelden</a></p></div><?php endif; ?>
+<?php if ($camp): ?><div class="wrap"><p class="camp" role="status">Welkom<?= $camp['school_label'] !== '' ? ' ' . h($camp['school_label']) : '' ?>! Met je persoonlijke code <b><?= h($camp['code']) ?></b> meld je je school direct aan. <a class="btn or" href="aanmelden.php">School aanmelden</a> <a class="btn" href="demo.php">Bekijk de demo</a></p></div><?php endif; ?>
 <?php $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); if ($fl): ?><div class="wrap"><p class="flash" role="status"><?= h($fl) ?></p></div><?php endif; ?>
 <div class="wrap hero"><div>
 <p class="free">Eerste meting gratis</p>
@@ -37,9 +37,9 @@ $ervaringen = [];
 <p class="pain">Na de LVS-toetsen weer uren kwijt aan tabellen?</p>
 <h1>Van Cito-uitslag naar teambespreking</h1>
 <p class="lead">Groepskompas maakt van je groepsgemiddelden in een paar minuten analyses en bespreekvragen: per groep, per vak, midden- en/of eindmeting, door de jaren heen. Voor Cito, IEP en Boom LVS.<br><b>Minder tijd voor cijfers, meer tijd voor goed onderwijs.</b></p>
-<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn light" href="#voorbeeld">Bekijk de voorbeelden</a></p>
+<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn light" href="demo.php">Probeer de demo</a></p>
 <p class="risk">Eerste meting gratis · kosteloos opzeggen tot 1 mei 2027 · geen creditcard nodig</p>
-<p class="small">Ken je iemand die hier iets aan heeft? <a href="#delen">Tip een collega</a></p>
+<p class="small">De demo is een fictieve school; je opent hem met je e-mailadres. Liever op papier? <a href="#voorbeeld">Bekijk de voorbeelden</a> · <a href="#delen">Tip een collega</a></p>
 </div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="560"></div>
 </header>
 
@@ -85,7 +85,7 @@ $ervaringen = [];
 <p class="small dark">Groep 8 maakt alleen de begintoets (B8); die vul je in bij de middenmeting. Je kunt resultaten invoeren vanaf schooljaar 2010-2011, dus ook eerdere jaren voor de trend.</p></section>
 
 <section class="band" id="voorbeeld"><div class="wrap"><h2>Bekijk een voorbeeld</h2>
-<p class="intro">Zo ziet het eruit voor een fictieve school, OBS De Demo. Bekijk van elk voorbeeld de eerste pagina, of vraag hieronder de volledige voorbeelden aan. Met je eigen schoollogo en schoolkleuren.</p>
+<p class="intro">Zo ziet het eruit voor een fictieve school, OBS De Demo. Liever zelf rondklikken? <a href="demo.php">Open de demo</a>. Bekijk van elk voorbeeld de eerste pagina, of vraag hieronder de volledige voorbeelden aan. Met je eigen schoollogo en schoolkleuren.</p>
 <div class="grid">
 <a class="dl" href="assets/site/proef-groepsanalyses.pdf" target="_blank" rel="noopener"><b>Groepsanalyses (PDF)</b><span>Per groep de cijfers en een invulblad voor de groepsbespreking. Om te printen voor de teamvergadering.</span><em>Eerste pagina bekijken</em></a>
 <a class="dl" href="assets/site/proef-teambespreking.pdf" target="_blank" rel="noopener"><b>Teambespreking (PowerPoint)</b><span>Van het schoolbeeld naar de verschillen tussen groepen, met bespreekvragen. Zelf aan te passen.</span><em>Eerste dia bekijken</em></a>
@@ -108,7 +108,7 @@ $ervaringen = [];
 <li>Voorbeeld: 150 leerlingen in groep 3 t/m 8 = <b>€ 181,50 per schooljaar incl. 21% btw</b> (€ 150 excl. btw).</li>
 <li>Eén factuur per schooljaar. Opzeggen kan kosteloos tot 1 mei 2027.</li>
 <li>Meerdere scholen in één stichting? Dan maken we een prijs op maat.</li></ul></div>
-<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn" href="#voorbeeld">Bekijk de voorbeelden</a></p>
+<p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn" href="demo.php">Probeer de demo</a></p>
 <p class="risk dark">Eerste meting gratis · kosteloos opzeggen tot 1 mei 2027 · geen creditcard nodig</p></section>
 
 <section class="band" id="faq"><div class="wrap narrowish"><h2>Veelgestelde vragen</h2>
@@ -142,5 +142,5 @@ $ervaringen = [];
 <label class="copyl">Of kopieer de link<input class="copy" readonly value="<?= h($home) ?>"></label>
 </div></section>
 </main>
-<footer class="wrap foot"><span>Groepskompas is een product van <?= h(defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') ?></span> · <a href="#faq">Veelgestelde vragen</a> · <a href="privacy.php">Privacyverklaring</a> · <a href="verwerkersovereenkomst.php">Verwerkersovereenkomst</a> · <a href="login.php">Inloggen</a></footer>
+<footer class="wrap foot"><span>Groepskompas is een product van <?= h(defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') ?></span> · <a href="demo.php">Demo</a> · <a href="#faq">Veelgestelde vragen</a> · <a href="privacy.php">Privacyverklaring</a> · <a href="verwerkersovereenkomst.php">Verwerkersovereenkomst</a> · <a href="login.php">Inloggen</a></footer>
 </body></html>

@@ -222,8 +222,8 @@ if ($fb) {
 $leads = q('SELECT * FROM leads ORDER BY id DESC LIMIT 100')->fetchAll();
 $ln = (int)one('SELECT COUNT(*) AS n FROM leads')['n']; $l30 = (int)one('SELECT COUNT(*) AS n FROM leads WHERE created_at >= ?', [$since])['n'];
 $lm = (int)one('SELECT COUNT(*) AS n FROM leads WHERE marketing = 1')['n'];
-$rl = ['directie' => 'Directie', 'ib' => 'Intern begeleider', 'leerkracht' => 'Leerkracht', 'bestuur' => 'Bestuur', 'anders' => 'Anders'];
-echo '<h2>Aanvragen voorbeelden</h2><div class="tiles">' . $tile('Aanvragen', $ln, 'totaal') . $tile('Laatste 30 dagen', $l30) . $tile('Nieuwsbrief', $lm, 'mogen gemaild worden') . '</div>';
+$rl = ['directie' => 'Directie', 'ib' => 'Intern begeleider', 'leerkracht' => 'Leerkracht', 'bestuur' => 'Bestuur', 'anders' => 'Anders', 'demo' => 'Demo aangevraagd'];
+echo '<h2>Aanvragen voorbeelden en demo</h2><div class="tiles">' . $tile('Aanvragen', $ln, 'totaal') . $tile('Laatste 30 dagen', $l30) . $tile('Nieuwsbrief', $lm, 'mogen gemaild worden') . '</div>';
 echo '<p><a class="btn" href="beheer.php?export=leads">Download alle aanvragen (CSV voor Excel of je CRM)</a></p>';
 if ($leads) {
     echo '<div class="scroll"><table class="t"><thead><tr><th>Datum</th><th>E-mail</th><th>Naam</th><th>School</th><th>Rol</th><th>Nieuwsbrief</th><th class="r">Downloads</th><th></th></tr></thead><tbody>';
