@@ -8,6 +8,7 @@ require __DIR__ . '/inc/schema.php';
 start_session();
 db()->exec(leads_sql(db_driver())); // tabel bestaat ook bij installaties van vóór deze functie
 require __DIR__ . '/inc/aanbod.php';
+require __DIR__ . '/inc/mail_demo.php';
 $camp = campaign_scan(); // persoonlijke code uit een brief (demo.php?c=GK-XXXX)
 const LEAD_DAYS = 30; // zo lang werkt de persoonlijke link
 
@@ -50,8 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('INSERT INTO leads (email, school, role, marketing, token_hash, created_at) VALUES (?,?,?,?,?,?)',
             [$email, $school, 'demo', 0, $hash, now()]);
         $id = (int)db()->lastInsertId();
-        $sent = send_mail($email, 'Je link naar de demo van Groepskompas',
-            "Hallo,\n\nOpen de demo van Groepskompas, met een fictieve school, via deze link:\n\n" . url('demo.php?t=' . $tok) . "\n\nDe link werkt " . LEAD_DAYS . " dagen. Met het openen bevestig je dat we je af en toe mogen mailen over Groepskompas; afmelden kan altijd door op een mail te antwoorden.\n\nHeb je dit niet aangevraagd? Dan kun je deze mail negeren.\n\nDe eerste meting met Groepskompas is gratis. Wil je het met je eigen school gebruiken? Meld je school aan via " . url('aanmelden.php') . "\n\nMet vriendelijke groet,\nGroepskompas · " . (defined('COMPANY_NAME') ? COMPANY_NAME : 'NextSeven Enterprises B.V.') . "\n");
+        [$text, $html] = demo_mail(url('demo.php?t=' . $tok), LEAD_DAYS);
+        $sent = send_mail($email, 'Je link naar de demo van Groepskompas', $text, $html);
         if ($sent) {
             if ($camp && !$camp['lead_id']) q('UPDATE campaign_codes SET lead_id = ?, lead_at = ? WHERE id = ?', [$id, now(), $camp['id']]);
             $done = $email;

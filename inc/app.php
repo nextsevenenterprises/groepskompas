@@ -205,11 +205,18 @@ function attempt(string $kind, string $key): void
 {
     q('INSERT INTO attempts (kind, keyhash, created_at) VALUES (?,?,?)', [$kind, $key, now()]);
 }
-function send_mail(string $to, string $subject, string $body): bool
+function send_mail(string $to, string $subject, string $body, string $html = ''): bool
 {
     if (!defined('MAIL_FROM') || !MAIL_FROM) return false;
     $reply = defined('CONTACT_EMAIL') ? CONTACT_EMAIL : (defined('PRIVACY_CONTACT') ? PRIVACY_CONTACT : MAIL_FROM);
     $headers = ['From: Groepskompas <' . MAIL_FROM . '>', 'Reply-To: ' . $reply, 'Content-Type: text/plain; charset=UTF-8', 'X-Mailer: Groepskompas'];
+    if ($html !== '') { // opgemaakte mail met de tekst als alternatief
+        $b = 'gk' . bin2hex(random_bytes(12));
+        $headers[2] = 'MIME-Version: 1.0';
+        $headers[] = 'Content-Type: multipart/alternative; boundary="' . $b . '"';
+        $part = fn(string $type, string $c): string => "--$b\r\nContent-Type: $type; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($c));
+        $body = $part('text/plain', $body) . $part('text/html', $html) . "--$b--\r\n";
+    }
     return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers), '-f' . MAIL_FROM);
 }
 
