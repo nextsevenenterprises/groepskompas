@@ -35,7 +35,7 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 
 <h2>Wie kan de gegevens zien?</h2>
 <p>Alleen medewerkers van de eigen school met een account, en alleen voor zover hun rol dat toelaat. In het beheerscherm ziet <?= $co ?> geen resultaten of normen van een school, maar alleen welke scholen er zijn, hoeveel accounts per rol een school heeft, of de verwerkersovereenkomst is geaccepteerd en tellingen van het gebruik (hoe vaak er is ingelogd, hoeveel downloads, hoeveel regels er zijn ingevuld), zonder namen en zonder de inhoud.</p>
-<p>Als beheerder van het platform en de database kan <?= $co ?> technisch wel bij de gegevens van een school. Dat doen we alleen als de school daarom vraagt, of als het nodig is om een storing of beveiligingsincident op te lossen. Nodigt de platformbeheerder een nieuwe directie-account uit voor een school, dan staat dat in het logboek van die school.</p>
+<p>Als beheerder van het platform en de database kan <?= $co ?> technisch wel bij de gegevens van een school. Dat doen we alleen als de school daarom vraagt, of als het nodig is om een storing of beveiligingsincident op te lossen. Nodigt de platformbeheerder een nieuw directieaccount uit voor een school, dan staat dat in het logboek van die school.</p>
 <p>We schakelen één subverwerker in: <b>Hostinger International Ltd.</b> voor de webhosting, de database en het versturen van e-mail, in een datacenter in <?= h(c('HOSTING_LOCATION', 'de EU')) ?>. Gegevens gaan niet naar landen buiten de EU.</p>
 
 <h2>Hoe lang bewaren we gegevens?</h2>
