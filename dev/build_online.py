@@ -290,12 +290,16 @@ r('charts=[];$("m").innerHTML=tab=="start"?start()', 'charts=[];$("m").innerHTML
 r(':tab=="account"?account():analyse(tab);draw();', ':tab=="account"?account():analyse(tab));draw();')
 r('S.d=leeg();if(b.id=="reset"){', 'S.d=leeg();if(b.id=="wipe")delete S.i.demo;if(b.id=="reset"){')
 
-# ---------- toetsaanbieder: Cito (standaard), IEP of Boom ----------
+# ---------- toetsaanbieder: Cito (standaard), IEP, Boom of DIA ----------
 r('if(b.id=="reseti")S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur};else{', 'if(b.id=="reseti"){S.i={...fresh().i,school:S.i.school,kleur:S.i.kleur,lvs:S.i.lvs};if(lvs()!="cito")S.i.vs=vsLeeg()}else{')
 r('${huisstijl()}<section id="nn">', '${IS_ADMIN?aboHtml():""}${parBox()}${toetsen()}${huisstijl()}<section id="nn">')
+# lijngrafiek: ook leesbaar bij een groot bereik, zoals DIA van groep 3 tot en met 8
+r('st=[1,2,5,10,20,25,50,100].find(s=>sp/s<=4.5)/k;', 'st=([1,2,5,10,20,25,50,100,200].find(s=>sp/s<=4.5)||500)/k;')
+# scores boven de 1000 (DIA): een punt als duizendtalteken, 1.020,5, is ook goed
+r('const num=s=>{s=s.trim().replace(",",".");', r'const num=s=>{s=s.trim();if(/^\d\.\d{3}(,\d*)?$/.test(s))s=s.replace(".","");s=s.replace(",",".");')
 r('Vul per groep de aantallen en de gemiddelde vaardigheidsscore in. Alles wordt automatisch opgeslagen.', 'Vul per groep de aantallen en de gemiddelde vaardigheidsscore uit ${lvsN()} in. Alles wordt automatisch opgeslagen.')
 r('<h2>Norm: minimale gemiddelde vaardigheidsscore</h2>', '<h2>Norm: minimale gemiddelde vaardigheidsscore (schaal van ${lvsK()})</h2>${lvs()!="cito"&&vsNul(S.i.vs)?`<p class="note">Nog geen normen ingevuld. Vul de normen voor de vaardigheidsscore van ${lvsK()} in; tot die tijd toetst Groepskompas alleen de niveaus en referentieniveaus.</p>`:""}')
-r('if(i.demo===true)b.demo=true;', 'if(i.demo===true)b.demo=true;if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;')
+r('if(i.demo===true)b.demo=true;', 'if(i.demo===true)b.demo=true;if(i.lvs=="iep"||i.lvs=="boom"||i.lvs=="dia")b.lvs=i.lvs;')
 
 # ---------- navigatie: zes hoofdtabbladen met uitklapmenu, dwarsdoorsnede ----------
 r('[["start","Start"],["school","School"],["groep","Groep door de jaren"],["cohort","Cohort"],["ref","Referentieniveaus"],["invoer","Invoer"],["instellingen","Instellingen"]].filter(', '[["start","Start"],["school","School"],["groep","Groep door de jaren"],["cohort","Cohort"],["dwars","Dwarsdoorsnede"],["ref","Referentieniveaus"],["invoer","Invoer"],["instellingen","Normen en toetsen"]].filter(')
@@ -314,7 +318,7 @@ r('const rows=S.d.filter(r=>last.rows[rkey(r)]!==JSON.stringify(r)),i=JSON.strin
 r('for(let k=0;k<Math.max(rows.length,1);k+=400){const part={rows:rows.slice(k,k+400)};', 'for(let k=0;k<Math.max(rows.length,subs.length,1);k+=400){const part={rows:rows.slice(k,k+400),subs:subs.slice(k,k+400)};')
 r('rows.forEach(r=>{last.rows[rkey(r)]=JSON.stringify(r);WHO[rkey(r)]=[nuTxt(),ME.name]});', 'rows.forEach(r=>{last.rows[rkey(r)]=JSON.stringify(r);WHO[rkey(r)]=[nuTxt(),ME.name]});last.p=last.p||{};subs.forEach(r=>last.p[pkey(r)]=JSON.stringify(r));')
 r('S.d=leeg();if(b.id=="wipe")delete S.i.demo;', 'S.d=leeg();(S.p||[]).forEach(r=>{for(let q=4;q<14;q++)r[q]=null});if(b.id=="wipe")delete S.i.demo;')
-r('if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;', 'if(i.lvs=="iep"||i.lvs=="boom")b.lvs=i.lvs;if(i.par&&typeof i.par=="object"&&!Array.isArray(i.par))b.par=i.par;if(i.pg&&typeof i.pg=="object"&&!Array.isArray(i.pg))b.pg=i.pg;')
+r('if(i.lvs=="iep"||i.lvs=="boom"||i.lvs=="dia")b.lvs=i.lvs;', 'if(i.lvs=="iep"||i.lvs=="boom"||i.lvs=="dia")b.lvs=i.lvs;if(i.par&&typeof i.par=="object"&&!Array.isArray(i.par))b.par=i.par;if(i.pg&&typeof i.pg=="object"&&!Array.isArray(i.pg))b.pg=i.pg;')
 
 
 

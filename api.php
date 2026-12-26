@@ -59,6 +59,8 @@ if ($post) {
 
 function need(string ...$roles): void { global $role; if (!in_array($role, $roles, true)) fail('Je hebt hiervoor geen rechten.', 403); }
 function need_dpa(): void { global $u; if (!$u['dpa_accepted_at']) fail('De school heeft de verwerkersovereenkomst nog niet geaccepteerd.', 409); }
+// hoogste vaardigheidsscore die we opslaan; de schaal van DIA loopt door tot boven de 1000
+const VS_MAX = 1999.9;
 function int_or_null($v, int $max): ?int
 {
     if ($v === null || $v === '') return null;
@@ -99,7 +101,7 @@ function clean_settings($s): array
     }
     foreach (VAKKEN as $v) foreach (METINGEN as $m) {
         $row = is_array($s['vs']["$v|$m"] ?? null) ? array_values($s['vs']["$v|$m"]) : [];
-        $o['vs']["$v|$m"] = array_map(fn($i) => num_or_null($row[$i] ?? null, 999, 1), range(0, 6));
+        $o['vs']["$v|$m"] = array_map(fn($i) => num_or_null($row[$i] ?? null, VS_MAX, 1), range(0, 6));
     }
     foreach (array_slice(VAKKEN, 0, 3) as $v) foreach ([6, 7, 8] as $g) {
         $row = is_array($s['sig'][$v][$g] ?? null) ? array_values($s['sig'][$v][$g]) : [];
@@ -110,8 +112,8 @@ function clean_settings($s): array
     $hex = fn($x) => is_string($x) && preg_match('/^#[0-9a-fA-F]{6}$/', $x) ? strtolower($x) : null;
     if ($hex($k['d'] ?? null) && $hex($k['o'] ?? null)) $o['kleur'] = ['d' => $hex($k['d']), 'o' => $hex($k['o'])];
     if (!empty($s['demo'])) $o['demo'] = true;
-    // leerlingvolgsysteem: cito (standaard, niet opgeslagen), iep of boom
-    if (in_array($s['lvs'] ?? null, ['iep', 'boom'], true)) $o['lvs'] = $s['lvs'];
+    // leerlingvolgsysteem: cito (standaard, niet opgeslagen), iep, boom of dia
+    if (in_array($s['lvs'] ?? null, ['iep', 'boom', 'dia'], true)) $o['lvs'] = $s['lvs'];
     // aantal groepen per leerjaar, per schooljaar (alleen als het er meer dan één zijn)
     $par = is_array($s['par'] ?? null) ? $s['par'] : [];
     foreach (array_slice($par, 0, 40, true) as $j => $gs) {
@@ -232,7 +234,7 @@ function clean_row($r, bool $sub): array
     if (!is_string($j) || !valid_year($j) || !in_array($m, METINGEN, true) || !in_array($v, VAKKEN, true) || !in_array($g, [3, 4, 5, 6, 7, 8], true)) throw new InvalidArgumentException();
     if ($sub && !in_array($r[14], SUBS, true)) throw new InvalidArgumentException();
     $vals = [];
-    for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], 999.9) : int_or_null($r[$i], 999);
+    for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], VS_MAX) : int_or_null($r[$i], 999);
     return [$j, $m, $v, $g, $vals, $sub ? $r[14] : ''];
 }
 // Legt de huidige stand vast. Een automatische versie van dezelfde persoon van minder dan 30 minuten geleden wordt bijgewerkt in plaats van een nieuwe te maken.
@@ -268,7 +270,7 @@ function put_rows(int $sid, int $uid, array $rows): void
             continue;
         }
         if (!is_array($r) || count($r) !== 14 || !valid_year((string)$r[0]) || !in_array($r[1], METINGEN, true) || !in_array($r[2], VAKKEN, true) || !in_array((int)$r[3], [3, 4, 5, 6, 7, 8], true)) continue;
-        $vals = []; for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], 999.9) : int_or_null($r[$i], 999);
+        $vals = []; for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], VS_MAX) : int_or_null($r[$i], 999);
         if (!array_filter($vals, fn($x) => $x !== null)) continue;
         q('INSERT INTO results (school_id, jaar, meting, vak, groep, aantal, n1, n2, n3, n4, n5, vs, r0, r1, r2, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
             array_merge([$sid, $r[0], $r[1], $r[2], (int)$r[3]], $vals, [now(), $uid]));
@@ -330,7 +332,7 @@ try {
                 [$j, $m, $v, $g] = $r;
                 if (!is_string($j) || !valid_year($j) || !in_array($m, METINGEN, true) || !in_array($v, VAKKEN, true) || !in_array($g, [3, 4, 5, 6, 7, 8], true)) throw new InvalidArgumentException();
                 $vals = [];
-                for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], 999.9) : int_or_null($r[$i], 999);
+                for ($i = 4; $i < 14; $i++) $vals[] = $i === 10 ? num_or_null($r[$i], VS_MAX) : int_or_null($r[$i], 999);
                 $clean[] = [$j, $m, $v, $g, $vals];
             }
             $settings = array_key_exists('settings', $in) ? clean_settings($in['settings']) : null;
