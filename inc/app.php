@@ -48,6 +48,22 @@ function is_https(): bool
         || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 }
 
+// Eén vast adres: de inlogsessie geldt alleen op het domein waar je inlogt. Wie met of juist zonder www binnenkomt,
+// gaat daarom eerst naar het adres uit APP_URL. Andere domeinen blijven ongemoeid.
+function canonical_host(): void
+{
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) return;
+    $host = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+    $want = strtolower((string)parse_url(APP_URL, PHP_URL_HOST));
+    $bare = fn(string $d): string => preg_replace('/^www\./', '', $d);
+    if ($host === $want || $bare($host) !== $bare($want)) return;
+    $port = parse_url(APP_URL, PHP_URL_PORT);
+    header('Cache-Control: no-store');
+    header('Location: ' . parse_url(APP_URL, PHP_URL_SCHEME) . '://' . $want . ($port ? ":$port" : '') . ($_SERVER['REQUEST_URI'] ?? '/'), true, 302);
+    exit;
+}
+canonical_host();
+
 // ---------- database ----------
 function db(): PDO
 {
