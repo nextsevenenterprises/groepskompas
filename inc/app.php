@@ -148,6 +148,8 @@ function login_user(array $u): void
 // ---------- hulpfuncties ----------
 function h(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function url(string $page = ''): string { return rtrim(APP_URL, '/') . '/' . ltrim($page, '/'); }
+// Versie achter css en js: de wijzigingstijd van het bestand, zodat browsers een nieuwe versie meteen ophalen.
+function asset_version(string $file): string { return (string)(@filemtime(__DIR__ . '/../assets/' . $file) ?: APP_VERSION); }
 function redirect(string $page): never { header('Location: ' . url($page)); exit; }
 function ip_hash(): string { return substr(hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '-', APP_SECRET), 0, 16); }
 function token(): array { $t = bin2hex(random_bytes(32)); return [$t, hash('sha256', $t)]; }
@@ -205,7 +207,7 @@ function page_head(string $title): void
     security_headers();
     echo '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' · Groepskompas</title>'
-        . '<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/form.css?v=' . APP_VERSION . '"></head><body>'
+        . '<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/form.css?v=' . asset_version('form.css') . '"></head><body>'
         . '<main class="card"><a class="brand" href="' . h(url('')) . '"><img src="assets/logo.svg" alt="" width="44" height="44"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></a>';
 }
 function page_foot(): void

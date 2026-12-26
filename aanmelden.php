@@ -63,7 +63,7 @@ header('Referrer-Policy: no-referrer');
 $opt = fn(array $a, string $sel) => implode('', array_map(fn($k) => '<option value="' . h($k) . '"' . ($k === $sel ? ' selected' : '') . '>' . h($a[$k]) . '</option>', array_keys($a)));
 ?><!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>School aanmelden · Groepskompas</title><link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/site.css?v=<?= h(APP_VERSION) ?>"></head>
+<title>School aanmelden · Groepskompas</title><link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/site.css?v=<?= h(asset_version('site.css')) ?>"></head>
 <body><header class="top small-top"><div class="wrap nav"><a class="brand" href="./"><img src="assets/logo-op-teal.svg" alt="" width="40" height="40"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></a><a class="btn light" href="login.php">Inloggen</a></div></header>
 <main><section class="wrap narrow">
 <?php if ($done): ?>
