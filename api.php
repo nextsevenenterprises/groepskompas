@@ -22,6 +22,7 @@ db()->exec(dl_recent_sql(db_driver()));     // laatste downloads (instellingen, 
 function school_logo(int $sid): ?string { $r = one('SELECT data FROM school_logo WHERE school_id = ?', [$sid]); return $r ? $r['data'] : null; }
 const SUBS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const DL_KEEP = 20;
+const READ_ACTIONS = ['state', 'team', 'abonnement', 'downloads', 'log', 'versions', 'export'];
 // welke downloads een rol zelf kan maken; de lijst 'Laatste downloads' toont alleen die soorten
 const DL_KINDS = ['beheerder' => ['rapport-pdf', 'groepsanalyse-pdf', 'teambespreking-pptx'], 'ib' => ['rapport-pdf', 'groepsanalyse-pdf', 'teambespreking-pptx'], 'leerkracht' => ['rapport-pdf', 'groepsanalyse-pdf', 'teambespreking-pptx']];
 // instellingen van een download: alleen korte, platte waarden (vak, meting, jaar, keuzes); geen leerlinggegevens
@@ -55,7 +56,11 @@ if ($post) {
     $raw = file_get_contents('php://input', false, null, 0, 600000);
     $in = json_decode($raw ?: '{}', true);
     if (!is_array($in)) fail('Ongeldig verzoek.');
-} else $in = [];
+} else {
+    // GET leest alleen; wijzigen gaat altijd via POST met CSRF-controle.
+    if ($a !== '' && !in_array($a, READ_ACTIONS, true)) fail('Ongeldig verzoek.', 405);
+    $in = [];
+}
 
 function need(string ...$roles): void { global $role; if (!in_array($role, $roles, true)) fail('Je hebt hiervoor geen rechten.', 403); }
 function need_dpa(): void { global $u; if (!$u['dpa_accepted_at']) fail('De school heeft de verwerkersovereenkomst nog niet geaccepteerd.', 409); }
@@ -597,13 +602,7 @@ try {
             need('beheerder');
             if (trim((string)($in['confirm'] ?? '')) !== $u['school_name']) fail('Typ de schoolnaam precies over om te bevestigen.');
             if (!password_verify((string)($in['password'] ?? ''), $u['password_hash'])) fail('Je wachtwoord klopt niet.');
-            db()->beginTransaction();
-            q('DELETE FROM audit WHERE school_id = ?', [$sid]);
-            q('DELETE FROM school_logo WHERE school_id = ?', [$sid]);
-            q('DELETE FROM results_excl WHERE school_id = ?', [$sid]);
-            q('DELETE FROM dl_recent WHERE school_id = ?', [$sid]);
-            q('DELETE FROM schools WHERE id = ?', [$sid]);       // accounts, resultaten en uitnodigingen gaan mee
-            db()->commit();
+            delete_school_data($sid);
             audit(null, null, 'school verwijderd door de school zelf', 'school #' . $sid);
             end_session();
             out(['ok' => true]);

@@ -180,6 +180,18 @@ function housekeeping(): void
     try { q('DELETE FROM leads WHERE created_at < ?', [date('Y-m-d H:i:s', strtotime('-2 years'))]); } catch (Throwable $e) {}
     try { q('DELETE FROM campaign_codes WHERE created_at < ?', [date('Y-m-d H:i:s', strtotime('-2 years'))]); } catch (Throwable $e) {}
 }
+// Verwijdert een school met alles wat erbij hoort, ook de aanmelding (naam en e-mailadres van de aanmelder) en feedback.
+// Tabellen eerst aanmaken en pas daarna de transactie starten: CREATE TABLE sluit in MySQL een lopende transactie af.
+function delete_school_data(int $sid): void
+{
+    require_once __DIR__ . '/schema.php';
+    $d = db_driver();
+    foreach ([school_logo_sql($d), results_excl_sql($d), dl_recent_sql($d), feedback_sql($d), ...campaign_sql($d)] as $sql) db()->exec($sql);
+    db()->beginTransaction();
+    foreach (['audit', 'school_logo', 'results_excl', 'dl_recent', 'feedback', 'subscriptions'] as $t) q("DELETE FROM $t WHERE school_id = ?", [$sid]);
+    q('DELETE FROM schools WHERE id = ?', [$sid]); // accounts, resultaten, versies en uitnodigingen gaan mee
+    db()->commit();
+}
 // Te veel pogingen vanaf één adres of op één account? Dan even blokkeren.
 function too_many(string $kind, string $key, int $max, int $minutes): bool
 {
