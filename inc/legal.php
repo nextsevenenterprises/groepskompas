@@ -18,7 +18,7 @@ function bewaartermijnen(): string
         ['Links voor een nieuw wachtwoord', '60 minuten geldig (24 uur als de directie de link maakt), daarna gewist.'],
         ['Groepsresultaten en normen van de school', 'Zolang de school Groepskompas gebruikt. De school kan ze altijd zelf wissen.'],
         ['Eerdere versies van de groepsresultaten (met wie ze opsloeg)', 'De laatste ' . VERSIONS_KEEP . ' versies per school, zodat een vergissing kan worden hersteld. Oudere versies worden automatisch verwijderd.'],
-        ['Na beëindiging of verwijdering van de schoolomgeving', 'Direct verwijderd uit de database; uit back-ups van de hostingpartij binnen 30 dagen.'],
+        ['Na beëindiging of verwijdering van de schoolomgeving', 'Direct verwijderd uit de database; uit back-ups van de hostingpartij binnen 8 weken.'],
     ];
     return '<table><thead><tr><th>Gegevens</th><th>Bewaartermijn</th></tr></thead><tbody>'
         . implode('', array_map(fn($r) => '<tr><td>' . h($r[0]) . '</td><td>' . h($r[1]) . '</td></tr>', $rows)) . '</tbody></table>';
@@ -29,7 +29,7 @@ function beveiliging(): string
         'Alle verbindingen gaan via https (versleuteld); onversleuteld verkeer wordt omgeleid.',
         'Iedere medewerker heeft een eigen account met een wachtwoord van minstens ' . MIN_PASSWORD . ' tekens. Wachtwoorden worden opgeslagen als hash (bcrypt).',
         'Rechten per rol: directie, intern begeleider en leerkracht zien en doen alleen wat bij hun rol hoort. Scholen zien nooit elkaars gegevens; dat controleert de server bij elk verzoek.',
-        'De beheerder van het platform kan scholen aanmaken en verwijderen, maar kan resultaten en normen van scholen niet inzien.',
+        'De beheerder van het platform kan scholen aanmaken en verwijderen en ziet in het beheerscherm geen resultaten of normen. Technische toegang tot schoolgegevens gebruiken we alleen op verzoek van de school of om een storing of beveiligingsincident op te lossen.',
         'Blokkade na herhaalde mislukte inlogpogingen; automatisch uitloggen na ' . IDLE_MINUTES . ' minuten zonder activiteit en na uiterlijk ' . MAX_SESSION_HOURS . ' uur.',
         'Beveiligde sessiecookie (Secure, HttpOnly, SameSite), bescherming tegen cross-site request forgery en een strikt Content-Security-Policy.',
         'Invoer wordt aan de serverkant gecontroleerd; database-opdrachten gebruiken vaste parameters (geen SQL-injectie).',
