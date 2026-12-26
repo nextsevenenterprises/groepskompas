@@ -108,14 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$s || trim((string)($_POST['confirm'] ?? '')) !== $s['name']) $err = 'Typ de schoolnaam precies over om te verwijderen.';
         elseif (!password_verify((string)($_POST['password'] ?? ''), $u['password_hash'])) $err = 'Je wachtwoord klopt niet.';
         else {
-            db()->beginTransaction();
-            q('DELETE FROM audit WHERE school_id = ?', [$sid]);
-            require_once __DIR__ . '/inc/schema.php'; db()->exec(school_logo_sql(db_driver()));
-            q('DELETE FROM school_logo WHERE school_id = ?', [$sid]);
-            db()->exec(results_excl_sql(db_driver())); q('DELETE FROM results_excl WHERE school_id = ?', [$sid]);
-            db()->exec(dl_recent_sql(db_driver())); q('DELETE FROM dl_recent WHERE school_id = ?', [$sid]);
-            q('DELETE FROM schools WHERE id = ?', [$sid]);
-            db()->commit();
+            delete_school_data($sid);
             audit(null, (int)$u['id'], 'school verwijderd', 'school #' . $sid);
             $msg = 'De school en al haar gegevens zijn verwijderd.';
         }
