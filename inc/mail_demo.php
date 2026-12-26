@@ -20,7 +20,7 @@ function demo_mail(string $link, int $days): array
 
     $text = "Hallo,\n\nJe kunt nu zelf rondklikken in de demo van Groepskompas, met de cijfers van een fictieve school:\n\n$link\n\nWat is Groepskompas?\n$wat\n\n"
         . implode("\n", array_map(fn($p) => '- ' . $p[0] . ': ' . $p[1], $punten))
-        . "\n\n$gratis Meld je school aan via $aan\n\nMet vriendelijke groet,\nJelmer en Tamara\nGroepskompas\n\n$klein\n$niet\n\n$company · " . url('privacy.php') . "\n";
+        . "\n\n$gratis Meld je school aan via $aan\n\nMet vriendelijke groet,\nJelmer en Tamara\nOprichters Groepskompas\n\n$klein\n$niet\n\n$company · " . url('privacy.php') . "\n";
 
     $li = implode('', array_map(fn($p) => '<tr><td valign="top" style="padding:0 10px 10px 0;color:#007c80;font-weight:bold">&#10003;</td><td style="padding:0 0 10px"><b>' . h($p[0]) . ':</b> ' . h($p[1]) . '</td></tr>', $punten));
     $html = '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Je link naar de demo</title></head>'
@@ -36,7 +36,7 @@ function demo_mail(string $link, int $days): array
         . '<p style="margin:0 0 14px">' . h($wat) . '</p>'
         . '<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:16px;line-height:1.5">' . $li . '</table>'
         . '<p style="margin:10px 0 20px">' . h($gratis) . ' <a href="' . h($aan) . '" style="color:#007c80;font-weight:bold">Meld je school aan</a>.</p>'
-        . '<p style="margin:0">Met vriendelijke groet,<br>Jelmer en Tamara<br>Groepskompas</p>'
+        . '<p style="margin:0">Met vriendelijke groet,<br>Jelmer en Tamara<br>Oprichters Groepskompas</p>'
         . '</td></tr>'
         . '<tr><td style="padding:18px 28px 24px;border-top:1px solid #d3e4e3;font-size:13px;color:#4c6867">' . h($klein) . '<br>' . h($niet)
         . '<br><br>' . h($company) . ' · <a href="' . h(url('privacy.php')) . '" style="color:#007c80">Privacyverklaring</a></td></tr>'
