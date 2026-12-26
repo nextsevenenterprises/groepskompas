@@ -120,7 +120,7 @@ $ervaringen = [];
 <details><summary>Is er een aanbod voor stichtingen?</summary><p>Zeker. Meldt een stichting meerdere scholen aan, dan passen we de prijs daarop aan en krijg je één afspraak en één factuur. Neem contact met ons op voor een aanbod op maat.</p></details>
 </div>
 <h3 class="faqh">Werken met Groepskompas</h3><div class="faq">
-<details><summary>Welke toetsen kan ik gebruiken?</summary><p>De midden- en eindmetingen voor groep 3 t/m 7, en de begintoets (B8) voor groep 8. Standaard Cito (Leerling in beeld / LOVS); werkt je school met IEP of Boom LVS, dan kies je dat bij Instellingen.</p></details>
+<details><summary>Welke toetsen kan ik gebruiken?</summary><p>De midden- en eindmetingen voor groep 3 t/m 7, en de begintoets (B8) voor groep 8. Standaard Cito (Leerling in beeld / LOVS); werkt je school met IEP, Boom LVS of DIA, dan kies je dat bij Instellingen.</p></details>
 <details><summary>Hoeveel werk is het invoeren?</summary><p>Je neemt per groep, vak en meting een paar getallen over uit het groepsoverzicht van je leerlingvolgsysteem. De controle laat meteen zien of de aantallen kloppen.</p></details>
 <details><summary>Is er een koppeling met ParnasSys of Esis?</summary><p>Nog niet. Je neemt de groepscijfers over; leerlinggegevens heb je niet nodig.</p></details>
 <details><summary>Kunnen we eerdere jaren invoeren?</summary><p>Ja, vanaf schooljaar 2010-2011. Zo zie je meteen de trend door de jaren.</p></details>
