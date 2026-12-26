@@ -38,7 +38,10 @@ if ($err) echo '<p class="err" role="alert">' . h($err) . '</p>';
 echo '<form method="post"><input type="hidden" name="csrf" value="' . h(csrf()) . '">'
     . '<label>E-mailadres<input name="email" type="email" required autocomplete="username" autofocus value="' . h($_POST['email'] ?? '') . '"></label>'
     . '<label>Wachtwoord<input name="password" type="password" required autocomplete="current-password"></label>'
-    . '<button class="btn p">Inloggen</button></form>'
+    . '<p><button class="btn p">Inloggen</button></p>'
+    // zelfde formulier, zodat een al ingevuld e-mailadres meegaat naar de code
+    . '<p class="small">Of log in zonder wachtwoord, met een code die we naar je e-mailadres sturen:</p>'
+    . '<p><button class="btn" formaction="login-code.php" formnovalidate>Stuur mij een code</button></p></form>'
     . '<p><a href="wachtwoord-vergeten.php">Wachtwoord vergeten?</a> · <a href="./">Over Groepskompas</a></p>'
     . '<p class="small">Nog geen account? Je krijgt een uitnodiging van de directie van je school.</p>';
 page_foot();

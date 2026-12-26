@@ -10,7 +10,7 @@ const DB_PASS = 'VUL_IN_databasewachtwoord';
 // Het adres waarop Groepskompas draait, zonder schuine streep aan het eind.
 const APP_URL = 'https://mijngroepskompas.nl';
 
-// Afzender van uitnodigingen en wachtwoordherstel. Gebruik een adres op je eigen domein.
+// Afzender van uitnodigingen, inlogcodes en wachtwoordherstel. Gebruik een adres op je eigen domein.
 const MAIL_FROM = 'noreply@mijngroepskompas.nl';
 
 // Contactadres voor privacyvragen en datalekken (staat in de privacyverklaring).

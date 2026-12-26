@@ -24,7 +24,7 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 
 <h2>Welke gegevens en waarvoor?</h2>
 <table><thead><tr><th>Gegevens</th><th>Van wie</th><th>Waarvoor</th></tr></thead><tbody>
-<tr><td>Naam, e-mailadres en rol</td><td>Medewerkers met een account</td><td>Inloggen, rechten bepalen, uitnodigingen en wachtwoordherstel versturen</td></tr>
+<tr><td>Naam, e-mailadres en rol</td><td>Medewerkers met een account</td><td>Inloggen, rechten bepalen, uitnodigingen, inlogcodes en wachtwoordherstel versturen</td></tr>
 <tr><td>Wachtwoord (als hash), inlogmomenten, mislukte pogingen</td><td>Medewerkers</td><td>Beveiliging van accounts en blokkeren van misbruik</td></tr>
 <tr><td>Logboek van acties, met versleuteld (gehasht) IP-adres</td><td>Medewerkers</td><td>Kunnen nagaan wie wat heeft gewijzigd; onderzoek bij een beveiligingsincident</td></tr>
 <tr><td>Groepsresultaten: aantal leerlingen, verdeling over niveau I t/m V, gemiddelde vaardigheidsscore, aantallen per referentieniveau</td><td>Groepen (geen individuele leerlingen)</td><td>Analyses en rapporten voor de school</td></tr>
