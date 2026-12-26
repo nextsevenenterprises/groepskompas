@@ -59,9 +59,9 @@ $co = h(c('COMPANY_NAME', 'NextSeven Enterprises B.V.'));
 <p>Uploadt de directie een logo van de school, dan bewaren we dat bij de gegevens van de school, alleen om het te tonen in de app en in de rapporten en presentaties van die school. Het wordt verwijderd als de school het logo verwijdert of de school wordt opgeheven.</p>
 <p>Raadt iemand Groepskompas aan via de knop "Tip een collega", dan bevat de link alleen een korte code van de school. We tellen hoe vaak die link wordt geopend en of er een aanmelding uit volgt; we zien niet wie de link deelde of opende.</p>
 <h2 id="voorbeelden">Voorbeelden of de demo aanvragen via de website</h2>
-<p>Vraag je op de website de volledige voorbeelden of de demo aan, dan is <?= $co ?> zelf verantwoordelijk voor die gegevens (dit valt buiten de verwerkersovereenkomst met scholen). We bewaren je e-mailadres, en als je die invult je naam, school en rol, plus het moment van aanvragen en hoe vaak je de voorbeelden downloadde.</p>
+<p>Vraag je op de website de volledige voorbeelden of de demo aan, dan is <?= $co ?> zelf verantwoordelijk voor die gegevens (dit valt buiten de verwerkersovereenkomst met scholen). We bewaren je e-mailadres, en als je die invult je naam, school en rol, plus het moment van aanvragen en hoe vaak je de voorbeelden downloadde of de demo via je link opende.</p>
 <ul><li><b>Waarvoor:</b> om je de voorbeelden of de link naar de demo te sturen en, als je daarvoor kiest, om je af en toe te informeren over Groepskompas.</li>
-<li><b>Demo:</b> die opent pas als je toestemming geeft voor mails over Groepskompas. Je kunt je daarna altijd afmelden.</li>
+<li><b>Demo:</b> die open je met een link die we je mailen, nadat je toestemming geeft voor mails over Groepskompas. Die toestemming geldt pas als je de link opent. Je kunt je daarna altijd afmelden.</li>
 <li><b>Grondslag:</b> je toestemming. Die kun je altijd intrekken.</li>
 <li><b>Bewaartermijn:</b> twee jaar na je aanvraag, of korter als je vraagt om verwijdering.</li>
 <li><b>Delen:</b> we delen je gegevens met niemand. Ze staan bij onze hostingpartij in de EU.</li></ul>

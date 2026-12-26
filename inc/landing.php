@@ -39,7 +39,7 @@ $ervaringen = [];
 <p class="lead">Groepskompas maakt van je groepsgemiddelden in een paar minuten analyses en bespreekvragen: per groep, per vak, midden- en/of eindmeting, door de jaren heen. Voor Cito, IEP en Boom LVS.<br><b>Minder tijd voor cijfers, meer tijd voor goed onderwijs.</b></p>
 <p class="cta"><a class="btn or" href="<?= h($mail) ?>">School aanmelden</a> <a class="btn light" href="demo.php">Probeer de demo</a></p>
 <p class="risk">Eerste meting gratis · kosteloos opzeggen tot 1 mei 2027 · geen creditcard nodig</p>
-<p class="small">De demo is een fictieve school; je opent hem met je e-mailadres. Liever op papier? <a href="#voorbeeld">Bekijk de voorbeelden</a> · <a href="#delen">Tip een collega</a></p>
+<p class="small">De demo is een fictieve school; je krijgt de link per e-mail. Liever op papier? <a href="#voorbeeld">Bekijk de voorbeelden</a> · <a href="#delen">Tip een collega</a></p>
 </div><img class="shot" src="assets/site/start.jpg" alt="Startscherm van Groepskompas met de resultaten per vak en groep" width="700" height="560"></div>
 </header>
 
