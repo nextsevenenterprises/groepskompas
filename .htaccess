@@ -1,12 +1,15 @@
 # Groepskompas: alleen via https, geen mapweergave, afgeschermde bestanden
 Options -Indexes
 DirectoryIndex index.php
+ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
   RewriteRule ^inc(/|$) - [F,L]
+  # demo met fictieve school: alleen via demo.php, na het achterlaten van een e-mailadres
+  RewriteRule ^demo(/|$) - [F,L]
 </IfModule>
 <FilesMatch "\.(md|sql|log|ini|lock|bak|dist|sample\.php)$">
   Require all denied

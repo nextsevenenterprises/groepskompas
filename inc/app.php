@@ -148,6 +148,8 @@ function login_user(array $u): void
 // ---------- hulpfuncties ----------
 function h(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function url(string $page = ''): string { return rtrim(APP_URL, '/') . '/' . ltrim($page, '/'); }
+// Versie achter css en js: de wijzigingstijd van het bestand, zodat browsers een nieuwe versie meteen ophalen.
+function asset_version(string $file): string { return (string)(@filemtime(__DIR__ . '/../assets/' . $file) ?: APP_VERSION); }
 function redirect(string $page): never { header('Location: ' . url($page)); exit; }
 function ip_hash(): string { return substr(hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '-', APP_SECRET), 0, 16); }
 function token(): array { $t = bin2hex(random_bytes(32)); return [$t, hash('sha256', $t)]; }
@@ -203,11 +205,18 @@ function attempt(string $kind, string $key): void
 {
     q('INSERT INTO attempts (kind, keyhash, created_at) VALUES (?,?,?)', [$kind, $key, now()]);
 }
-function send_mail(string $to, string $subject, string $body): bool
+function send_mail(string $to, string $subject, string $body, string $html = ''): bool
 {
     if (!defined('MAIL_FROM') || !MAIL_FROM) return false;
     $reply = defined('CONTACT_EMAIL') ? CONTACT_EMAIL : (defined('PRIVACY_CONTACT') ? PRIVACY_CONTACT : MAIL_FROM);
     $headers = ['From: Groepskompas <' . MAIL_FROM . '>', 'Reply-To: ' . $reply, 'Content-Type: text/plain; charset=UTF-8', 'X-Mailer: Groepskompas'];
+    if ($html !== '') { // opgemaakte mail met de tekst als alternatief
+        $b = 'gk' . bin2hex(random_bytes(12));
+        $headers[2] = 'MIME-Version: 1.0';
+        $headers[] = 'Content-Type: multipart/alternative; boundary="' . $b . '"';
+        $part = fn(string $type, string $c): string => "--$b\r\nContent-Type: $type; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($c));
+        $body = $part('text/plain', $body) . $part('text/html', $html) . "--$b--\r\n";
+    }
     return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers), '-f' . MAIL_FROM);
 }
 
@@ -217,7 +226,7 @@ function page_head(string $title): void
     security_headers();
     echo '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' · Groepskompas</title>'
-        . '<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/form.css?v=' . APP_VERSION . '"></head><body>'
+        . '<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/form.css?v=' . asset_version('form.css') . '"></head><body>'
         . '<main class="card"><a class="brand" href="' . h(url('')) . '"><img src="assets/logo.svg" alt="" width="44" height="44"><span><b>Groepskompas</b>Groepsresultaten in één oogopslag</span></a>';
 }
 function page_foot(): void

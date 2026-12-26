@@ -22,5 +22,5 @@ echo strtr(file_get_contents(__DIR__ . '/inc/app.html'), [
     '{{ROLE}}' => h(ROLES[$u['role']] ?? $u['role']),
     '{{SCHOOL}}' => h($u['school_name']),
     '{{CSRF}}' => h(csrf()),
-    '{{V}}' => APP_VERSION,
+    '{{V}}' => max(asset_version('app.css'), asset_version('app.js')),
 ]);
